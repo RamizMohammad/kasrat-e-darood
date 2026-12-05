@@ -239,3 +239,25 @@ async def test_avatar_is_public(init_db):
     u = User(firebase_uid="uid-av", display_name="Av", avatar="aura_02")
     await insert(u)
     assert PublicUserOut.model_validate(u).avatar == "aura_02"
+
+
+async def test_signed_in_requests_are_limited_per_account_not_ip():
+    """CGNAT: many phones share one IP, so a valid token counts per account."""
+    from app.middlewares.rate_limit import _caller
+    from app.security.tokens import create_access_token
+
+    token = create_access_token("user-123")
+
+    def req(auth: str | None) -> Request:
+        headers = [(b"x-real-ip", b"203.0.113.9")]
+        if auth:
+            headers.append((b"authorization", auth.encode()))
+        return Request({"type": "http", "client": ("172.18.0.5", 1234), "headers": headers,
+                        "path": "/", "method": "GET", "query_string": b""})
+
+    assert _caller(req(f"Bearer {token}"), "api") == "u:user-123"
+    # A forged or broken token falls back to the IP (no free new bucket).
+    assert _caller(req("Bearer not.a.token"), "api") == "ip:203.0.113.9"
+    assert _caller(req(None), "api") == "ip:203.0.113.9"
+    # Password / OTP endpoints are always counted per IP.
+    assert _caller(req(f"Bearer {token}"), "auth") == "ip:203.0.113.9"

@@ -8,6 +8,7 @@ from starlette.responses import JSONResponse, Response
 from app.config.settings import settings
 from app.core.client_ip import client_ip
 from app.database.redis import cache
+from app.security.tokens import decode_access_token
 
 # Endpoints that take a password, an OTP or send an email get a much lower
 # limit so they can't be brute-forced or used to spam inboxes.
@@ -37,10 +38,32 @@ def limit_for(path: str) -> tuple[str, int]:
     return "api", settings.RATE_LIMIT_PER_MINUTE
 
 
+def _caller(request: Request, bucket: str) -> str:
+    """Who to count against.
+
+    Signed-in requests count per account, not per IP: Indian mobile carriers
+    (Jio, Airtel) put thousands of phones behind one CGNAT address, and keying
+    those on IP would lock out everyone sharing it once a few are busy. The
+    token is HMAC-checked here (cheap); a bad or expired one falls back to IP.
+    Auth endpoints always count per IP, since that's where brute force comes
+    from and those callers have no token yet.
+    """
+    if bucket != "auth":
+        header = request.headers.get("authorization", "")
+        if header[:7].lower() == "bearer " and len(header) < 4096:
+            try:
+                sub = decode_access_token(header[7:].strip()).get("sub")
+                if sub:
+                    return f"u:{sub}"
+            except Exception:
+                pass
+    return f"ip:{client_ip(request)}"
+
+
 class RateLimitMiddleware(BaseHTTPMiddleware):
-    """Limit each client IP per path per 60-second window, plus an overall
-    per-IP ceiling so rotating through many paths (ids in the URL) doesn't
-    multiply the allowance.
+    """Limit each caller (account when signed in, else IP) per path per
+    60-second window, plus an overall per-caller ceiling so rotating through
+    many paths (ids in the URL) doesn't multiply the allowance.
 
     Fails open if Redis is unavailable so the API stays up.
     """
@@ -52,7 +75,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if cache.client is None or path in _EXEMPT:
             return await call_next(request)
         bucket, limit = limit_for(path)
-        ip = client_ip(request)
+        who = _caller(request, bucket)
         # Invite codes are in the path: count them together, or someone could
         # try every code at the full per-path rate. Auth paths are normalised
         # so a trailing slash isn't a second allowance.
@@ -63,8 +86,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         else:
             scope = path
         try:
-            count = await cache.hit(f"ratelimit:{bucket}:{ip}:{scope}", self.window)
-            overall = await cache.hit(f"ratelimit:all:{ip}", self.window)
+            count = await cache.hit(f"ratelimit:{bucket}:{who}:{scope}", self.window)
+            overall = await cache.hit(f"ratelimit:all:{who}", self.window)
             if count > limit or overall > settings.RATE_LIMIT_OVERALL_PER_MINUTE:
                 return JSONResponse(
                     status_code=429,
