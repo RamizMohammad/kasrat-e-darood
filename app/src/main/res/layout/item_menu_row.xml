@@ -6,7 +6,7 @@
     android:id="@+id/row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:background="@drawable/fg_k_row"
     android:gravity="center_vertical"
     android:minHeight="56dp"
     android:orientation="horizontal"

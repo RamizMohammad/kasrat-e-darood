@@ -162,10 +162,368 @@
                             android:textColor="@color/brick" />
                     </LinearLayout>
 
-                    <!-- Hero: today + daily intention ring, on a soft mesh glow -->
+                    <!-- 1 · Islamic date + live Qibla compass -->
+                    <LinearLayout
+                        android:id="@+id/home_hijri_card"
+                        style="@style/K.Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="20dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/home_hijri_eyebrow"
+                                android:textAppearance="@style/TextAppearance.K.Eyebrow"
+                                android:textColor="@color/text_muted" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:baselineAligned="true"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/home_hijri_day"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="false"
+                                    android:textAppearance="@style/TextAppearance.K.DisplayLgMobile"
+                                    android:textColor="@color/amber"
+                                    tools:text="25" />
+
+                                <TextView
+                                    android:id="@+id/home_hijri_month"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="10dp"
+                                    android:textAppearance="@style/TextAppearance.K.TitleMd"
+                                    android:textColor="@color/text_primary"
+                                    tools:text="Jumada al-Thani" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/home_hijri_year"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textAppearance="@style/TextAppearance.K.SerifLabel"
+                                android:textColor="@color/text_secondary"
+                                tools:text="1448 AH" />
+
+                            <TextView
+                                android:id="@+id/home_gregorian"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:textAppearance="@style/TextAppearance.K.BodySm"
+                                android:textColor="@color/text_muted"
+                                tools:text="Saturday, 5 December" />
+
+                            <TextView
+                                android:id="@+id/home_qibla_distance"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                android:textColor="@color/text_muted"
+                                android:visibility="gone"
+                                tools:text="3,912 km to Makkah"
+                                tools:visibility="visible" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.QiblaCompassView
+                                android:id="@+id/home_qibla"
+                                android:layout_width="124dp"
+                                android:layout_height="124dp" />
+
+                            <TextView
+                                android:id="@+id/home_qibla_text"
+                                android:layout_width="124dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:gravity="center"
+                                android:maxLines="2"
+                                android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                android:textColor="@color/text_secondary"
+                                tools:text="Turn right 12°" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- 2 · Namaz times, with the live globe and the 24-hour sun/moon dial -->
+                    <LinearLayout
+                        style="@style/K.Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <View
+                                android:id="@+id/prayer_skeleton"
+                                android:layout_width="match_parent"
+                                android:layout_height="52dp"
+                                android:background="@drawable/bg_k_skeleton_line" />
+
+                            <!-- Next prayer + live countdown -->
+                            <LinearLayout
+                                android:id="@+id/prayer_card"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:visibility="gone">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/home_next_label"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:letterSpacing="0.08"
+                                        android:text="@string/nz_next_prayer"
+                                        android:textAllCaps="true"
+                                        android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                        android:textColor="@color/text_muted" />
+
+                                    <TextView
+                                        android:id="@+id/home_next_title"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:fontFeatureSettings="tnum"
+                                        android:textAppearance="@style/TextAppearance.K.HeadlineSm"
+                                        android:textColor="@color/text_primary"
+                                        tools:text="Fajr 05:34" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/home_next_left"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:background="@drawable/bg_k_nz_pill_green"
+                                    android:fontFeatureSettings="tnum"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="5dp"
+                                    android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                    android:textColor="@color/nz_green"
+                                    tools:text="in 3 h 52 min" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/prayer_state"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:id="@+id/prayer_state_title"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.K.TitleMd"
+                                    android:textColor="@color/text_primary" />
+
+                                <TextView
+                                    android:id="@+id/prayer_state_body"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:textAppearance="@style/TextAppearance.K.BodySm"
+                                    android:textColor="@color/text_muted" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/prayer_state_action"
+                                    style="@style/Widget.Kasrat.Button.Link"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="-12dp"
+                                    android:layout_marginTop="4dp"
+                                    android:minHeight="40dp" />
+                            </LinearLayout>
+                        </FrameLayout>
+
+                        <!-- Globe + dial panel -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:background="@drawable/bg_k_nz_panel"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/home_phase"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_k_nz_pill_sun"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="4dp"
+                                    android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                    android:textColor="@color/nz_on_sun"
+                                    tools:text="Pre-dawn" />
+
+                                <TextView
+                                    android:id="@+id/home_sky_meta"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:layout_weight="1"
+                                    android:ellipsize="end"
+                                    android:fontFeatureSettings="tnum"
+                                    android:gravity="end"
+                                    android:maxLines="1"
+                                    android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                    android:textColor="@color/text_muted"
+                                    tools:text="Sun −42° · Moon 18°" />
+                            </LinearLayout>
+
+                            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.NamazDialView
+                                android:id="@+id/home_dial"
+                                android:layout_width="match_parent"
+                                android:layout_height="180dp"
+                                android:layout_marginTop="6dp" />
+                        </LinearLayout>
+
+                        <!-- The five prayers -->
+                        <LinearLayout
+                            android:id="@+id/home_prayer_strip"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:orientation="horizontal"
+                            android:visibility="gone" />
+
+                        <!-- Sunrise · Sunset / Moonrise · Moonset -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <include
+                                android:id="@+id/home_cell_sunrise"
+                                layout="@layout/item_home_nz_time"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1" />
+
+                            <include
+                                android:id="@+id/home_cell_sunset"
+                                layout="@layout/item_home_nz_time"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+
+                            <include
+                                android:id="@+id/home_cell_moonrise"
+                                layout="@layout/item_home_nz_time"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1" />
+
+                            <include
+                                android:id="@+id/home_cell_moonset"
+                                layout="@layout/item_home_nz_time"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/home_moon_line"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_k_nz_cell"
+                            android:gravity="center"
+                            android:paddingVertical="8dp"
+                            android:textAppearance="@style/TextAppearance.K.LabelSm"
+                            android:textColor="@color/text_secondary"
+                            tools:text="Waning crescent · 16% lit" />
+                    </LinearLayout>
+
+                    <!-- 3 · Duas for this time of day -->
+                    <TextView
+                        android:id="@+id/home_duas_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:accessibilityHeading="true"
+                        android:textAppearance="@style/TextAppearance.K.HeadlineSm"
+                        android:textColor="@color/text_primary"
+                        android:text="@string/home_duas_title" />
+
+                    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.NestedScrollableHost
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-24dp"
+                        android:layout_marginTop="12dp">
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipToPadding="false"
+                        android:fillViewport="false"
+                        android:overScrollMode="never"
+                        android:paddingHorizontal="24dp"
+                        android:paddingVertical="8dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/home_duas_row"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:clipChildren="false"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
+                    </in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.NestedScrollableHost>
+
+                    <!-- 4 · Darood counter: a real tasbih on the pad, today's total, daily intention,
+                         quick taps, and this week's global ranking sideways -->
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
                         android:clipChildren="false"
                         android:clipToPadding="false">
 
@@ -182,88 +540,307 @@
                             style="@style/K.Card"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:padding="24dp">
+                            android:orientation="vertical"
+                            android:padding="20dp">
 
+                            <!-- Header -->
                             <LinearLayout
-                                android:layout_width="0dp"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.CountRollTextView
-                                    android:id="@+id/home_today"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:includeFontPadding="false"
-                                    android:lineHeight="48sp"
-                                    android:text="0"
-                                    android:textAppearance="@style/TextAppearance.K.DisplayLg"
-                                    android:textColor="@color/text_primary" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:text="@string/home_today_caption"
-                                    android:textAppearance="@style/TextAppearance.K.BodySm"
-                                    android:textColor="@color/text_muted" />
-
-                                <TextView
-                                    android:id="@+id/home_trend"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
-                                    android:drawablePadding="4dp"
-                                    android:gravity="center_vertical"
-                                    android:textAppearance="@style/TextAppearance.K.LabelSm"
-                                    android:textColor="@color/amber"
-                                    android:visibility="gone"
-                                    tools:text="+18% vs yesterday"
-                                    tools:visibility="visible" />
-                            </LinearLayout>
-
-                            <FrameLayout
-                                android:id="@+id/home_intention_box"
-                                android:layout_width="104dp"
-                                android:layout_height="104dp"
-                                android:layout_marginStart="16dp"
-                                android:background="?attr/selectableItemBackgroundBorderless">
-
-                                <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KRingView
-                                    android:id="@+id/home_ring"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:importantForAccessibility="no" />
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
 
                                 <LinearLayout
-                                    android:layout_width="match_parent"
+                                    android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_gravity="center"
-                                    android:gravity="center"
-                                    android:orientation="vertical"
-                                    android:paddingHorizontal="12dp">
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
 
                                     <TextView
+                                        android:id="@+id/home_counter_eyebrow"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:gravity="center"
-                                        android:lineSpacingMultiplier="0.9"
-                                        android:text="@string/home_intention"
+                                        android:ellipsize="end"
+                                        android:letterSpacing="0.08"
+                                        android:maxLines="1"
+                                        android:text="@string/home_counter_eyebrow"
+                                        android:textAllCaps="true"
                                         android:textAppearance="@style/TextAppearance.K.LabelSm"
-                                        android:textColor="@color/text_muted" />
+                                        android:textColor="@color/nz_green" />
 
                                     <TextView
-                                        android:id="@+id/home_intention"
+                                        android:id="@+id/home_counter_title"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="2dp"
-                                        android:textAppearance="@style/TextAppearance.K.SerifTitle"
-                                        android:textColor="@color/text_primary"
-                                        tools:text="1,500" />
+                                        android:text="@string/home_counter_title"
+                                        android:textAppearance="@style/TextAppearance.K.HeadlineSm"
+                                        android:textColor="@color/text_primary" />
                                 </LinearLayout>
-                            </FrameLayout>
+
+                                <TextView
+                                    android:id="@+id/home_laps"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:background="@drawable/bg_k_nz_pill_sun_soft"
+                                    android:drawablePadding="4dp"
+                                    android:fontFeatureSettings="tnum"
+                                    android:gravity="center_vertical"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="5dp"
+                                    android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                    android:textColor="@color/nz_sun"
+                                    tools:text="0 × 33" />
+                            </LinearLayout>
+
+                            <!-- Tap pad -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:background="@drawable/bg_k_nz_panel"
+                                android:orientation="vertical"
+                                android:padding="14dp">
+
+                                <LinearLayout
+                                    android:id="@+id/home_tap_pad"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_k_nz_tap"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:gravity="center_horizontal"
+                                    android:orientation="vertical"
+                                    android:paddingBottom="8dp">
+
+                                    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.TasbihBeadsView
+                                        android:id="@+id/home_beads"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="118dp" />
+
+                                    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.CountRollTextView
+                                        android:id="@+id/home_today"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="-30dp"
+                                        android:fontFeatureSettings="tnum"
+                                        android:includeFontPadding="false"
+                                        android:text="0"
+                                        android:textAppearance="@style/TextAppearance.K.DisplayLgMobile"
+                                        android:textColor="@color/text_primary" />
+
+                                    <LinearLayout
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="4dp"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="@string/home_today_caption"
+                                            android:textAppearance="@style/TextAppearance.K.BodySm"
+                                            android:textColor="@color/text_muted" />
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginHorizontal="6dp"
+                                            android:importantForAccessibility="no"
+                                            android:text="·"
+                                            android:textColor="@color/text_muted" />
+
+                                        <TextView
+                                            android:id="@+id/home_bead_step"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFeatureSettings="tnum"
+                                            android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                            android:textColor="@color/nz_green"
+                                            tools:text="0 / 33 bead" />
+                                    </LinearLayout>
+
+                                    <TextView
+                                        android:id="@+id/home_trend"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="6dp"
+                                        android:drawablePadding="4dp"
+                                        android:gravity="center_vertical"
+                                        android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                        android:textColor="@color/amber"
+                                        android:visibility="gone"
+                                        tools:text="+18% vs yesterday"
+                                        tools:visibility="visible" />
+                                </LinearLayout>
+
+                                <!-- Daily intention -->
+                                <LinearLayout
+                                    android:id="@+id/home_intention_box"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="10dp"
+                                    android:background="@drawable/fg_k_row"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:orientation="vertical"
+                                    android:paddingHorizontal="4dp"
+                                    android:paddingVertical="6dp">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_weight="1"
+                                            android:text="@string/home_intention"
+                                            android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                            android:textColor="@color/text_secondary" />
+
+                                        <TextView
+                                            android:id="@+id/home_intention"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFeatureSettings="tnum"
+                                            android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                            android:textColor="@color/text_primary"
+                                            tools:text="0 / 1,000" />
+                                    </LinearLayout>
+
+                                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                                        android:id="@+id/home_intention_bar"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="6dp"
+                                        android:max="1000"
+                                        app:indicatorColor="@color/nz_green"
+                                        app:trackColor="@color/nz_cell"
+                                        app:trackCornerRadius="4dp"
+                                        app:trackThickness="8dp" />
+                                </LinearLayout>
+
+                                <!-- Quick taps -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/home_add_1"
+                                        style="@style/K.NzDockButton"
+                                        android:text="+1" />
+
+                                    <TextView
+                                        android:id="@+id/home_add_33"
+                                        style="@style/K.NzDockButton"
+                                        android:layout_marginStart="6dp"
+                                        android:background="@drawable/bg_k_nz_btn_primary"
+                                        android:text="+33"
+                                        android:textColor="@color/nz_on_green" />
+
+                                    <TextView
+                                        android:id="@+id/home_add_100"
+                                        style="@style/K.NzDockButton"
+                                        android:layout_marginStart="6dp"
+                                        android:text="+100" />
+
+                                    <ImageView
+                                        android:id="@+id/home_reset_lap"
+                                        android:layout_width="0dp"
+                                        android:layout_height="40dp"
+                                        android:layout_marginStart="6dp"
+                                        android:layout_weight="1"
+                                        android:background="@drawable/bg_k_nz_btn"
+                                        android:contentDescription="@string/home_counter_reset_cd"
+                                        android:padding="10dp"
+                                        android:src="@drawable/ic_ph_arrow_counter_clockwise"
+                                        app:tint="@color/text_secondary" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <!-- Global ranking · this week -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:background="@drawable/bg_k_nz_cell"
+                                android:orientation="vertical">
+
+                                <LinearLayout
+                                    android:id="@+id/home_rank_header"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/fg_k_row"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal"
+                                    android:padding="12dp">
+
+                                    <ImageView
+                                        android:layout_width="38dp"
+                                        android:layout_height="38dp"
+                                        android:background="@drawable/bg_k_nz_circle_sun_soft"
+                                        android:importantForAccessibility="no"
+                                        android:padding="9dp"
+                                        android:src="@drawable/ic_ph_trophy"
+                                        app:tint="@color/nz_sun" />
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="12dp"
+                                        android:layout_weight="1"
+                                        android:letterSpacing="0.08"
+                                        android:text="@string/home_rank_title"
+                                        android:textAppearance="@style/TextAppearance.K.LabelSm"
+                                        android:textColor="@color/nz_sun" />
+
+                                    <ImageView
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_ph_caret_right"
+                                        app:tint="@color/text_muted" />
+                                </LinearLayout>
+
+                                <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.NestedScrollableHost
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content">
+                                <HorizontalScrollView
+                                    android:id="@+id/home_rank_scroll"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:clipToPadding="false"
+                                    android:overScrollMode="never"
+                                    android:paddingHorizontal="6dp"
+                                    android:paddingBottom="8dp"
+                                    android:scrollbars="none">
+
+                                    <LinearLayout
+                                        android:id="@+id/home_rank_row"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="horizontal" />
+                                </HorizontalScrollView>
+                                </in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.NestedScrollableHost>
+
+                                <TextView
+                                    android:id="@+id/home_rank_empty"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:paddingStart="62dp"
+                                    android:paddingEnd="12dp"
+                                    android:paddingBottom="12dp"
+                                    android:text="@string/home_rank_empty"
+                                    android:textAppearance="@style/TextAppearance.K.BodySm"
+                                    android:textColor="@color/text_muted"
+                                    android:visibility="gone" />
+                            </LinearLayout>
                         </LinearLayout>
                     </FrameLayout>
 
@@ -301,149 +878,6 @@
                             android:textColor="@color/text_muted" />
                     </LinearLayout>
 
-                    <!-- Prayer timeline -->
-                    <FrameLayout
-                        style="@style/K.Card"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="24dp"
-                        android:padding="20dp">
-
-                        <View
-                            android:id="@+id/prayer_skeleton"
-                            android:layout_width="match_parent"
-                            android:layout_height="58dp"
-                            android:background="@drawable/bg_k_skeleton_line" />
-
-                        <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.PrayerTimelineView
-                            android:id="@+id/prayer_card"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:visibility="gone" />
-
-                        <LinearLayout
-                            android:id="@+id/prayer_state"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:visibility="gone">
-
-                            <TextView
-                                android:id="@+id/prayer_state_title"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textAppearance="@style/TextAppearance.K.TitleMd"
-                                android:textColor="@color/text_primary" />
-
-                            <TextView
-                                android:id="@+id/prayer_state_body"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:textAppearance="@style/TextAppearance.K.BodySm"
-                                android:textColor="@color/text_muted" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/prayer_state_action"
-                                style="@style/Widget.Kasrat.Button.Link"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="-12dp"
-                                android:layout_marginTop="4dp"
-                                android:minHeight="40dp" />
-                        </LinearLayout>
-                    </FrameLayout>
-
-                    <!-- Your circles -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="28dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/home_circles_title"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:accessibilityHeading="true"
-                            android:text="@string/home_your_circles"
-                            android:textAppearance="@style/TextAppearance.K.HeadlineSm"
-                            android:textColor="@color/text_primary" />
-
-                        <TextView
-                            android:id="@+id/home_circles_manage"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:drawablePadding="2dp"
-                            android:paddingVertical="4dp"
-                            android:text="@string/home_see_all"
-                            android:textAppearance="@style/TextAppearance.K.LabelSm"
-                            android:textColor="@color/amber"
-                            android:textStyle="bold"
-                            app:drawableEndCompat="@drawable/ic_ph_caret_right"
-                            app:drawableTint="@color/amber" />
-                    </LinearLayout>
-
-                    <HorizontalScrollView
-                        android:id="@+id/home_circles_scroll"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/neg_margin_screen"
-                        android:layout_marginTop="12dp"
-                        android:clipToPadding="false"
-                        android:overScrollMode="never"
-                        android:paddingHorizontal="@dimen/k_page_margin"
-                        android:paddingTop="4dp"
-                        android:paddingBottom="20dp"
-                        android:scrollbars="none">
-
-                        <LinearLayout
-                            android:id="@+id/home_groups_row"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal" />
-                    </HorizontalScrollView>
-
-                    <!-- No circles yet -->
-                    <LinearLayout
-                        android:id="@+id/home_circles_empty"
-                        style="@style/K.Card"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:orientation="vertical"
-                        android:padding="20dp"
-                        android:visibility="gone">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/home_circles_empty_title"
-                            android:textAppearance="@style/TextAppearance.K.TitleMd"
-                            android:textColor="@color/text_primary" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/home_circles_empty_body"
-                            android:textAppearance="@style/TextAppearance.K.BodySm"
-                            android:textColor="@color/text_muted" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/home_circles_empty_action"
-                            style="@style/Widget.Kasrat.Button.Link"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="-12dp"
-                            android:minHeight="40dp"
-                            android:text="@string/home_circles_empty_action" />
-                    </LinearLayout>
-
-                    <!-- Continue reciting -->
                     <LinearLayout
                         android:id="@+id/home_continue"
                         style="@style/K.Card"

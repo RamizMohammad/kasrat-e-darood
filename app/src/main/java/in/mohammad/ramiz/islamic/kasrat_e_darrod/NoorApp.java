@@ -13,6 +13,8 @@ public class NoorApp extends Application {
         super.onCreate();
         // Slide / fade transitions between every screen (ui/util/ScreenMotion).
         in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.ScreenMotion.install(this);
+        // Hijri dates follow the user's moon-sighting adjustment (Islamic calendar screen).
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Dates.init(this);
         // Settings → Theme: Light (default), Dark or System. The per-app locale is restored by AppCompat.
         in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs.applyTheme(
                 new in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs(this).theme());

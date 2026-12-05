@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_counter_eyebrow">तस्बीह · रोज़ की नीयत</string>
+    <string name="home_counter_title">दरूद काउंटर</string>
+    <string name="home_counter_laps">%1$s × 33</string>
+    <string name="home_counter_bead">%1$d / 33 दाना</string>
+    <string name="home_counter_intention">%1$s / %2$s</string>
+    <string name="home_counter_reset_cd">33 का यह चक्कर फिर से शुरू करें। सेव हो चुकी गिनती रहेगी।</string>
+    <string name="home_counter_tap_cd">एक दरूद गिनने के लिए टैप करें। आज %1$s, दाना %2$d / 33।</string>
+    <string name="home_counter_add_cd">%1$d जोड़ें</string>
+    <string name="home_counter_none">एक बार Recite खोलें ताकि काउंटर को पता हो कौन सा दरूद सेव करना है।</string>
+    <string name="home_counter_failed">आपकी गिनती अभी सेव नहीं हुई। फिर से भेजी जाएगी।</string>
+    <string name="dua_mark_recited">पढ़ ली</string>
+    <string name="dua_recited">पढ़ी गई</string>
+    <string name="dua_bookmark_cd">यह दुआ बुकमार्क करें</string>
+    <string name="dua_unbookmark_cd">बुकमार्क हटाएँ</string>
+</resources>

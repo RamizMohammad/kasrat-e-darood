@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Calendar tab: title; month card (‹ Jumada II · 1448 AH · Nov – Dec 2026 ›) with the
+     Hijri grid; the selected day; this month's special days; moon-sighting adjustment.
+     Driven by ui/calendar/IslamicCalendarFragment. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ink"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/cal_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/k_page_margin"
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:accessibilityHeading="true"
+            android:text="@string/cal_title"
+            android:textAllCaps="true"
+            android:textAppearance="@style/TextAppearance.K.Eyebrow"
+            android:textColor="@color/text_secondary" />
+    </FrameLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/cal_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/k_page_margin"
+            android:paddingTop="8dp"
+            android:paddingBottom="32dp">
+
+            <!-- Month -->
+            <LinearLayout
+                style="@style/K.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/cal_prev"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_k_nz_circle_btn"
+                        android:contentDescription="@string/cal_prev"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_ph_caret_left"
+                        app:tint="@color/text_primary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/cal_month"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.K.HeadlineSm"
+                            android:textColor="@color/text_primary"
+                            tools:text="Jumada II" />
+
+                        <TextView
+                            android:id="@+id/cal_year"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.K.LabelSm"
+                            android:textColor="@color/nz_green"
+                            tools:text="1448 AH" />
+
+                        <TextView
+                            android:id="@+id/cal_greg"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.K.BodySm"
+                            android:textColor="@color/text_muted"
+                            tools:text="Nov – Dec 2026" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/cal_next"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_k_nz_circle_btn"
+                        android:contentDescription="@string/cal_next"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_ph_caret_right"
+                        app:tint="@color/text_primary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/cal_sacred"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_k_nz_pill_sun_soft"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="4dp"
+                        android:text="@string/cal_sacred"
+                        android:textAppearance="@style/TextAppearance.K.LabelSm"
+                        android:textColor="@color/nz_sun"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+
+                    <TextView
+                        android:id="@+id/cal_today"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_k_nz_pill_green"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="4dp"
+                        android:text="@string/cal_go_today"
+                        android:textAppearance="@style/TextAppearance.K.LabelSm"
+                        android:textColor="@color/nz_green" />
+                </LinearLayout>
+
+                <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.HijriMonthView
+                    android:id="@+id/cal_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <View android:layout_width="8dp" android:layout_height="8dp" android:background="@drawable/bg_k_dot_sun" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="@string/cal_legend_major"
+                        android:textAppearance="@style/TextAppearance.K.LabelSm"
+                        android:textColor="@color/text_muted" />
+                    <View android:layout_width="8dp" android:layout_height="8dp" android:layout_marginStart="14dp" android:background="@drawable/bg_k_dot_green" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="@string/cal_legend_minor"
+                        android:textAppearance="@style/TextAppearance.K.LabelSm"
+                        android:textColor="@color/text_muted" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Selected day -->
+            <LinearLayout
+                android:id="@+id/cal_day_card"
+                style="@style/K.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:id="@+id/cal_day_hijri"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.K.HeadlineSm"
+                    android:textColor="@color/text_primary"
+                    tools:text="15 Jumada II 1448" />
+
+                <TextView
+                    android:id="@+id/cal_day_greg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="@style/TextAppearance.K.BodySm"
+                    android:textColor="@color/text_muted"
+                    tools:text="Saturday, 5 December 2026" />
+
+                <LinearLayout
+                    android:id="@+id/cal_day_events"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/cal_day_none"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/cal_day_none"
+                    android:textAppearance="@style/TextAppearance.K.BodySm"
+                    android:textColor="@color/text_muted" />
+            </LinearLayout>
+
+            <!-- This month -->
+            <LinearLayout
+                android:id="@+id/cal_month_events_card"
+                style="@style/K.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                android:paddingVertical="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/cal_this_month"
+                    android:textAllCaps="true"
+                    android:textAppearance="@style/TextAppearance.K.LabelSm"
+                    android:textColor="@color/nz_green" />
+
+                <LinearLayout
+                    android:id="@+id/cal_month_events"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- Moon sighting -->
+            <LinearLayout
+                style="@style/K.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cal_offset_title"
+                    android:textAppearance="@style/TextAppearance.K.TitleMd"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/cal_offset_body"
+                    android:textAppearance="@style/TextAppearance.K.BodySm"
+                    android:textColor="@color/text_muted" />
+
+                <LinearLayout
+                    android:id="@+id/cal_offset"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

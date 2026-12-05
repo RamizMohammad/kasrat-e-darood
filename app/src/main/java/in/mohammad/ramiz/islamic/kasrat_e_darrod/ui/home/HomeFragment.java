@@ -1,5 +1,11 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.home;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.TimeDuas;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.NamazDialView;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.SunMoon;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.QiblaCompassView;
+
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch;
 
@@ -43,6 +49,9 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.RecitationStore;
+import android.widget.ImageView;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.LogService;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.TasbihBeadsView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
@@ -54,7 +63,6 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.ChoiceSheet;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.CountRollTextView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupAvatarView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KRingView;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.PrayerTimelineView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.groups.GroupActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.library.TasbihActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Dates;
@@ -87,7 +95,6 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
     private View root;
     private SwipeRefreshLayout refresh;
     private CountRollTextView today;
-    private KRingView ring;
     private TextView intentionText, trend;
     private long todayCount = -1;
     /** Yesterday's total from recent submissions, or -1 when they don't reach back that far. */
@@ -127,21 +134,28 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
         view.findViewById(R.id.home_streak).setOnClickListener(v -> openTab(MainActivity.TAB_ME));
 
         view.findViewById(R.id.home_totals_retry).setOnClickListener(v -> { pending++; loadDashboard(true); });
-        view.findViewById(R.id.home_circles_manage).setOnClickListener(v -> openTab(MainActivity.TAB_GROUPS));
-        view.findViewById(R.id.home_circles_empty_action).setOnClickListener(v -> openTab(MainActivity.TAB_GROUPS));
         view.findViewById(R.id.home_open_tasbih).setOnClickListener(v -> {
             if (continueId != null) startActivity(TasbihActivity.intent(requireContext(), continueId));
             else openTab(MainActivity.TAB_RECITE);
         });
 
         today = view.findViewById(R.id.home_today);
-        ring = view.findViewById(R.id.home_ring);
         intentionText = view.findViewById(R.id.home_intention);
         trend = view.findViewById(R.id.home_trend);
         view.findViewById(R.id.home_intention_box).setOnClickListener(v -> pickIntention());
+        setupCounter(view);
         bindIntention();
 
         bindDates();
+        bindHijri();
+        bindDuas();
+        setupQibla();
+        view.findViewById(R.id.home_rank_header).setOnClickListener(v -> openTab(MainActivity.TAB_RANKS));
+        view.findViewById(R.id.home_hijri_card).setOnClickListener(v -> openTab(MainActivity.TAB_CALENDAR));
+        bindCachedRanking();
+        double[] known = LocationHelper.lastKnown(requireContext());
+        if (known != null) onLocation(known);
+        else qiblaText(getString(R.string.home_qibla_need_location));
 
         // Start from what Home showed last time, then roll to anything newer.
         Totals.Snapshot shown = Totals.shown();
@@ -153,6 +167,8 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
 
         bindCachedPrayers();
         loadAll();
+        // Tappable cards tick on tap (press-in and ripple come from the K.Card style).
+        Fx.decorate(view.findViewById(R.id.home_content));
         if (savedInstanceState == null) Motion.enterStack(view.findViewById(R.id.home_content));
     }
 
@@ -164,9 +180,23 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
         sv.setPadding(0, 0, 0, px);
     }
 
+    /** The hero's glow breathes slowly while Home is on screen. */
+    @Nullable private android.animation.ValueAnimator glowPulse;
+
     @Override
-    public void onStart() {
-        super.onStart();
+    public void onResume() {
+        super.onResume();
+        if (root != null) glowPulse = Fx.breathe(root.findViewById(R.id.home_glow), 0.3f, 0.7f);
+        if (qiblaSensor != null) qiblaSensor.start();
+        skyTick.run();
+        if (root != null) {
+            bindHijri();                                    // the Hijri adjustment may have changed
+            bindDates();
+            bindDuas();                                     // time of day moved on; "recited" resets daily
+            ((TasbihBeadsView) root.findViewById(R.id.home_beads)).setCount(padToday(), false);
+            renderCounter();                                // a new day starts the pad at 0
+        }
+        if (padUnsent() > 0) padHandler.postDelayed(flushPad, 1500);
         Totals.addListener(this);
         if (root != null) {
             TokenStore store = new TokenStore(requireContext());
@@ -177,9 +207,18 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
     }
 
     @Override
-    public void onStop() {
+    public void onPause() {
+        if (qiblaSensor != null) qiblaSensor.stop();
+        sky.removeCallbacks(skyTick);
+        padHandler.removeCallbacks(flushPad);
+        flushPad();                                   // don't leave counted darood unsent
+        if (glowPulse != null) {
+            glowPulse.cancel();
+            glowPulse = null;
+            if (root != null) root.findViewById(R.id.home_glow).setAlpha(0.45f);
+        }
         Totals.removeListener(this);
-        super.onStop();
+        super.onPause();
     }
 
     @Override
@@ -197,6 +236,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
         loadDashboard(force);
         loadRecent(force);
         loadPrayers();
+        loadRanking(force);
     }
 
     private void doneOne() {
@@ -232,7 +272,6 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
                             // A log that finished while this was loading is newer: keep it.
                             if (Totals.version() == version[0]) Totals.publish(d);
                         }
-                        bindCircles(d.groupsThisWeek);
                     }
 
                     @Override
@@ -252,8 +291,8 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
     }
 
     private void showTotals(@NonNull Totals.Snapshot s, boolean animate) {
-        today.setCount(s.today, animate && today.hasCount());
         todayCount = s.today;
+        today.setCount(s.today + padUnsent(), animate && today.hasCount());
         showStreak(s.streak);
         bindIntention();
         bindTrend();
@@ -270,9 +309,12 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
 
     private void bindIntention() {
         int goal = new AppPrefs(requireContext()).dailyIntention();
-        intentionText.setText(Numbers.format(goal));
-        long done = Math.max(0, todayCount);
-        ring.setProgress(goal > 0 ? (float) done / goal : 0f);
+        long done = Math.max(0, todayCount) + padUnsent();
+        intentionText.setText(getString(R.string.home_counter_intention, Numbers.format(done), Numbers.format(goal)));
+        com.google.android.material.progressindicator.LinearProgressIndicator bar =
+                root.findViewById(R.id.home_intention_bar);
+        bar.setMax(Math.max(1, goal));
+        bar.setProgressCompat((int) Math.min(goal, done), true);
         root.findViewById(R.id.home_intention_box).setContentDescription(
                 getString(R.string.home_intention_cd, Numbers.format(goal), Numbers.format(done)));
     }
@@ -336,54 +378,6 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
         return sp > 0 ? t.substring(0, sp) : t;
     }
 
-    // ── Your circles ────────────────────────────────────────────────────────
-
-    private void bindCircles(@Nullable List<dto.GroupThisWeek> groups) {
-        List<String> names = new ArrayList<>();
-        if (groups != null) for (dto.GroupThisWeek g : groups) if (g.name != null) names.add(g.name);
-        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.CircleNames.set(names);
-        LinearLayout row = root.findViewById(R.id.home_groups_row);
-        row.removeAllViews();
-        boolean empty = groups == null || groups.isEmpty();
-        root.findViewById(R.id.home_circles_scroll).setVisibility(empty ? View.GONE : View.VISIBLE);
-        root.findViewById(R.id.home_circles_empty).setVisibility(empty ? View.VISIBLE : View.GONE);
-        if (empty) return;
-        LayoutInflater inf = LayoutInflater.from(requireContext());
-        boolean single = groups.size() == 1;
-        // One circle fills the row; several scroll sideways at a fixed width.
-        row.getLayoutParams().width = single ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT;
-        row.setLayoutParams(row.getLayoutParams());
-        android.widget.HorizontalScrollView scroll = root.findViewById(R.id.home_circles_scroll);
-        scroll.setFillViewport(single);
-        for (int i = 0; i < groups.size(); i++) {
-            dto.GroupThisWeek g = groups.get(i);
-            View card = inf.inflate(R.layout.item_home_circle, row, false);
-            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) card.getLayoutParams();
-            if (single) lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            if (i == groups.size() - 1) lp.setMarginEnd(0);
-            ((TextView) card.findViewById(R.id.circle_name)).setText(g.name);
-            ((GroupAvatarView) card.findViewById(R.id.circle_avatar)).setGroup(g.avatar, g.id, false);
-            ((TextView) card.findViewById(R.id.circle_members)).setText(getResources()
-                    .getQuantityString(R.plurals.home_members, g.memberCount, g.memberCount));
-            ((TextView) card.findViewById(R.id.circle_total)).setText(Numbers.format(g.weekTotal));
-            TextView progress = card.findViewById(R.id.circle_progress_text);
-            TextView pct = card.findViewById(R.id.circle_pct);
-            in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KTickBarView bar = card.findViewById(R.id.circle_bar);
-            boolean hasGoal = g.weeklyGoal != null && g.weeklyGoal > 0;
-            pct.setVisibility(hasGoal ? View.VISIBLE : View.GONE);
-            bar.setVisibility(hasGoal ? View.VISIBLE : View.GONE);
-            if (hasGoal) {
-                progress.setText(getString(R.string.home_circle_of_week, Numbers.format(g.weeklyGoal)));
-                int p = (int) Math.min(100, g.weekTotal * 100 / g.weeklyGoal);
-                pct.setText(getString(R.string.home_circle_pct, p));
-                bar.setFraction(g.weekTotal / (float) g.weeklyGoal);
-            } else {
-                progress.setText(R.string.home_circle_this_week);
-            }
-            card.setOnClickListener(v -> startActivity(GroupActivity.intent(requireContext(), g.id)));
-            row.addView(card);
-        }
-    }
 
     // ── Recent submissions: yesterday's total + what to continue ───────────
 
@@ -486,6 +480,8 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
             return;
         }
         card.setVisibility(View.VISIBLE);
+        Fx.glow(card, R.drawable.bg_k_card,
+                Fx.parse(r.color, ContextCompat.getColor(requireContext(), R.color.amber)));
         ((TextView) root.findViewById(R.id.home_continue_title)).setText(RecitationStore.title(r, lang));
         ((TextView) root.findViewById(R.id.home_continue_ar)).setText(r.arabicName);
         SharedPreferences t = requireContext().getSharedPreferences(TASBIH_PREFS, Context.MODE_PRIVATE);
@@ -499,8 +495,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
 
     private void bindDates() {
         Date now = new Date();
-        ((TextView) root.findViewById(R.id.home_date)).setText(getString(R.string.home_date_line,
-                Dates.gregorianShort(now), Dates.hijri(now)));
+        ((TextView) root.findViewById(R.id.home_date)).setText(Dates.gregorianShort(now));
         TextView ramadan = root.findViewById(R.id.home_ramadan);
         if (Dates.hijriMonth(now) == 9) {
             ramadan.setVisibility(View.VISIBLE);
@@ -561,6 +556,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
                 }
                 return;
             }
+            onLocation(latLon);                     // Qibla + sun/moon follow the fresh fix
             fetchPrayers(latLon);
         });
     }
@@ -631,6 +627,8 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
     private void prayerState(int title, int body, int action, View.OnClickListener onAction) {
         Skeleton.reveal(root.findViewById(R.id.prayer_skeleton), null);
         root.findViewById(R.id.prayer_card).setVisibility(View.GONE);
+        root.findViewById(R.id.home_prayer_strip).setVisibility(View.GONE);
+        prayerTimes = null;
         root.findViewById(R.id.prayer_state).setVisibility(View.VISIBLE);
         ((TextView) root.findViewById(R.id.prayer_state_title)).setText(title);
         ((TextView) root.findViewById(R.id.prayer_state_body)).setText(body);
@@ -639,17 +637,28 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
         btn.setOnClickListener(onAction);
     }
 
+    /** Today's times as fetched ("HH:mm"), kept so the minute tick can move the countdown on. */
+    @Nullable private String[] prayerTimes;
+    /** Today's times in the user's clock format (12 h / 24 h), for the dial and the strip. */
+    @Nullable private String[] prayerShown;
+    @Nullable private String autoReloadedFor;
+
     private void showPrayers(@NonNull String[] times, @Nullable String zone) {
-        if (times.length != 5) return;
+        if (times.length != 5 || root == null || !isAdded()) return;
+        prayerTimes = times;
         root.findViewById(R.id.prayer_state).setVisibility(View.GONE);
-        Skeleton.reveal(root.findViewById(R.id.prayer_skeleton), root.findViewById(R.id.prayer_card));
+        View card = root.findViewById(R.id.prayer_card);
+        if (card.getVisibility() != View.VISIBLE) {
+            Skeleton.reveal(root.findViewById(R.id.prayer_skeleton), card);
+        }
 
         Calendar now = Calendar.getInstance();
         int nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+        int[] mins = new int[5];
+        for (int i = 0; i < 5; i++) mins[i] = minutes(times[i]);
         int next = -1;
         for (int i = 0; i < 5; i++) {
-            int m = minutes(times[i]);
-            if (m >= 0 && m > nowMin) {
+            if (mins[i] >= 0 && mins[i] > nowMin) {
                 next = i;
                 break;
             }
@@ -657,16 +666,98 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
         boolean tomorrow = next < 0;          // after Isha: next is tomorrow's Fajr
         int nextIdx = tomorrow ? 0 : next;
 
-        int target = minutes(times[nextIdx]) + (tomorrow ? 24 * 60 : 0);
+        int target = mins[nextIdx] + (tomorrow ? 24 * 60 : 0);
         int left = Math.max(0, target - nowMin);
         String leftText = left >= 60
                 ? getString(R.string.prayer_in_hm, left / 60, left % 60)
                 : getString(R.string.prayer_in_m, left);
 
-        String[] names = new String[5];
-        for (int i = 0; i < 5; i++) names[i] = getString(PRAYER_NAMES[i]);
-        ((PrayerTimelineView) root.findViewById(R.id.prayer_card))
-                .setPrayers(names, times, nextIdx, tomorrow, leftText);
+        java.text.DateFormat tf = android.text.format.DateFormat.getTimeFormat(requireContext());
+        String[] names = new String[5], shown = new String[5];
+        for (int i = 0; i < 5; i++) {
+            names[i] = getString(PRAYER_NAMES[i]);
+            shown[i] = mins[i] >= 0 ? tf.format(new Date(midnight() + mins[i] * 60_000L)) : "--:--";
+        }
+
+        ((TextView) root.findViewById(R.id.home_next_label)).setText(
+                tomorrow ? R.string.nz_next_prayer_tomorrow : R.string.nz_next_prayer);
+        ((TextView) root.findViewById(R.id.home_next_title)).setText(
+                getString(R.string.nz_next_title, names[nextIdx], shown[nextIdx]));
+        ((TextView) root.findViewById(R.id.home_next_left)).setText(leftText);
+        bindPrayerStrip(names, shown, mins, nextIdx, nowMin);
+
+        prayerMinutes = mins;
+        prayerNextIdx = nextIdx;
+        prayerShown = shown;
+        updateSky();
+    }
+
+    /** The five prayers in a row: the next one in green, the ones already prayed dimmed. */
+    private void bindPrayerStrip(@NonNull String[] names, @NonNull String[] shown, @NonNull int[] mins,
+                                 int nextIdx, int nowMin) {
+        LinearLayout strip = root.findViewById(R.id.home_prayer_strip);
+        strip.setVisibility(View.VISIBLE);
+        android.content.Context ctx = requireContext();
+        float density = getResources().getDisplayMetrics().density;
+        if (strip.getChildCount() != 5) {
+            strip.removeAllViews();
+            for (int i = 0; i < 5; i++) {
+                TextView cell = new TextView(ctx);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                if (i > 0) lp.setMarginStart((int) (6 * density));
+                cell.setLayoutParams(lp);
+                cell.setGravity(android.view.Gravity.CENTER);
+                cell.setTextAppearance(R.style.TextAppearance_K_LabelSm);
+                cell.setFontFeatureSettings("tnum");
+                cell.setMaxLines(3);
+                cell.setLineSpacing(3 * density, 1f);
+                int pv = (int) (12 * density), ph = (int) (2 * density);
+                cell.setPadding(ph, pv, ph, pv);
+                strip.addView(cell);
+            }
+        }
+        int green = ContextCompat.getColor(ctx, R.color.nz_green);
+        int text = ContextCompat.getColor(ctx, R.color.text_primary);
+        int muted = ContextCompat.getColor(ctx, R.color.text_muted);
+        for (int i = 0; i < 5; i++) {
+            TextView cell = (TextView) strip.getChildAt(i);
+            boolean isNext = i == nextIdx;
+            boolean past = !isNext && mins[i] >= 0 && mins[i] <= nowMin;
+            // Name small, the time large; a 12-hour clock's AM/PM goes small under it.
+            String time = shown[i], mark = "";
+            int cut = time.lastIndexOf(' ');
+            if (cut > 0 && !Character.isDigit(time.charAt(time.length() - 1))) {
+                mark = time.substring(cut + 1);
+                time = time.substring(0, cut);
+            }
+            String body = names[i] + "\n" + time + (mark.isEmpty() ? "" : "\n" + mark);
+            android.text.SpannableString sp = new android.text.SpannableString(body);
+            int at = names[i].length() + 1, end = at + time.length();
+            sp.setSpan(new android.text.style.AbsoluteSizeSpan(12, true), 0, names[i].length(), 0);
+            sp.setSpan(new android.text.style.ForegroundColorSpan(isNext ? green : muted), 0, names[i].length(), 0);
+            sp.setSpan(new android.text.style.AbsoluteSizeSpan(17, true), at, end, 0);
+            sp.setSpan(new android.text.style.ForegroundColorSpan(isNext ? green : text), at, end, 0);
+            sp.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), at, end, 0);
+            if (!mark.isEmpty()) {
+                sp.setSpan(new android.text.style.AbsoluteSizeSpan(10, true), end + 1, sp.length(), 0);
+                sp.setSpan(new android.text.style.ForegroundColorSpan(isNext ? green : muted), end + 1, sp.length(), 0);
+            }
+            cell.setText(sp);
+            cell.setBackgroundResource(isNext ? R.drawable.bg_k_nz_cell_next : R.drawable.bg_k_nz_cell);
+            cell.setAlpha(past ? 0.55f : 1f);
+            cell.setContentDescription(names[i] + ", " + shown[i]);
+        }
+    }
+
+    /** Local midnight today, epoch ms. */
+    private static long midnight() {
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
     }
 
     /** "HH:mm" → minutes after midnight, or -1. */
@@ -691,5 +782,597 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
 
     private void openTab(int tab) {
         if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).openTab(tab);
+    }
+
+    // ── 1 · Islamic date + Qibla ────────────────────────────────────────────
+
+    @Nullable private QiblaSensor qiblaSensor;
+    @Nullable private double[] here;            // last known lat/lon
+    private float qiblaBearing = Float.NaN;
+    private boolean wasFacing, calibrate;
+    private long lastQiblaText;
+
+    private void bindHijri() {
+        Date now = new Date();
+        ((TextView) root.findViewById(R.id.home_hijri_day)).setText(Dates.hijriDayText(now));
+        ((TextView) root.findViewById(R.id.home_hijri_month)).setText(Dates.hijriMonthName(now));
+        ((TextView) root.findViewById(R.id.home_hijri_year)).setText(
+                getString(R.string.home_hijri_year, Dates.hijriYear(now)));
+        ((TextView) root.findViewById(R.id.home_gregorian)).setText(Dates.gregorian(now));
+    }
+
+    private void setupQibla() {
+        QiblaCompassView compass = root.findViewById(R.id.home_qibla);
+        qiblaSensor = new QiblaSensor(requireContext(), new QiblaSensor.Listener() {
+            @Override
+            public void onHeading(float degrees) {
+                if (root == null) return;
+                compass.setHeading(degrees);
+                boolean facing = compass.isFacingQibla(4f);
+                if (facing && !wasFacing) Haptics.click(requireContext());   // one buzz when you line up
+                wasFacing = facing;
+                long t = android.os.SystemClock.uptimeMillis();
+                if (t - lastQiblaText > 250) {                                 // text 4×/s, the dial every frame
+                    lastQiblaText = t;
+                    updateQiblaText(degrees);
+                }
+            }
+
+            @Override
+            public void onAccuracy(boolean unreliable) {
+                calibrate = unreliable;
+            }
+        });
+    }
+
+    /** A location fix arrived (last known, or the fresh one prayers use). */
+    private void onLocation(@NonNull double[] latLon) {
+        here = latLon;
+        if (root == null) return;
+        qiblaBearing = (float) in.mohammad.ramiz.islamic.kasrat_e_darrod.util.SunMoon.qiblaBearing(latLon[0], latLon[1]);
+        ((QiblaCompassView) root.findViewById(R.id.home_qibla)).setQibla(qiblaBearing);
+        if (qiblaSensor != null) qiblaSensor.setLocation(latLon[0], latLon[1]);
+        double km = in.mohammad.ramiz.islamic.kasrat_e_darrod.util.SunMoon.kaabaDistanceKm(latLon[0], latLon[1]);
+        TextView dist = root.findViewById(R.id.home_qibla_distance);
+        dist.setText(getString(R.string.home_qibla_distance, Numbers.format(Math.round(km))));
+        dist.setVisibility(View.VISIBLE);
+        if (qiblaSensor == null || !qiblaSensor.available()) {
+            qiblaText(getString(R.string.home_qibla_no_sensor, Math.round(qiblaBearing)));
+        } else {
+            updateQiblaText(Float.NaN);
+        }
+        updateSky();
+    }
+
+    private void updateQiblaText(float heading) {
+        if (Float.isNaN(qiblaBearing)) return;
+        if (Float.isNaN(heading)) {
+            qiblaText(getString(R.string.home_qibla_bearing, Math.round(qiblaBearing)));
+        } else if (calibrate) {
+            qiblaText(getString(R.string.home_qibla_calibrate));
+        } else {
+            float d = QiblaCompassView.delta(qiblaBearing, heading);
+            if (Math.abs(d) <= 4f) qiblaText(getString(R.string.home_qibla_facing));
+            else if (d > 0) qiblaText(getString(R.string.home_qibla_turn_right, Math.round(d)));
+            else qiblaText(getString(R.string.home_qibla_turn_left, Math.round(-d)));
+        }
+    }
+
+    private void qiblaText(@NonNull String text) {
+        if (root == null) return;
+        TextView t = root.findViewById(R.id.home_qibla_text);
+        t.setText(text);
+        root.findViewById(R.id.home_qibla).setContentDescription(getString(R.string.home_qibla_cd, text));
+    }
+
+    // ── 2 · Sun and moon, live ──────────────────────────────────────────────
+
+    private final android.os.Handler sky = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** Re-draws the sky every minute while Home is on screen. */
+    private final Runnable skyTick = new Runnable() {
+        @Override public void run() {
+            tickPrayers();
+            sky.removeCallbacks(this);
+            sky.postDelayed(this, 60_000L);
+        }
+    };
+
+    /** Today's prayer times (minutes after local midnight) and the next one, for the sky dial. */
+    @Nullable private int[] prayerMinutes;
+    private int prayerNextIdx = -1;
+
+    private static final int[] MOON_PHASES = {
+            R.string.moon_new, R.string.moon_waxing_crescent, R.string.moon_first_quarter,
+            R.string.moon_waxing_gibbous, R.string.moon_full, R.string.moon_waning_gibbous,
+            R.string.moon_last_quarter, R.string.moon_waning_crescent};
+
+    /** Where t is on a loop {from, to, up}: 0–1 while up, 1–2 while down. */
+    private static float loopU(@Nullable long[] loop, long t) {
+        if (loop == null || loop[1] <= loop[0]) return -1f;
+        float f = Math.max(0f, Math.min(1f, (t - loop[0]) / (float) (loop[1] - loop[0])));
+        return loop[2] == 1 ? f : 1f + f;
+    }
+
+    /** Every minute: countdown, next prayer and dial move on; a new day fetches new times once. */
+    private void tickPrayers() {
+        if (root == null || !isAdded()) return;
+        if (prayerTimes != null && !hasPrayersToday() && here != null
+                && LocationHelper.hasPermission(requireContext())) {
+            String today = todayKey();
+            if (!today.equals(autoReloadedFor)) {
+                autoReloadedFor = today;
+                pending++;
+                fetchPrayers(here);
+            }
+        }
+        if (prayerTimes != null) showPrayers(prayerTimes, null);   // also redraws the sky
+        else updateSky();
+    }
+
+    private void updateSky() {
+        if (root == null || !isAdded()) return;
+        android.content.Context ctx = requireContext();
+        long now = System.currentTimeMillis();
+        long day0 = midnight();
+        java.text.DateFormat tf = android.text.format.DateFormat.getTimeFormat(ctx);
+
+        NamazDialView.Data d = new NamazDialView.Data();
+        d.nowU = (now - day0) / 86_400_000f;
+        double[] ss = SunMoon.subSolarPoint(now), sl = SunMoon.subLunarPoint(now);
+        d.sunLat = ss[0];
+        d.sunLng = ss[1];
+        d.moonLat = sl[0];
+        d.moonLng = sl[1];
+        double[] illum = SunMoon.moonIllumination(now);
+        d.moonLit = (float) illum[0];
+        d.waxing = illum[1] < 0.5;
+        int phase = (int) Math.floor(illum[1] * 8 + 0.5) % 8;
+        ((TextView) root.findViewById(R.id.home_moon_line)).setText(getString(R.string.sky_moon_phase,
+                getString(MOON_PHASES[phase]), (int) Math.round(illum[0] * 100)));
+
+        if (prayerMinutes != null) {
+            d.prayerU = new float[5];
+            d.prayerNames = new String[5];
+            for (int i = 0; i < 5; i++) {
+                d.prayerNames[i] = getString(PRAYER_NAMES[i]);
+                d.prayerU[i] = prayerMinutes[i] < 0 ? -1f : prayerMinutes[i] / 1440f;
+            }
+            d.prayerTimes = prayerShown;
+            d.next = prayerNextIdx;
+        }
+
+        String rise = "—", set = "—", mRise = "—", mSet = "—";
+        int sunriseMin = -1;
+        TextView meta = root.findViewById(R.id.home_sky_meta);
+        if (here != null) {
+            double lat = here[0], lng = here[1];
+            d.hasPlace = true;
+            d.lat = lat;
+            d.lng = lng;
+            double sunAlt = SunMoon.sunAltitude(now, lat, lng);
+            double moonAlt = SunMoon.moonAltitudeDeg(now, lat, lng);
+            d.sunUp = sunAlt > -0.833;
+            d.moonUp = moonAlt > 0;
+            meta.setText(d.sunUp
+                    ? getString(R.string.nz_alt_sun, signed(sunAlt))
+                    : getString(R.string.nz_alt_moon, signed(moonAlt)));
+
+            long[] sun = SunMoon.sunTimes(now, lat, lng);
+            if (sun != null) {
+                d.sunriseU = Math.max(0f, (sun[0] - day0) / 86_400_000f);
+                d.sunsetU = Math.min(1f, (sun[1] - day0) / 86_400_000f);
+                sunriseMin = (int) ((sun[0] - day0) / 60_000L);
+                rise = tf.format(new Date(sun[0]));
+                set = tf.format(new Date(sun[1]));
+            }
+
+            long[] moon = SunMoon.moonLoop(now, lat, lng);
+            long[] upcoming = SunMoon.nextMoonEvents(now, lat, lng);
+            boolean moonUp = moon != null && moon[2] == 1;
+            long moonrise = moonUp ? moon[0] : upcoming[0];
+            long moonset = moonUp ? moon[1] : upcoming[1];
+            if (moonrise > 0) mRise = tf.format(new Date(moonrise));
+            if (moonset > 0) mSet = tf.format(new Date(moonset));
+        } else {
+            meta.setText(R.string.home_moon_unknown);
+        }
+        // Day = sun above the horizon; without a location, sunrise–sunset falls back to 6 AM–6 PM.
+        d.day = d.hasPlace ? d.sunUp : (d.nowU >= 0.25f && d.nowU < 0.75f);
+        timeCell(R.id.home_cell_sunrise, R.drawable.ic_k_sunrise, R.string.sky_sunrise, rise, R.color.nz_sun);
+        timeCell(R.id.home_cell_sunset, R.drawable.ic_k_sunset, R.string.sky_sunset, set, R.color.nz_sun);
+        timeCell(R.id.home_cell_moonrise, R.drawable.ic_k_moonrise, R.string.sky_moonrise, mRise, R.color.text_muted);
+        timeCell(R.id.home_cell_moonset, R.drawable.ic_k_moonset, R.string.sky_moonset, mSet, R.color.text_muted);
+
+        // Phase of the day, from the prayer times when we have them.
+        int nowMin = (int) ((now - day0) / 60_000L);
+        int phaseText = dayPhase(nowMin, sunriseMin);
+        boolean night = phaseText == R.string.nz_phase_night || phaseText == R.string.nz_phase_predawn;
+        TextView chip = root.findViewById(R.id.home_phase);
+        chip.setText(phaseText);
+        chip.setBackgroundResource(night ? R.drawable.bg_k_nz_cell : R.drawable.bg_k_nz_pill_sun);
+        chip.setTextColor(ContextCompat.getColor(ctx, night ? R.color.text_primary : R.color.nz_on_sun));
+
+        NamazDialView dial = root.findViewById(R.id.home_dial);
+        dial.setData(d);
+        String up = getString(R.string.nz_up), down = getString(R.string.nz_down);
+        String nextName = prayerMinutes != null ? getString(PRAYER_NAMES[prayerNextIdx]) : "—";
+        String nextTime = prayerShown != null ? prayerShown[prayerNextIdx] : "—";
+        dial.setContentDescription(getString(R.string.nz_dial_desc, getString(phaseText),
+                d.day ? getString(R.string.nz_body_sun) : getString(R.string.nz_body_moon),
+                (d.day ? d.sunUp : d.moonUp) ? up : down, nextName, nextTime));
+    }
+
+    /** "−42" / "18": degrees with a real minus sign. */
+    @NonNull
+    private static String signed(double deg) {
+        long r = Math.round(deg);
+        return r < 0 ? "\u2212" + (-r) : String.valueOf(r);
+    }
+
+    /** Night, pre-dawn, dawn, morning, midday, afternoon or dusk. */
+    private int dayPhase(int nowMin, int sunriseMin) {
+        int[] p = prayerMinutes;
+        if (p != null && p[0] >= 0 && p[1] >= 0 && p[2] >= 0 && p[3] >= 0 && p[4] >= 0) {
+            int sunrise = sunriseMin > p[0] ? sunriseMin : p[0] + 75;
+            if (nowMin < p[0]) return nowMin >= p[0] - 90 ? R.string.nz_phase_predawn : R.string.nz_phase_night;
+            if (nowMin < sunrise) return R.string.nz_phase_dawn;
+            if (nowMin < p[1] - 30) return R.string.nz_phase_morning;
+            if (nowMin < p[2]) return R.string.nz_phase_midday;
+            if (nowMin < p[3]) return R.string.nz_phase_afternoon;
+            if (nowMin < p[4]) return R.string.nz_phase_dusk;
+            return R.string.nz_phase_night;
+        }
+        int h = nowMin / 60;
+        if (h < 4) return R.string.nz_phase_night;
+        if (h < 5) return R.string.nz_phase_predawn;
+        if (h < 6) return R.string.nz_phase_dawn;
+        if (h < 11) return R.string.nz_phase_morning;
+        if (h < 15) return R.string.nz_phase_midday;
+        if (h < 18) return R.string.nz_phase_afternoon;
+        if (h < 20) return R.string.nz_phase_dusk;
+        return R.string.nz_phase_night;
+    }
+
+    /** One sun/moon time: a small tinted icon and label, the time at the end. */
+    private void timeCell(int id, int icon, int label, @NonNull String value, int tint) {
+        View cell = root.findViewById(id);
+        TextView l = cell.findViewById(R.id.nz_time_label);
+        l.setText(label);
+        android.graphics.drawable.Drawable dr =
+                androidx.appcompat.content.res.AppCompatResources.getDrawable(requireContext(), icon);
+        if (dr != null) {
+            dr = dr.mutate();
+            int size = (int) (18 * getResources().getDisplayMetrics().density);
+            dr.setBounds(0, 0, size, size);
+            dr.setTint(ContextCompat.getColor(requireContext(), tint));
+        }
+        l.setCompoundDrawablesRelative(dr, null, null, null);
+        ((TextView) cell.findViewById(R.id.nz_time_value)).setText(value);
+        cell.setContentDescription(getString(label) + ", " + value);
+    }
+
+    // ── 3 · Duas for now ────────────────────────────────────────────────────
+
+    private static final String DUA_PREFS = "kasrat_duas";
+
+    private void bindDuas() {
+        TimeDuas.Slot slot = TimeDuas.Slot.now();
+        LinearLayout row = root.findViewById(R.id.home_duas_row);
+        row.removeAllViews();
+        LayoutInflater inf = LayoutInflater.from(requireContext());
+        int accent = ContextCompat.getColor(requireContext(), R.color.nz_green);
+        int slotIcon = slot == TimeDuas.Slot.NIGHT ? R.drawable.ic_ph_moon
+                : slot == TimeDuas.Slot.EVENING ? R.drawable.ic_k_sunset : R.drawable.ic_ph_sun;
+        for (TimeDuas.Dua d : TimeDuas.forSlot(slot)) {
+            View card = inf.inflate(R.layout.item_home_dua, row, false);
+            String key = getResources().getResourceEntryName(d.title);
+            TextView chip = card.findViewById(R.id.dua_slot);
+            chip.setText(slot.label);
+            startIcon(chip, slotIcon, 14, ContextCompat.getColor(requireContext(), R.color.nz_sun));
+            ((TextView) card.findViewById(R.id.dua_title)).setText(d.title);
+            ((TextView) card.findViewById(R.id.dua_arabic)).setText(d.arabic);
+            ((TextView) card.findViewById(R.id.dua_translit)).setText(d.transliteration);
+            ((TextView) card.findViewById(R.id.dua_meaning)).setText(d.meaning);
+            ((TextView) card.findViewById(R.id.dua_ref)).setText(d.reference);
+
+            ImageView mark = card.findViewById(R.id.dua_bookmark);
+            bindBookmark(mark, key);
+            mark.setOnClickListener(v -> {
+                SharedPreferences p = duaPrefs();
+                java.util.Set<String> set = new java.util.HashSet<>(p.getStringSet("bookmarks", new java.util.HashSet<>()));
+                if (!set.remove(key)) set.add(key);
+                p.edit().putStringSet("bookmarks", set).apply();
+                Haptics.tick(requireContext());
+                Fx.pop(v);
+                bindBookmark(mark, key);
+            });
+
+            TextView recited = card.findViewById(R.id.dua_recited);
+            bindRecited(recited, key);
+            recited.setOnClickListener(v -> {
+                SharedPreferences p = duaPrefs();
+                String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                java.util.Set<String> set = day.equals(p.getString("recited_day", null))
+                        ? new java.util.HashSet<>(p.getStringSet("recited", new java.util.HashSet<>()))
+                        : new java.util.HashSet<>();
+                if (!set.remove(key)) set.add(key);
+                p.edit().putString("recited_day", day).putStringSet("recited", set).apply();
+                Haptics.click(requireContext());
+                Fx.pop(v);
+                bindRecited(recited, key);
+            });
+
+            card.setOnClickListener(v -> {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                        requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText(getString(d.title),
+                        d.arabic + "\n" + d.transliteration + "\n" + getString(d.meaning) + "\n— " + d.reference));
+                Fx.pop(v);
+                com.google.android.material.snackbar.Snackbar.make(requireView(), R.string.home_dua_copied,
+                        com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+            });
+            Fx.glow(card, R.drawable.bg_k_card, accent);
+            Fx.haptics(card);
+            row.addView(card);
+        }
+    }
+
+    private SharedPreferences duaPrefs() {
+        return requireContext().getSharedPreferences(DUA_PREFS, Context.MODE_PRIVATE);
+    }
+
+    private void bindBookmark(@NonNull ImageView mark, @NonNull String key) {
+        boolean on = duaPrefs().getStringSet("bookmarks", java.util.Collections.emptySet()).contains(key);
+        mark.setImageResource(on ? R.drawable.ic_k_bookmark_fill : R.drawable.ic_k_bookmark);
+        mark.setImageTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(
+                requireContext(), on ? R.color.nz_sun : R.color.text_secondary)));
+        mark.setContentDescription(getString(on ? R.string.dua_unbookmark_cd : R.string.dua_bookmark_cd));
+    }
+
+    /** "Mark recited" for today; tomorrow it's unmarked again. */
+    private void bindRecited(@NonNull TextView b, @NonNull String key) {
+        SharedPreferences p = duaPrefs();
+        String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        boolean on = day.equals(p.getString("recited_day", null))
+                && p.getStringSet("recited", java.util.Collections.emptySet()).contains(key);
+        b.setText(on ? R.string.dua_recited : R.string.dua_mark_recited);
+        b.setBackgroundResource(on ? R.drawable.bg_k_nz_btn_primary : R.drawable.bg_k_nz_btn);
+        int fg = ContextCompat.getColor(requireContext(), on ? R.color.nz_on_green : R.color.text_primary);
+        b.setTextColor(fg);
+        startIcon(b, R.drawable.ic_ph_check_circle, 16, fg);
+        b.setSelected(on);
+    }
+
+    // ── 4 · Darood counter (tasbih pad) ─────────────────────────────────────
+
+    private static final String PAD_PREFS = "kasrat_home_tasbih";
+    private final android.os.Handler padHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable flushPad = this::flushPad;
+    /** The recitation the pad logs to (a darood), once known. */
+    @Nullable private String counterId;
+    private boolean padSending;
+
+    private SharedPreferences padPrefs() {
+        return requireContext().getSharedPreferences(PAD_PREFS, Context.MODE_PRIVATE);
+    }
+
+    @NonNull
+    private static String padDay() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
+
+    /** Beads counted on the pad today (sent or not); a new day starts at 0. */
+    private long padToday() {
+        SharedPreferences p = padPrefs();
+        return padDay().equals(p.getString("day", null)) ? p.getLong("pad", 0) : 0;
+    }
+
+    /** Counted here but not yet on the server: waiting taps plus a batch in flight / to retry. */
+    private int padUnsent() {
+        if (!isAdded()) return 0;
+        SharedPreferences p = padPrefs();
+        return p.getInt("pending", 0) + p.getInt("batch_count", 0);
+    }
+
+    private void setupCounter(@NonNull View v) {
+        counterId = padPrefs().getString("rec", null);
+        ((TasbihBeadsView) v.findViewById(R.id.home_beads)).setCount(padToday(), false);
+        v.findViewById(R.id.home_tap_pad).setOnClickListener(x -> addPad(1));
+        v.findViewById(R.id.home_add_1).setOnClickListener(x -> addPad(1));
+        v.findViewById(R.id.home_add_33).setOnClickListener(x -> addPad(33));
+        v.findViewById(R.id.home_add_100).setOnClickListener(x -> addPad(100));
+        v.findViewById(R.id.home_add_1).setContentDescription(getString(R.string.home_counter_add_cd, 1));
+        v.findViewById(R.id.home_add_33).setContentDescription(getString(R.string.home_counter_add_cd, 33));
+        v.findViewById(R.id.home_add_100).setContentDescription(getString(R.string.home_counter_add_cd, 100));
+        v.findViewById(R.id.home_reset_lap).setOnClickListener(x -> resetPadLap());
+        renderCounter();
+        resolveCounterRecitation();
+    }
+
+    /** The darood the pad counts: the one used before, else the first darood/durood/salawat, else your most-logged. */
+    private void resolveCounterRecitation() {
+        RecitationStore.get(requireContext()).load(new RecitationStore.Callback() {
+            @Override public void onList(@NonNull List<dto.RecitationDto> list, boolean fromCache) {
+                if (!isAdded() || list.isEmpty()) return;
+                dto.RecitationDto pick = null;
+                for (dto.RecitationDto r : list) if (r.id.equals(counterId)) { pick = r; break; }
+                if (pick == null) {
+                    for (dto.RecitationDto r : list) {
+                        String hay = ((r.englishName != null ? r.englishName : "") + " "
+                                + (r.transliteration != null ? r.transliteration : "") + " "
+                                + (r.category != null ? r.category : "") + " "
+                                + (r.arabicName != null ? r.arabicName : "")).toLowerCase(Locale.ROOT);
+                        if (hay.contains("darood") || hay.contains("durood") || hay.contains("durud")
+                                || hay.contains("salawat") || hay.contains("salat") || hay.contains("درود")
+                                || hay.contains("صلوات") || hay.contains("صَلِّ") || hay.contains("صل")) {
+                            pick = r;
+                            break;
+                        }
+                    }
+                }
+                if (pick == null && continueId != null) pick = RecitationStore.get(requireContext()).byId(continueId);
+                if (pick == null) pick = list.get(0);
+                counterId = pick.id;
+                padPrefs().edit().putString("rec", counterId).apply();
+                ((TextView) root.findViewById(R.id.home_counter_eyebrow)).setText(
+                        getString(R.string.home_counter_eyebrow).split(" · ")[0] + " · " + RecitationStore.title(pick, lang));
+            }
+
+            @Override public void onError(boolean offline) { }
+        });
+    }
+
+    private void addPad(int n) {
+        if (!isAdded()) return;
+        if (counterId == null) {
+            com.google.android.material.snackbar.Snackbar.make(requireView(), R.string.home_counter_none,
+                    com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+            resolveCounterRecitation();
+            return;
+        }
+        long before = padToday();
+        long after = before + n;
+        SharedPreferences p = padPrefs();
+        p.edit().putString("day", padDay()).putLong("pad", after)
+                .putInt("pending", p.getInt("pending", 0) + n).apply();
+
+        View pad = root.findViewById(R.id.home_tap_pad);
+        AppPrefs app = new AppPrefs(requireContext());
+        boolean lap = before / TasbihBeadsView.BEADS != after / TasbihBeadsView.BEADS;
+        if (app.haptics()) pad.performHapticFeedback(lap
+                ? android.view.HapticFeedbackConstants.CONFIRM : android.view.HapticFeedbackConstants.CLOCK_TICK);
+        if (app.sound()) pad.playSoundEffect(android.view.SoundEffectConstants.CLICK);
+        ((TasbihBeadsView) root.findViewById(R.id.home_beads)).setCount(after, true);
+        renderCounter();
+
+        padHandler.removeCallbacks(flushPad);
+        padHandler.postDelayed(flushPad, 2500);              // send once you pause
+    }
+
+    /** Starts the lap in progress again (the beads only; counts already made stay). */
+    private void resetPadLap() {
+        long pad = padToday();
+        long inLap = pad % TasbihBeadsView.BEADS;
+        if (inLap == 0) return;
+        padPrefs().edit().putString("day", padDay()).putLong("pad", pad - inLap).apply();
+        Haptics.tick(requireContext());
+        ((TasbihBeadsView) root.findViewById(R.id.home_beads)).setCount(pad - inLap, true);
+        renderCounter();
+    }
+
+    private void renderCounter() {
+        if (root == null || !isAdded()) return;
+        long pad = padToday();
+        int inLap = (int) (pad % TasbihBeadsView.BEADS);
+        long total = Math.max(0, todayCount) + padUnsent();
+        today.setCount(total, today.hasCount());
+        ((TextView) root.findViewById(R.id.home_bead_step)).setText(getString(R.string.home_counter_bead, inLap));
+        TextView laps = root.findViewById(R.id.home_laps);
+        laps.setText(getString(R.string.home_counter_laps, Numbers.format(pad / TasbihBeadsView.BEADS)));
+        startIcon(laps, R.drawable.ic_ph_sparkle, 14, ContextCompat.getColor(requireContext(), R.color.nz_sun));
+        root.findViewById(R.id.home_tap_pad).setContentDescription(
+                getString(R.string.home_counter_tap_cd, Numbers.format(total), inLap));
+        bindIntention();
+    }
+
+    /**
+     * Sends what the pad counted. A batch keeps its uuid until the server takes it, so a retry
+     * after a dropped connection can't be counted twice; taps made meanwhile go in the next one.
+     */
+    private void flushPad() {
+        if (!isAdded() || padSending || counterId == null) return;
+        SharedPreferences p = padPrefs();
+        int batch = p.getInt("batch_count", 0);
+        String uuid = p.getString("batch_uuid", null);
+        if (batch <= 0 || uuid == null) {
+            int pending = p.getInt("pending", 0);
+            if (pending <= 0) return;
+            batch = pending;
+            uuid = java.util.UUID.randomUUID().toString();
+            p.edit().putInt("pending", 0).putInt("batch_count", batch).putString("batch_uuid", uuid)
+                    .putString("batch_rec", counterId).apply();
+        }
+        String rec = p.getString("batch_rec", counterId);
+        padSending = true;
+        final android.content.Context app = requireContext().getApplicationContext();
+        LogService.logOne(app, rec, batch, uuid, new LogService.Result() {
+            @Override
+            public void onLogged(@NonNull dto.Totals totals) {
+                padSending = false;
+                app.getSharedPreferences(PAD_PREFS, Context.MODE_PRIVATE).edit()
+                        .remove("batch_count").remove("batch_uuid").remove("batch_rec").apply();
+                if (!isAdded()) return;
+                todayCount = totals.today;
+                renderCounter();
+                if (padUnsent() > 0) padHandler.postDelayed(flushPad, 1500);
+            }
+
+            @Override
+            public void onFailed(@NonNull String message, boolean offline) {
+                padSending = false;
+                if (!isAdded()) return;
+                if (!offline) {
+                    com.google.android.material.snackbar.Snackbar.make(requireView(), R.string.home_counter_failed,
+                            com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+                }
+                padHandler.removeCallbacks(flushPad);
+                padHandler.postDelayed(flushPad, 30_000L);
+            }
+        });
+    }
+
+    // ── 4 · Global ranking strip ────────────────────────────────────────────
+
+    private void bindCachedRanking() {
+        dto.BoardResponse b = in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache.get(requireContext(),
+                Prefetch.board("global", "week"), dto.BoardResponse.class);
+        if (b != null) bindRanking(b);
+    }
+
+    private void loadRanking(boolean force) {
+        Cached.load(getViewLifecycleOwner(), requireContext(), Prefetch.board("global", "week"),
+                dto.BoardResponse.class, Cached.FRESH_SHORT, force,
+                () -> ApiClient.get(requireContext()).globalBoard("week", null,
+                        in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.ranks.BoardPane.LIMIT),
+                new Cached.Result<dto.BoardResponse>() {
+                    @Override
+                    public void onData(@NonNull dto.BoardResponse b, boolean fromCache) {
+                        if (isAdded()) bindRanking(b);
+                    }
+                });
+    }
+
+    private void bindRanking(@NonNull dto.BoardResponse b) {
+        if (root == null) return;
+        LinearLayout row = root.findViewById(R.id.home_rank_row);
+        row.removeAllViews();
+        List<dto.BoardEntry> people = new java.util.ArrayList<>();
+        boolean meShown = false;
+        if (b.entries != null) {
+            for (dto.BoardEntry e : b.entries) {
+                if (e.total <= 0) continue;
+                people.add(e);
+                if (e.isMe) meShown = true;
+                if (people.size() >= 20) break;
+            }
+        }
+        if (!meShown && b.me != null && b.me.total > 0) people.add(b.me);     // you, even outside the top 20
+        root.findViewById(R.id.home_rank_empty).setVisibility(people.isEmpty() ? View.VISIBLE : View.GONE);
+        root.findViewById(R.id.home_rank_scroll).setVisibility(people.isEmpty() ? View.GONE : View.VISIBLE);
+        LayoutInflater inf = LayoutInflater.from(requireContext());
+        for (dto.BoardEntry e : people) {
+            View chip = inf.inflate(R.layout.item_home_rank, row, false);
+            String name = in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.ranks.RankRows.name(requireContext(), e);
+            String rank = in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.ranks.RankRows.rankText(e);
+            ((TextView) chip.findViewById(R.id.rank_pos)).setText(rank);
+            ((TextView) chip.findViewById(R.id.rank_name)).setText(e.isMe ? getString(R.string.ranks_you) : name);
+            ((TextView) chip.findViewById(R.id.rank_total)).setText(Numbers.format(e.total));
+            in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.ranks.RankRows.avatar(chip.findViewById(R.id.rank_avatar), e);
+            if (e.isMe) chip.setBackgroundResource(R.drawable.bg_k_pinned);
+            chip.setContentDescription(getString(R.string.home_rank_cd, rank, name, Numbers.format(e.total)));
+            chip.setOnClickListener(v -> openTab(MainActivity.TAB_RANKS));
+            Fx.haptics(chip);
+            row.addView(chip);
+        }
     }
 }

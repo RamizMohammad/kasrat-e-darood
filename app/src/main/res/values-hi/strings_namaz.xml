@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nz_next_prayer">अगली नमाज़</string>
+    <string name="nz_next_prayer_tomorrow">अगली नमाज़ · कल</string>
+    <string name="nz_next_title">%1$s %2$s</string>
+    <string name="nz_live_daylight">लाइव दिन-रात</string>
+    <string name="nz_phase_night">रात</string>
+    <string name="nz_phase_predawn">सहरी का वक़्त</string>
+    <string name="nz_phase_dawn">फ़ज्र</string>
+    <string name="nz_phase_morning">सुबह</string>
+    <string name="nz_phase_midday">दोपहर</string>
+    <string name="nz_phase_afternoon">सह-पहर</string>
+    <string name="nz_phase_dusk">शाम</string>
+    <string name="nz_dial_desc">%1$s. %2$s %3$s है. अगली नमाज़ %4$s, %5$s बजे.</string>
+    <string name="nz_up">क्षितिज के ऊपर</string>
+    <string name="nz_down">क्षितिज के नीचे</string>
+    <string name="nz_alt_sun">सूरज %1$s°</string>
+    <string name="nz_alt_moon">चाँद %1$s°</string>
+    <string name="nz_body_sun">सूरज</string>
+    <string name="nz_body_moon">चाँद</string>
+</resources>

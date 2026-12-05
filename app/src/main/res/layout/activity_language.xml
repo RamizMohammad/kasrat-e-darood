@@ -11,18 +11,16 @@
     android:paddingHorizontal="@dimen/k_page_margin">
 
     <FrameLayout
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginTop="40dp"
-        android:background="@drawable/bg_k_emblem_soft">
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_marginTop="40dp">
 
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_k_quran" />
-    </FrameLayout>
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_k_logo" />
+            </FrameLayout>
 
     <TextView
         android:id="@+id/title"

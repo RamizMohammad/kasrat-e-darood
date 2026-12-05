@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A "dua for now" card on Home: time-of-day chip, title, bookmark; the Arabic with its
+     transliteration and meaning on a dark panel; source and a "Mark recited" toggle.
+     Tap the card to copy it. Scrolls sideways in home_duas_row. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/K.Card"
+    android:layout_width="300dp"
+    android:layout_height="match_parent"
+    android:layout_marginEnd="14dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/dua_slot"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_k_nz_cell"
+                android:drawablePadding="4dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:textAppearance="@style/TextAppearance.K.LabelSm"
+                android:textColor="@color/nz_sun"
+                tools:text="Night" />
+
+            <TextView
+                android:id="@+id/dua_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textAppearance="@style/TextAppearance.K.HeadlineSm"
+                android:textColor="@color/text_primary"
+                tools:text="Before sleeping" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/dua_bookmark"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_k_nz_circle_btn"
+            android:contentDescription="@string/dua_bookmark_cd"
+            android:padding="9dp"
+            android:src="@drawable/ic_k_bookmark"
+            app:tint="@color/text_secondary" />
+    </LinearLayout>
+
+    <!-- Arabic panel -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="14dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_k_nz_panel"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/dua_arabic"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:lineSpacingMultiplier="1.35"
+            android:textAppearance="@style/TextAppearance.K.ArabicLg"
+            android:textColor="@color/text_primary"
+            android:textDirection="rtl"
+            tools:text="بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/hairline"
+            android:layout_marginTop="12dp"
+            android:background="@color/hairline" />
+
+        <TextView
+            android:id="@+id/dua_translit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textAppearance="@style/TextAppearance.K.SerifItalic"
+            android:textColor="@color/nz_green"
+            android:textSize="14sp"
+            tools:text="Bismika Allāhumma amūtu wa aḥyā" />
+
+        <TextView
+            android:id="@+id/dua_meaning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="@style/TextAppearance.K.BodyMd"
+            android:textColor="@color/text_secondary"
+            tools:text="In Your name, O Allah, I die and I live." />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/dua_ref"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:letterSpacing="0.08"
+            android:maxLines="2"
+            android:textAllCaps="true"
+            android:textAppearance="@style/TextAppearance.K.LabelSm"
+            android:textColor="@color/text_muted"
+            tools:text="Sahih al-Bukhari 6324" />
+
+        <TextView
+            android:id="@+id/dua_recited"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_k_nz_btn"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:text="@string/dua_mark_recited"
+            android:textAppearance="@style/TextAppearance.K.LabelSm"
+            android:textColor="@color/text_primary" />
+    </LinearLayout>
+</LinearLayout>

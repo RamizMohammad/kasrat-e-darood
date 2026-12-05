@@ -103,6 +103,7 @@ public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
 
         bindIdentity();
         bindMenu();
+        bindHeatListener();
         bindCircles(prefs().getInt(KEY_CIRCLES + ":" + uid(), -1));
         dto.MyStats cached = readCache();
         if (cached != null) bind(cached);
@@ -188,13 +189,29 @@ public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
         TextView streak = root.findViewById(R.id.me_streak);
         streak.setText(getResources().getQuantityString(R.plurals.me_k_days, s.currentStreak, s.currentStreak));
         TextView label = root.findViewById(R.id.me_streak_label);
-        label.setText(s.currentStreak > 0 ? R.string.me_k_active_streak : R.string.me_k_start_streak);
-        label.setTextColor(ContextCompat.getColor(requireContext(), s.currentStreak > 0 ? R.color.amber : R.color.text_muted));
+        label.setText(s.currentStreak > 0 ? R.string.me_k_active_streak : R.string.me_k_log_to_start);
         ((TextView) root.findViewById(R.id.me_lifetime)).setText(Numbers.format(s.lifetime));
         ((TextView) root.findViewById(R.id.me_week_total)).setText(Numbers.format(s.week));
         ((TextView) root.findViewById(R.id.me_best)).setText(Numbers.format(Math.max(s.bestStreak, s.currentStreak)));
         bindWeek(s.days);
-        ((KHeatmapView) root.findViewById(R.id.me_heatmap)).setDays(s.days);
+        KHeatmapView heat = root.findViewById(R.id.me_heatmap);
+        heat.setDays(s.days);
+        ((TextView) root.findViewById(R.id.me_heat_total)).setText(
+                getString(R.string.me_k_heat_total, Numbers.format(heat.total())));
+        ((TextView) root.findViewById(R.id.me_heat_readout)).setText(
+                getString(R.string.me_k_heat_readout, Numbers.format(heat.activeDays())));
+    }
+
+    /** Tap a day on the heat map: "Wed, 3 Dec · 120 darood". */
+    private void bindHeatListener() {
+        KHeatmapView heat = root.findViewById(R.id.me_heatmap);
+        heat.setListener((day, total) -> {
+            in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics.tick(requireContext());
+            Locale loc = getResources().getConfiguration().getLocales().get(0);
+            String when = day.format(DateTimeFormatter.ofPattern("EEE, d MMM", loc));
+            ((TextView) root.findViewById(R.id.me_heat_readout)).setText(
+                    getString(R.string.me_k_heat_day, when, Numbers.format(total)));
+        });
     }
 
     private void bindCircles(int n) {
@@ -216,7 +233,7 @@ public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
         LocalDate today = LocalDate.now();
         LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         Locale loc = getResources().getConfiguration().getLocales().get(0);
-        int teal = ContextCompat.getColor(requireContext(), R.color.amber);
+        int teal = ContextCompat.getColor(requireContext(), R.color.nz_sun);
         int grey = ContextCompat.getColor(requireContext(), R.color.text_muted);
         float d = getResources().getDisplayMetrics().density;
         for (int i = 0; i < 7; i++) {
@@ -228,7 +245,7 @@ public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
             View dot = new View(requireContext());
             dot.setBackgroundResource(isToday ? (done ? R.drawable.bg_k_wdot_today : R.drawable.bg_k_wdot_today_empty)
                     : done ? R.drawable.bg_k_wdot_done : R.drawable.bg_k_wdot_empty);
-            col.addView(dot, new LinearLayout.LayoutParams((int) (22 * d), (int) (22 * d)));
+            col.addView(dot, new LinearLayout.LayoutParams((int) (28 * d), (int) (28 * d)));
             TextView t = new TextView(requireContext());
             t.setTextAppearance(R.style.TextAppearance_K_LabelSm);
             t.setTextColor(isToday ? teal : grey);
@@ -262,8 +279,15 @@ public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
                         .format(DateTimeFormatter.ofPattern("MMM yyyy", loc)));
             } catch (RuntimeException ignored) { }
         }
+        java.util.Date now = new java.util.Date();
+        String hijri = in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Dates.hijriMonthName(now) + " "
+                + getString(R.string.home_hijri_year, in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Dates.hijriYear(now));
+        text = text == null ? hijri : getString(R.string.me_k_identity, hijri, text);
         since.setText(text);
-        since.setVisibility(text == null ? View.GONE : View.VISIBLE);
+        since.setVisibility(View.VISIBLE);
+        since.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).openTab(MainActivity.TAB_CALENDAR);
+        });
     }
 
     // ── Menu ────────────────────────────────────────────────────────────────

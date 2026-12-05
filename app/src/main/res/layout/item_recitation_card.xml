@@ -1,72 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Recite card (Stitch recite_teal): eyebrow (category · In session), Fraunces title,
-     heart, Arabic, meaning; bottom-right "+33" pill, or the stepper once it's in the log
-     (then the card gets a deep-teal/35 hairline). -->
+<!-- Recite card: category chip + meta and a heart; a dark panel with the name, its meaning and
+     the Arabic in green (Arabic drops under the name when it's long); "N recited today" and the
+     "+33" pill, or the stepper once it's in the log (then the card gets the session hairline). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingBottom="16dp">
+    android:paddingBottom="12dp">
 
     <LinearLayout
         android:id="@+id/card"
         style="@style/K.Card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:foreground="?attr/selectableItemBackground"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
+        <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <TextView
+                android:id="@+id/card_category"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_k_nz_pill_green"
+                android:ellipsize="end"
+                android:letterSpacing="0.08"
+                android:maxLines="1"
+                android:maxWidth="180dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp"
+                android:textAllCaps="true"
+                android:textAppearance="@style/TextAppearance.K.LabelSm"
+                android:textColor="@color/nz_green"
+                tools:text="Darood" />
+
+            <TextView
+                android:id="@+id/card_meta"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.K.BodySm"
+                android:textColor="@color/text_muted"
+                tools:text="Sahih al-Bukhari 3370" />
+
+            <ImageView
+                android:id="@+id/card_heart"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_k_nz_circle_btn"
+                android:contentDescription="@string/recite_fav_add"
+                android:padding="9dp"
+                android:src="@drawable/ic_ph_heart"
+                app:tint="@color/text_muted" />
+        </LinearLayout>
+
+        <!-- Name + Arabic panel -->
+        <LinearLayout
+            android:id="@+id/card_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_k_nz_panel"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
             <LinearLayout
+                android:id="@+id/card_names"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/card_category"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.K.Eyebrow"
-                    android:textColor="@color/text_muted"
-                    tools:text="DAROOD · IN SESSION" />
-
-                <TextView
                     android:id="@+id/card_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
                     android:textAppearance="@style/TextAppearance.K.HeadlineSm"
                     android:textColor="@color/text_primary"
                     tools:text="Darood-e-Ibrahimi" />
+
+                <TextView
+                    android:id="@+id/card_meaning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="3"
+                    android:textAppearance="@style/TextAppearance.K.BodySm"
+                    android:textColor="@color/text_secondary"
+                    tools:text="O Allah, send blessings upon Muhammad…" />
             </LinearLayout>
 
-            <ImageView
-                android:id="@+id/card_heart"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:layout_marginTop="-4dp"
-                android:layout_marginEnd="-8dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/recite_fav_add"
-                android:padding="8dp"
-                android:src="@drawable/ic_ph_heart"
-                app:tint="@color/text_muted" />
+            <TextView
+                android:id="@+id/card_arabic"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:gravity="end"
+                android:lineSpacingMultiplier="1.3"
+                android:maxWidth="150dp"
+                android:textAppearance="@style/TextAppearance.K.ArabicLg"
+                android:textColor="@color/nz_green"
+                android:textDirection="rtl"
+                tools:text="صلوات" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/card_arabic"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textAppearance="@style/TextAppearance.K.ArabicMd"
-            android:textColor="@color/text_primary" />
 
         <TextView
             android:id="@+id/card_transliteration"
@@ -74,66 +123,77 @@
             android:layout_height="wrap_content"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/card_meaning"
+        <!-- Footer -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:textAppearance="@style/TextAppearance.K.BodySm"
-            android:textColor="@color/text_muted" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/card_add"
-                android:layout_width="wrap_content"
+                android:id="@+id/card_today"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:background="@drawable/bg_k_stepper"
-                android:foreground="?attr/selectableItemBackground"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="6dp"
-                android:textAppearance="@style/TextAppearance.K.SerifLabel"
-                android:textColor="@color/text_primary"
-                tools:text="+33" />
+                android:layout_weight="1"
+                android:fontFeatureSettings="tnum"
+                android:textAppearance="@style/TextAppearance.K.BodySm"
+                android:textColor="@color/text_muted"
+                tools:text="0 recited today" />
 
-            <LinearLayout
-                android:id="@+id/card_stepper"
+            <FrameLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:background="@drawable/bg_k_stepper"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
-                android:visibility="gone"
-                tools:visibility="visible">
+                android:layout_height="wrap_content">
 
-                <ImageView
-                    android:id="@+id/card_minus"
-                    style="@style/K.StepMinus"
-                    android:contentDescription="@string/cart_remove" />
+                <TextView
+                    android:id="@+id/card_add"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_gravity="end"
+                    android:background="@drawable/bg_k_nz_btn_primary"
+                    android:fontFeatureSettings="tnum"
+                    android:gravity="center"
+                    android:minWidth="64dp"
+                    android:paddingHorizontal="16dp"
+                    android:textAppearance="@style/TextAppearance.K.LabelLg"
+                    android:textColor="@color/nz_on_green"
+                    tools:text="+33" />
 
-                <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.CountRollTextView
-                    android:id="@+id/card_count"
+                <LinearLayout
+                    android:id="@+id/card_stepper"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="12dp"
-                    android:gravity="center"
-                    android:minWidth="28dp"
-                    android:textAppearance="@style/TextAppearance.K.SerifLabel"
-                    android:textColor="@color/text_primary"
-                    tools:text="100" />
+                    android:layout_gravity="end"
+                    android:background="@drawable/bg_k_stepper"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
 
-                <ImageView
-                    android:id="@+id/card_plus"
-                    style="@style/K.StepPlus"
-                    android:contentDescription="@string/quick_add" />
-            </LinearLayout>
-        </FrameLayout>
+                    <ImageView
+                        android:id="@+id/card_minus"
+                        style="@style/K.StepMinus"
+                        android:contentDescription="@string/cart_remove" />
+
+                    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.CountRollTextView
+                        android:id="@+id/card_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:gravity="center"
+                        android:minWidth="28dp"
+                        android:textAppearance="@style/TextAppearance.K.SerifLabel"
+                        android:textColor="@color/text_primary"
+                        tools:text="100" />
+
+                    <ImageView
+                        android:id="@+id/card_plus"
+                        style="@style/K.StepPlus"
+                        android:contentDescription="@string/quick_add" />
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

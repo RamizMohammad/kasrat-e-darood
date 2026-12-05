@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Three people in kufis (Circles tab).
+     Two-tone in our palette when its tab is selected (no tint); the gaps between parts keep
+     the shape readable when the bar tints it grey. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@color/nz_green" android:fillAlpha="0.55"
+        android:pathData="M2.29,9.9 L7.71,9.9 A2.8,2.8 0 1,1 2.29,9.9 Z" />
+    <path android:fillColor="@color/nz_sun" android:fillAlpha="0.7"
+        android:pathData="M7.42,9.2 L2.58,9.2 A2.8,2.8 0 0,1 7.42,9.2 Z" />
+    <path android:fillColor="@color/nz_green" android:fillAlpha="0.55"
+        android:pathData="M1.2,20.5 L1.2,18.6 A3.2,3.2 0 0,1 4.4,15.4 L5.9,15.4 A0.6,0.6 0 0,1 6.5,16 L6.5,20.5 Z" />
+    <path android:fillColor="@color/nz_green" android:fillAlpha="0.55"
+        android:pathData="M16.29,9.9 L21.71,9.9 A2.8,2.8 0 1,1 16.29,9.9 Z" />
+    <path android:fillColor="@color/nz_sun" android:fillAlpha="0.7"
+        android:pathData="M21.42,9.2 L16.58,9.2 A2.8,2.8 0 0,1 21.42,9.2 Z" />
+    <path android:fillColor="@color/nz_green" android:fillAlpha="0.55"
+        android:pathData="M17.5,20.5 L17.5,16 A0.6,0.6 0 0,1 18.1,15.4 L19.6,15.4 A3.2,3.2 0 0,1 22.8,18.6 L22.8,20.5 Z" />
+    <path android:fillColor="@color/nz_green"
+        android:pathData="M8.47,8.6 L15.53,8.6 A3.6,3.6 0 1,1 8.47,8.6 Z" />
+    <path android:fillColor="@color/nz_sun"
+        android:pathData="M15.27,7.8 L8.73,7.8 A3.6,3.6 0 0,1 15.27,7.8 Z" />
+    <path android:fillColor="@color/nz_green"
+        android:pathData="M7.2,20.5 L7.2,17.4 A3.4,3.4 0 0,1 10.6,14 L13.4,14 A3.4,3.4 0 0,1 16.8,17.4 L16.8,20.5 Z" />
+</vector>

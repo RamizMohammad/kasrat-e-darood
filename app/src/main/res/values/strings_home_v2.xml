@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home v2: Islamic date + Qibla, prayer times with the sun & moon, duas for now,
+     daily read with the global ranking. -->
+<resources>
+    <string name="home_hijri_eyebrow">ISLAMIC DATE</string>
+    <string name="home_hijri_year">%1$s AH</string>
+    <string name="home_qibla_bearing">Qibla %1$d°</string>
+    <string name="home_qibla_facing">Facing the Qibla</string>
+    <string name="home_qibla_turn_right">Turn right %1$d°</string>
+    <string name="home_qibla_turn_left">Turn left %1$d°</string>
+    <string name="home_qibla_calibrate">Wave the phone in a figure 8</string>
+    <string name="home_qibla_need_location">Allow location for Qibla</string>
+    <string name="home_qibla_no_sensor">Qibla %1$d° from north</string>
+    <string name="home_qibla_distance">%1$s km to Makkah</string>
+    <string name="home_qibla_cd">Qibla compass. %1$s</string>
+
+    <string name="home_sunrise">Sunrise %1$s</string>
+    <string name="home_sunset">Sunset %1$s</string>
+    <string name="home_moon_up">Moon up · sets %1$s · %2$d%% lit</string>
+    <string name="home_moon_next">Moonrise %1$s · %2$d%% lit</string>
+    <string name="home_moon_unknown">Moon times need your location</string>
+
+    <string name="home_duas_title">Duas for now</string>
+    <string name="home_dua_copied">Dua copied</string>
+    <string name="dua_slot_morning">Morning</string>
+    <string name="dua_slot_midday">Midday</string>
+    <string name="dua_slot_evening">Evening</string>
+    <string name="dua_slot_night">Night</string>
+    <string name="dua_waking">Waking up</string>
+    <string name="dua_waking_meaning">All praise is for Allah who gave us life after causing us to die, and to Him is the return.</string>
+    <string name="dua_leaving_home">Leaving home</string>
+    <string name="dua_leaving_home_meaning">In the name of Allah, I place my trust in Allah; there is no might nor power except with Allah.</string>
+    <string name="dua_travel">Setting off / riding</string>
+    <string name="dua_travel_meaning">Glory be to Him who has made this subservient to us, for we could never have done it ourselves; and to our Lord we shall surely return.</string>
+    <string name="dua_enter_masjid">Entering the masjid</string>
+    <string name="dua_enter_masjid_meaning">O Allah, open for me the doors of Your mercy.</string>
+    <string name="dua_leave_masjid">Leaving the masjid</string>
+    <string name="dua_leave_masjid_meaning">O Allah, I ask You of Your bounty.</string>
+    <string name="dua_before_eating">Before eating</string>
+    <string name="dua_before_eating_meaning">In the name of Allah. If you forget at the start, say: in the name of Allah, at its beginning and its end.</string>
+    <string name="dua_after_eating">After eating</string>
+    <string name="dua_after_eating_meaning">All praise is for Allah who fed me this and provided it for me, without any might or power from me.</string>
+    <string name="dua_enter_home">Coming home</string>
+    <string name="dua_enter_home_meaning">In the name of Allah we enter, in the name of Allah we leave, and upon our Lord we place our trust.</string>
+    <string name="dua_sleeping">Before sleeping</string>
+    <string name="dua_sleeping_meaning">In Your name, O Allah, I die and I live.</string>
+
+    <string name="home_rank_title">GLOBAL RANKING · THIS WEEK</string>
+    <string name="home_rank_empty">Be the first on this week\'s board</string>
+    <string name="home_rank_cd">Rank %1$s, %2$s, %3$s</string>
+    <string name="sky_sunrise">Sunrise</string>
+    <string name="sky_sunset">Sunset</string>
+    <string name="sky_moonrise">Moonrise</string>
+    <string name="sky_moonset">Moonset</string>
+    <string name="sky_moon_phase">%1$s · %2$d%% lit</string>
+    <string name="moon_new">New moon</string>
+    <string name="moon_waxing_crescent">Waxing crescent</string>
+    <string name="moon_first_quarter">First quarter</string>
+    <string name="moon_waxing_gibbous">Waxing gibbous</string>
+    <string name="moon_full">Full moon</string>
+    <string name="moon_waning_gibbous">Waning gibbous</string>
+    <string name="moon_last_quarter">Last quarter</string>
+    <string name="moon_waning_crescent">Waning crescent</string>
+</resources>

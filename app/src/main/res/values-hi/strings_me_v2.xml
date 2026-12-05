@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="me_k_consistency">निरंतरता</string>
+    <string name="me_k_lifetime_sub">अब तक के सारे दरूद</string>
+    <string name="me_k_week_sub">सोमवार से अब तक</string>
+    <string name="me_k_best_sub">आपका सबसे लंबा सिलसिला</string>
+    <string name="me_k_circles_sub">सक्रिय सर्कल</string>
+    <string name="me_k_heat_total">%1$s दरूद</string>
+    <string name="me_k_heat_readout">%1$s सक्रिय दिन · किसी दिन पर टैप करें</string>
+    <string name="me_k_heat_day">%1$s · %2$s दरूद</string>
+    <string name="me_k_identity">%1$s · %2$s</string>
+    <string name="me_k_log_to_start">शुरू करने के लिए आज पढ़ें</string>
+    <string name="recite_today">आज %1$s बार पढ़ा</string>
+</resources>

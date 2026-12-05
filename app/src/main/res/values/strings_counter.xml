@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_counter_eyebrow">Tasbih · Daily intention</string>
+    <string name="home_counter_title">Darood counter</string>
+    <string name="home_counter_laps">%1$s × 33</string>
+    <string name="home_counter_bead">%1$d / 33 bead</string>
+    <string name="home_counter_intention">%1$s / %2$s</string>
+    <string name="home_counter_reset_cd">Start this lap of 33 again. Counts already saved stay.</string>
+    <string name="home_counter_tap_cd">Tap to count one darood. %1$s today, bead %2$d of 33.</string>
+    <string name="home_counter_add_cd">Add %1$d</string>
+    <string name="home_counter_none">Open Recite once so the counter knows which darood to save.</string>
+    <string name="home_counter_failed">Couldn\'t save your counts yet. They\'ll be sent again.</string>
+    <string name="dua_mark_recited">Mark recited</string>
+    <string name="dua_recited">Recited</string>
+    <string name="dua_bookmark_cd">Bookmark this dua</string>
+    <string name="dua_unbookmark_cd">Remove bookmark</string>
+</resources>

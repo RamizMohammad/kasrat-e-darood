@@ -183,6 +183,8 @@ public final class dto {
         public String translation;
         public String reference;
         public String icon;
+        /** Category colour from the server ("#004532"…), for the card's glow. */
+        public String color;
         @SerializedName("default_increment") public int defaultIncrement;
         @SerializedName("category_id") public String categoryId;
     }

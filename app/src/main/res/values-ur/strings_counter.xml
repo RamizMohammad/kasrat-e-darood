@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_counter_eyebrow">تسبیح · روز کی نیت</string>
+    <string name="home_counter_title">درود کاؤنٹر</string>
+    <string name="home_counter_laps">%1$s × 33</string>
+    <string name="home_counter_bead">%1$d / 33 دانہ</string>
+    <string name="home_counter_intention">%1$s / %2$s</string>
+    <string name="home_counter_reset_cd">33 کا یہ چکر دوبارہ شروع کریں۔ محفوظ گنتی رہے گی۔</string>
+    <string name="home_counter_tap_cd">ایک درود گننے کے لیے ٹیپ کریں۔ آج %1$s، دانہ %2$d / 33۔</string>
+    <string name="home_counter_add_cd">%1$d شامل کریں</string>
+    <string name="home_counter_none">ایک بار Recite کھولیں تاکہ کاؤنٹر جان لے کون سا درود محفوظ کرنا ہے۔</string>
+    <string name="home_counter_failed">آپ کی گنتی ابھی محفوظ نہیں ہوئی۔ دوبارہ بھیجی جائے گی۔</string>
+    <string name="dua_mark_recited">پڑھ لی</string>
+    <string name="dua_recited">پڑھی گئی</string>
+    <string name="dua_bookmark_cd">یہ دعا بک مارک کریں</string>
+    <string name="dua_unbookmark_cd">بک مارک ہٹائیں</string>
+</resources>

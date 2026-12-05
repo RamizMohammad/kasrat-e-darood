@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="me_k_consistency">تسلسل</string>
+    <string name="me_k_lifetime_sub">اب تک کے تمام درود</string>
+    <string name="me_k_week_sub">پیر سے اب تک</string>
+    <string name="me_k_best_sub">آپ کا سب سے لمبا سلسلہ</string>
+    <string name="me_k_circles_sub">فعال سرکل</string>
+    <string name="me_k_heat_total">%1$s درود</string>
+    <string name="me_k_heat_readout">%1$s فعال دن · کسی دن پر ٹیپ کریں</string>
+    <string name="me_k_heat_day">%1$s · %2$s درود</string>
+    <string name="me_k_identity">%1$s · %2$s</string>
+    <string name="me_k_log_to_start">شروع کرنے کے لیے آج پڑھیں</string>
+    <string name="recite_today">آج %1$s بار پڑھا</string>
+</resources>

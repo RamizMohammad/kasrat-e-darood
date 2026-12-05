@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every tappable card (style K.Card): sinks and settles closer to the surface while held,
+     then springs back with a small overshoot. Only views that are clickable get pressed. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true" android:state_enabled="true">
+        <set>
+            <objectAnimator android:duration="110" android:propertyName="scaleX" android:valueTo="0.965"
+                android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+            <objectAnimator android:duration="110" android:propertyName="scaleY" android:valueTo="0.965"
+                android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+            <objectAnimator android:duration="110" android:propertyName="translationZ"
+                android:valueTo="@dimen/k_press_dz" android:valueType="floatType" />
+        </set>
+    </item>
+    <item>
+        <set>
+            <objectAnimator android:duration="320" android:propertyName="scaleX" android:valueTo="1"
+                android:valueType="floatType" android:interpolator="@interpolator/k_spring_back" />
+            <objectAnimator android:duration="320" android:propertyName="scaleY" android:valueTo="1"
+                android:valueType="floatType" android:interpolator="@interpolator/k_spring_back" />
+            <objectAnimator android:duration="220" android:propertyName="translationZ"
+                android:valueTo="0" android:valueType="floatType" />
+        </set>
+    </item>
+</selector>

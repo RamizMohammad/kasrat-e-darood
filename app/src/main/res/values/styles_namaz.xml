@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home counter quick-tap buttons (+1 / +33 / +100). -->
+    <style name="K.NzDockButton" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_k_nz_btn</item>
+        <item name="android:gravity">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textAppearance">@style/TextAppearance.K.LabelLg</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+</resources>

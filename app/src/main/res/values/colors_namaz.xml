@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Namaz card (Home): the dial panel, the live globe and the sun/green accents. -->
+<resources>
+    <color name="nz_panel">#F3EFE7</color>
+    <color name="nz_track">#DDD6CA</color>
+    <color name="nz_green">#0F5E55</color>
+    <color name="nz_green_soft">#1F0F5E55</color>
+    <color name="nz_sun">#D39B00</color>
+    <color name="nz_on_sun">#3F2E00</color>
+    <color name="nz_cell">#EFEAE2</color>
+    <color name="nz_land_day">#C08A12</color>
+    <color name="nz_land_night">#8E8579</color>
+    <color name="nz_sea_day">#D9C99E</color>
+    <color name="nz_sea_night">#CFC7BA</color>
+    <color name="nz_sun_soft">#24D39B00</color>
+    <color name="nz_on_green">#FFFFFF</color>
+    <color name="nz_heat_1">#590F5E55</color>
+    <color name="nz_heat_2">#B30F5E55</color>
+    <!-- Splash night sky (same in light and dark: it is the brand moment). -->
+    <color name="splash_night">#021A13</color>
+</resources>

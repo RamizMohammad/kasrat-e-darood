@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash: the animated night sky with the tasbih and mosque (SplashSkyView), Bismillah at the
+     top, and the durood, app name and tagline rising in under the mark.
+     Driven by ui/auth/SplashActivity. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/splash_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#021A13">
+
+    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SplashSkyView
+        android:id="@+id/splash_sky"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <TextView
+        android:id="@+id/splash_bismillah"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:alpha="0"
+        android:fontFamily="@font/amiri"
+        android:gravity="center"
+        android:text="@string/splash_bismillah"
+        android:textColor="#F2D27A"
+        android:textDirection="rtl"
+        android:textSize="24sp" />
+
+    <LinearLayout
+        android:id="@+id/splash_words"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp">
+
+        <TextView
+            android:id="@+id/splash_durood"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:alpha="0"
+            android:fontFamily="@font/amiri"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.2"
+            android:text="@string/splash_durood"
+            android:textColor="#FFFFFF"
+            android:textDirection="rtl"
+            android:textSize="26sp" />
+
+        <TextView
+            android:id="@+id/splash_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:alpha="0"
+            android:fontFamily="@font/playfair"
+            android:text="@string/splash_title"
+            android:textColor="#FFFFFF"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/splash_tagline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:alpha="0"
+            android:fontFamily="@font/jakarta"
+            android:gravity="center"
+            android:letterSpacing="0.04"
+            android:text="@string/splash_tagline"
+            android:textColor="#A8E6CC"
+            android:textSize="15sp"
+            tools:ignore="SmallSp" />
+    </LinearLayout>
+</FrameLayout>

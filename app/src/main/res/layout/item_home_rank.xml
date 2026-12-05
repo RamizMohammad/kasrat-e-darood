@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A person on Home's global-ranking strip: rank, avatar, name, this week's total.
+     Your own chip is highlighted (bg_k_pinned). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="84dp"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="8dp"
+    android:background="@drawable/fg_k_row"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="4dp"
+    android:paddingVertical="8dp">
+
+    <FrameLayout
+        android:layout_width="48dp"
+        android:layout_height="48dp">
+
+        <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AuraAvatarView
+            android:id="@+id/rank_avatar"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/rank_pos"
+            android:layout_width="wrap_content"
+            android:layout_height="20dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/bg_k_gold_pill"
+            android:gravity="center"
+            android:minWidth="20dp"
+            android:paddingHorizontal="5dp"
+            android:textAppearance="@style/TextAppearance.K.LabelSm"
+            android:textColor="@color/text_primary"
+            android:textSize="10sp"
+            tools:text="1" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/rank_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.K.LabelSm"
+        android:textColor="@color/text_primary"
+        tools:text="Ramiz" />
+
+    <TextView
+        android:id="@+id/rank_total"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.K.SerifLabel"
+        android:textColor="@color/amber"
+        android:textSize="12sp"
+        tools:text="1,240" />
+</LinearLayout>

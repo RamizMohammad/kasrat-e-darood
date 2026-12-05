@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nz_next_prayer">اگلی نماز</string>
+    <string name="nz_next_prayer_tomorrow">اگلی نماز · کل</string>
+    <string name="nz_next_title">%1$s %2$s</string>
+    <string name="nz_live_daylight">لائیو دن رات</string>
+    <string name="nz_phase_night">رات</string>
+    <string name="nz_phase_predawn">سحر کا وقت</string>
+    <string name="nz_phase_dawn">فجر</string>
+    <string name="nz_phase_morning">صبح</string>
+    <string name="nz_phase_midday">دوپہر</string>
+    <string name="nz_phase_afternoon">سہ پہر</string>
+    <string name="nz_phase_dusk">شام</string>
+    <string name="nz_dial_desc">%1$s۔ %2$s %3$s ہے۔ اگلی نماز %4$s، %5$s بجے۔</string>
+    <string name="nz_up">افق کے اوپر</string>
+    <string name="nz_down">افق کے نیچے</string>
+    <string name="nz_alt_sun">سورج %1$s°</string>
+    <string name="nz_alt_moon">چاند %1$s°</string>
+    <string name="nz_body_sun">سورج</string>
+    <string name="nz_body_moon">چاند</string>
+</resources>

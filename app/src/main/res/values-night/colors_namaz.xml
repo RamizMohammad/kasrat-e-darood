@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nz_panel">#000000</color>
+    <color name="nz_track">#2F3634</color>
+    <color name="nz_green">#4EDEA3</color>
+    <color name="nz_green_soft">#264EDEA3</color>
+    <color name="nz_sun">#FFCA45</color>
+    <color name="nz_on_sun">#3F2E00</color>
+    <color name="nz_cell">#1A1A1A</color>
+    <color name="nz_land_day">#E9C46A</color>
+    <color name="nz_land_night">#2A443C</color>
+    <color name="nz_sea_day">#4D4428</color>
+    <color name="nz_sea_night">#16211E</color>
+    <color name="nz_sun_soft">#26FFCA45</color>
+    <color name="nz_on_green">#003824</color>
+    <color name="nz_heat_1">#594EDEA3</color>
+    <color name="nz_heat_2">#B34EDEA3</color>
+</resources>

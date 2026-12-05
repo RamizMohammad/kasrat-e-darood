@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kaaba (Home tab).
+     Two-tone in our palette when its tab is selected (no tint); the gaps between parts keep
+     the shape readable when the bar tints it grey. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@color/nz_green"
+        android:pathData="M3.5,6.6 L12,4.4 L20.5,6.6 L20.5,8.1 L12,5.9 L3.5,8.1 Z" />
+    <path android:fillColor="@color/nz_green" android:fillType="evenOdd"
+        android:pathData="M3.5,11.9 L12,9.7 L20.5,11.9 L20.5,18.2 L12,20.6 L3.5,18.2 Z M6.1,12.93 L9.1,12.15 L9.1,18.88 L6.1,18.03 Z" />
+    <path android:fillColor="@color/nz_sun"
+        android:pathData="M3.5,8.9 L12,6.7 L20.5,8.9 L20.5,11.1 L12,8.9 L3.5,11.1 Z" />
+    <path android:fillColor="@color/nz_sun"
+        android:pathData="M6.8,13.45 L8.4,13.03 L8.4,18.68 L6.8,18.23 Z" />
+    <path android:fillColor="#000000" android:fillAlpha="0.22"
+        android:pathData="M12,4.4 L20.5,6.6 L20.5,8.1 L12,5.9 Z" />
+    <path android:fillColor="#000000" android:fillAlpha="0.22"
+        android:pathData="M12,9.7 L20.5,11.9 L20.5,18.2 L12,20.6 Z" />
+    <path android:fillColor="#000000" android:fillAlpha="0.22"
+        android:pathData="M12,6.7 L20.5,8.9 L20.5,11.1 L12,8.9 Z" />
+</vector>

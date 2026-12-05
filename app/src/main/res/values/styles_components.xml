@@ -404,6 +404,9 @@
     <style name="K.Card" parent="">
         <item name="android:background">@drawable/bg_k_card</item>
         <item name="android:elevation">10dp</item>
+        <!-- Tappable cards press in and spring back, with a rounded accent ripple. -->
+        <item name="android:stateListAnimator">@animator/k_card_press</item>
+        <item name="android:foreground">@drawable/fg_k_card</item>
         <item name="android:outlineSpotShadowColor">@color/k_shadow_card</item>
         <item name="android:outlineAmbientShadowColor">@color/transparent</item>
     </style>

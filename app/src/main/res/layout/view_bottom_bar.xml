@@ -37,7 +37,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_ph_house" />
+            android:src="@drawable/ic_nav_kaaba" />
 
         <TextView
             android:id="@+id/label_home"
@@ -82,7 +82,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_ph_hands_praying" />
+            android:src="@drawable/ic_nav_recite" />
 
         <TextView
             android:id="@+id/label_recite"
@@ -127,7 +127,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_ph_users_three" />
+            android:src="@drawable/ic_nav_circles" />
 
         <TextView
             android:id="@+id/label_groups"
@@ -143,6 +143,51 @@
 
         <View
             android:id="@+id/dot_groups"
+            android:layout_width="4dp"
+            android:layout_height="4dp"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/dot_k_nav"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/tab_calendar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/tab_calendar"
+        android:gravity="center"
+        android:minWidth="44dp"
+        android:minHeight="44dp"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <ImageView
+            android:id="@+id/icon_calendar"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_nav_calendar" />
+
+        <TextView
+            android:id="@+id/label_calendar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:includeFontPadding="false"
+            android:lineHeight="12sp"
+            android:text="@string/tab_calendar"
+            android:textAppearance="@style/TextAppearance.K.LabelSm"
+            android:textColor="@color/amber"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/dot_calendar"
             android:layout_width="4dp"
             android:layout_height="4dp"
             android:layout_marginTop="2dp"

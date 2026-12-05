@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_hijri_eyebrow">اسلامی تاریخ</string>
+    <string name="home_hijri_year">%1$s ہجری</string>
+    <string name="home_qibla_bearing">قبلہ %1$d°</string>
+    <string name="home_qibla_facing">آپ کا رخ قبلے کی طرف ہے</string>
+    <string name="home_qibla_turn_right">دائیں مڑیں %1$d°</string>
+    <string name="home_qibla_turn_left">بائیں مڑیں %1$d°</string>
+    <string name="home_qibla_calibrate">فون کو 8 کی شکل میں گھمائیں</string>
+    <string name="home_qibla_need_location">قبلے کے لیے لوکیشن کی اجازت دیں</string>
+    <string name="home_qibla_no_sensor">شمال سے قبلہ %1$d°</string>
+    <string name="home_qibla_distance">مکہ %1$s کلومیٹر</string>
+    <string name="home_qibla_cd">قبلہ نما۔ %1$s</string>
+
+    <string name="home_sunrise">طلوعِ آفتاب %1$s</string>
+    <string name="home_sunset">غروبِ آفتاب %1$s</string>
+    <string name="home_moon_up">چاند نکلا ہوا ہے · غروب %1$s · %2$d%% روشن</string>
+    <string name="home_moon_next">طلوعِ ماہتاب %1$s · %2$d%% روشن</string>
+    <string name="home_moon_unknown">چاند کے اوقات کے لیے لوکیشن درکار ہے</string>
+
+    <string name="home_duas_title">ابھی کی دعائیں</string>
+    <string name="home_dua_copied">دعا کاپی ہو گئی</string>
+    <string name="dua_slot_morning">صبح</string>
+    <string name="dua_slot_midday">دوپہر</string>
+    <string name="dua_slot_evening">شام</string>
+    <string name="dua_slot_night">رات</string>
+    <string name="dua_waking">صبح اٹھنے کی دعا</string>
+    <string name="dua_waking_meaning">تمام تعریفیں اللہ کے لیے ہیں جس نے ہمیں موت (نیند) کے بعد زندگی دی، اور اسی کی طرف لوٹ کر جانا ہے۔</string>
+    <string name="dua_leaving_home">گھر سے نکلنے کی دعا</string>
+    <string name="dua_leaving_home_meaning">اللہ کے نام سے، میں نے اللہ پر بھروسہ کیا، اور اللہ کے بغیر نہ کوئی طاقت ہے نہ قوت۔</string>
+    <string name="dua_travel">سواری / سفر کی دعا</string>
+    <string name="dua_travel_meaning">پاک ہے وہ ذات جس نے اسے ہمارے بس میں کر دیا، ورنہ ہم اسے قابو میں نہ کر سکتے تھے، اور بے شک ہم اپنے رب کی طرف لوٹنے والے ہیں۔</string>
+    <string name="dua_enter_masjid">مسجد میں داخل ہونے کی دعا</string>
+    <string name="dua_enter_masjid_meaning">اے اللہ! میرے لیے اپنی رحمت کے دروازے کھول دے۔</string>
+    <string name="dua_leave_masjid">مسجد سے نکلنے کی دعا</string>
+    <string name="dua_leave_masjid_meaning">اے اللہ! میں تجھ سے تیرے فضل کا سوال کرتا ہوں۔</string>
+    <string name="dua_before_eating">کھانے سے پہلے کی دعا</string>
+    <string name="dua_before_eating_meaning">اللہ کے نام سے۔ شروع میں بھول جائیں تو کہیں: اللہ کے نام سے، اس کے شروع میں اور آخر میں۔</string>
+    <string name="dua_after_eating">کھانے کے بعد کی دعا</string>
+    <string name="dua_after_eating_meaning">تمام تعریفیں اللہ کے لیے ہیں جس نے مجھے یہ کھلایا اور میری کسی طاقت و قوت کے بغیر مجھے یہ رزق دیا۔</string>
+    <string name="dua_enter_home">گھر میں داخل ہونے کی دعا</string>
+    <string name="dua_enter_home_meaning">اللہ کے نام سے ہم داخل ہوئے، اللہ کے نام سے ہم نکلے، اور اپنے رب پر ہم نے بھروسہ کیا۔</string>
+    <string name="dua_sleeping">سونے کی دعا</string>
+    <string name="dua_sleeping_meaning">اے اللہ! تیرے نام کے ساتھ میں مرتا (سوتا) ہوں اور جیتا (جاگتا) ہوں۔</string>
+
+    <string name="home_rank_title">عالمی درجہ بندی · اس ہفتے</string>
+    <string name="home_rank_empty">اس ہفتے کے بورڈ پر سب سے پہلے آئیں</string>
+    <string name="home_rank_cd">درجہ %1$s، %2$s، %3$s</string>
+    <string name="sky_sunrise">طلوعِ آفتاب</string>
+    <string name="sky_sunset">غروبِ آفتاب</string>
+    <string name="sky_moonrise">طلوعِ ماہتاب</string>
+    <string name="sky_moonset">غروبِ ماہتاب</string>
+    <string name="sky_moon_phase">%1$s · %2$d%% روشن</string>
+    <string name="moon_new">نیا چاند</string>
+    <string name="moon_waxing_crescent">بڑھتا ہلال</string>
+    <string name="moon_first_quarter">پہلی چوتھائی</string>
+    <string name="moon_waxing_gibbous">بڑھتا چاند</string>
+    <string name="moon_full">بدر (پورا چاند)</string>
+    <string name="moon_waning_gibbous">گھٹتا چاند</string>
+    <string name="moon_last_quarter">آخری چوتھائی</string>
+    <string name="moon_waning_crescent">گھٹتا ہلال</string>
+</resources>

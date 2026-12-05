@@ -3,5 +3,5 @@
 <!-- Me hero: one soft aura behind the avatar (teal → rose → teal, fading out). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
     <gradient android:type="radial" android:gradientRadius="50%"
-        android:startColor="#38C9A24B" android:centerColor="#2EC9A24B" android:endColor="#00C9A24B" />
+        android:startColor="#38006C49" android:centerColor="#2E006C49" android:endColor="#00006C49" />
 </shape>

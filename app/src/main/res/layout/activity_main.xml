@@ -7,11 +7,11 @@
     android:layout_height="match_parent"
     android:background="@color/ink">
 
-    <FrameLayout
-        android:id="@+id/nav_host"
+    <!-- The tabs, side by side: swipe left / right to move between them. -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/nav_pager"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false" />
+        android:layout_height="match_parent" />
 
     <include
         android:id="@+id/bottom_bar"

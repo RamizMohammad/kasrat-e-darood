@@ -95,6 +95,8 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    // Swipe between the bottom-bar tabs (MainActivity).
+    implementation("androidx.viewpager2:viewpager2:1.1.0")
     implementation(libs.core.splashscreen)
 
     // UI

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nz_next_prayer">Next prayer</string>
+    <string name="nz_next_prayer_tomorrow">Next prayer · tomorrow</string>
+    <string name="nz_next_title">%1$s %2$s</string>
+    <string name="nz_live_daylight">Live daylight</string>
+    <string name="nz_phase_night">Night</string>
+    <string name="nz_phase_predawn">Pre-dawn</string>
+    <string name="nz_phase_dawn">Dawn</string>
+    <string name="nz_phase_morning">Morning</string>
+    <string name="nz_phase_midday">Midday</string>
+    <string name="nz_phase_afternoon">Afternoon</string>
+    <string name="nz_phase_dusk">Dusk</string>
+    <string name="nz_dial_desc">%1$s. The %2$s is %3$s. Next prayer %4$s at %5$s.</string>
+    <string name="nz_up">above the horizon</string>
+    <string name="nz_down">below the horizon</string>
+    <string name="nz_alt_sun">Sun %1$s°</string>
+    <string name="nz_alt_moon">Moon %1$s°</string>
+    <string name="nz_body_sun">sun</string>
+    <string name="nz_body_moon">moon</string>
+</resources>

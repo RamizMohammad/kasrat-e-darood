@@ -1,5 +1,10 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.settings;
 
+import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
+
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
+
 import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -144,18 +149,18 @@ public class SettingsActivity extends BaseActivity {
         bindAccount();
 
         LinearLayout rec = clear(R.id.settings_recitation);
-        valueRow(rec, R.string.set_k_intention, Numbers.format(app.dailyIntention()), v -> askIntention());
-        valueRow(rec, R.string.set_k_tasbih_target, Numbers.format(app.tasbihTarget()), v -> pickTasbihTarget());
-        switchRow(rec, R.string.set_k_sound, 0, app.sound(), on -> app.setSound(on));
-        switchRow(rec, R.string.set_k_haptics, 0, app.haptics(), on -> app.setHaptics(on));
-        switchRow(rec, R.string.set_k_keep_on, 0, app.keepScreenOn(), on -> app.setKeepScreenOn(on));
+        valueRow(rec, R.drawable.ic_ph_sparkle, R.color.k_tile_teal, R.string.set_k_intention, Numbers.format(app.dailyIntention()), v -> askIntention());
+        valueRow(rec, R.drawable.ic_ph_arrows_clockwise, R.color.k_tile_teal, R.string.set_k_tasbih_target, Numbers.format(app.tasbihTarget()), v -> pickTasbihTarget());
+        switchRow(rec, R.drawable.ic_k_speaker, R.color.k_tile_teal, R.string.set_k_sound, 0, app.sound(), on -> app.setSound(on));
+        switchRow(rec, R.drawable.ic_k_vibrate, R.color.k_tile_teal, R.string.set_k_haptics, 0, app.haptics(), on -> app.setHaptics(on));
+        switchRow(rec, R.drawable.ic_k_phone, R.color.k_tile_teal, R.string.set_k_keep_on, 0, app.keepScreenOn(), on -> app.setKeepScreenOn(on));
 
         LinearLayout rem = clear(R.id.settings_reminders);
         dto.Reminders r = prefs.reminders != null ? prefs.reminders : new dto.Reminders();
-        valueRow(rem, R.string.set_k_reminder_time, r.enabled ? clock(r.time) : getString(R.string.set_k_off),
+        valueRow(rem, R.drawable.ic_ph_clock_counter_clockwise, R.color.k_tile_saffron, R.string.set_k_reminder_time, r.enabled ? clock(r.time) : getString(R.string.set_k_off),
                 v -> pickReminder(r)).setEnabled(loaded);
-        switchRow(rem, R.string.set_k_friday, 0, app.fridayReminder(), on -> app.setFridayReminder(on));
-        switchRow(rem, R.string.set_k_nudges, 0, app.prayerNudges(), on -> app.setPrayerNudges(on));
+        switchRow(rem, R.drawable.ic_ph_bell, R.color.k_tile_saffron, R.string.set_k_friday, 0, app.fridayReminder(), on -> app.setFridayReminder(on));
+        switchRow(rem, R.drawable.ic_ph_hands_praying, R.color.k_tile_saffron, R.string.set_k_nudges, 0, app.prayerNudges(), on -> app.setPrayerNudges(on));
 
         LinearLayout look = clear(R.id.settings_appearance);
         segmentRow(look, R.string.set_k_theme, new int[]{R.string.set_k_light, R.string.set_k_dark, R.string.set_k_system},
@@ -170,33 +175,33 @@ public class SettingsActivity extends BaseActivity {
                 li, null, null, i -> setLanguage(LANGS[i]));
 
         LinearLayout prayer = clear(R.id.settings_prayer);
-        valueRow(prayer, R.string.settings_prayer_method, methodName(prefs.prayerMethod), v -> pickMethod());
-        valueRow(prayer, R.string.settings_prayer_asr,
+        valueRow(prayer, R.drawable.ic_ph_globe, R.color.k_tile_green, R.string.settings_prayer_method, methodName(prefs.prayerMethod), v -> pickMethod());
+        valueRow(prayer, R.drawable.ic_ph_sun, R.color.k_tile_green, R.string.settings_prayer_asr,
                 getString(prefs.prayerSchool == 1 ? R.string.settings_asr_hanafi : R.string.settings_asr_shafi),
                 v -> pickSchool());
 
         LinearLayout notify = clear(R.id.settings_notify);
         dto.Notify n = prefs.notify != null ? prefs.notify : new dto.Notify();
-        switchRow(notify, R.string.settings_notify_groups, R.string.settings_notify_groups_sub, n.groups,
+        switchRow(notify, R.drawable.ic_ph_users_three, R.color.k_tile_coral, R.string.settings_notify_groups, R.string.settings_notify_groups_sub, n.groups,
                 on -> save(nested("notify", "groups", on), () -> n.groups = on, () -> n.groups = !on)).setEnabled(loaded);
-        switchRow(notify, R.string.settings_notify_streak, R.string.settings_notify_streak_sub, n.streak,
+        switchRow(notify, R.drawable.ic_ph_flame, R.color.k_tile_coral, R.string.settings_notify_streak, R.string.settings_notify_streak_sub, n.streak,
                 on -> save(nested("notify", "streak", on), () -> n.streak = on, () -> n.streak = !on)).setEnabled(loaded);
-        switchRow(notify, R.string.settings_notify_system, R.string.settings_notify_system_sub, n.system,
+        switchRow(notify, R.drawable.ic_ph_bell, R.color.k_tile_coral, R.string.settings_notify_system, R.string.settings_notify_system_sub, n.system,
                 on -> save(nested("notify", "system", on), () -> n.system = on, () -> n.system = !on)).setEnabled(loaded);
-        switchRow(notify, R.string.settings_notify_activity, R.string.settings_notify_activity_sub, n.activity,
+        switchRow(notify, R.drawable.ic_ph_chart_line_up, R.color.k_tile_coral, R.string.settings_notify_activity, R.string.settings_notify_activity_sub, n.activity,
                 on -> save(nested("notify", "activity", on), () -> n.activity = on, () -> n.activity = !on)).setEnabled(loaded);
 
         LinearLayout privacy = clear(R.id.settings_privacy);
         // Stitch asks it the other way round: "Show me" = not hidden.
-        switchRow(privacy, R.string.set_k_show_me, R.string.set_k_show_me_sub, !prefs.hideOnBoards,
+        switchRow(privacy, R.drawable.ic_ph_ranking, R.color.k_tile_blue, R.string.set_k_show_me, R.string.set_k_show_me_sub, !prefs.hideOnBoards,
                 on -> save(field("hide_on_boards", !on), () -> prefs.hideOnBoards = !on,
                         () -> prefs.hideOnBoards = on)).setEnabled(loaded);
 
         LinearLayout about = clear(R.id.settings_about);
-        View version = valueRow(about, R.string.set_k_version, BuildConfig.VERSION_NAME, null);
+        View version = valueRow(about, R.drawable.ic_ph_certificate, R.color.k_tile_grey, R.string.set_k_version, BuildConfig.VERSION_NAME, null);
         version.setClickable(false);
-        valueRow(about, R.string.set_k_rate, null, v -> rate());
-        valueRow(about, R.string.me_menu_about, null,
+        valueRow(about, R.drawable.ic_ph_heart, R.color.k_tile_grey, R.string.set_k_rate, null, v -> rate());
+        valueRow(about, R.drawable.ic_ph_user, R.color.k_tile_grey, R.string.me_menu_about, null,
                 v -> startActivity(new Intent(this, DeveloperInfoActivity.class)));
 
         for (int id : new int[]{R.id.settings_reminders, R.id.settings_notify, R.id.settings_privacy}) {
@@ -220,6 +225,7 @@ public class SettingsActivity extends BaseActivity {
                 .danger(R.drawable.ic_ph_trash, getString(R.string.settings_delete_account), null,
                         () -> startActivity(new Intent(this, DeleteAccountActivity.class)))
                 .show());
+        Fx.rowPress(row, null);
         account.addView(row);
     }
 
@@ -233,7 +239,15 @@ public class SettingsActivity extends BaseActivity {
     @NonNull
     private View valueRow(@NonNull LinearLayout parent, @StringRes int label, @Nullable String value,
                           @Nullable View.OnClickListener click) {
+        return valueRow(parent, 0, 0, label, value, click);
+    }
+
+    /** A setting row with a coloured icon tile (icon 0 = no tile). */
+    @NonNull
+    private View valueRow(@NonNull LinearLayout parent, @DrawableRes int icon, @ColorRes int tint,
+                          @StringRes int label, @Nullable String value, @Nullable View.OnClickListener click) {
         View row = LayoutInflater.from(this).inflate(R.layout.item_k_setting_row, parent, false);
+        if (icon != 0) Fx.tile(row.findViewById(R.id.row_tile), row.findViewById(R.id.row_tile_icon), icon, tint);
         ((TextView) row.findViewById(R.id.row_label)).setText(label);
         TextView v = row.findViewById(R.id.row_value);
         v.setText(value);
@@ -241,6 +255,7 @@ public class SettingsActivity extends BaseActivity {
         v.setTextColor(ContextCompat.getColor(this, click == null ? R.color.text_muted : R.color.text_primary));
         if (click != null) {
             row.setOnClickListener(click);
+            Fx.rowPress(row, row.findViewById(R.id.row_caret));   // caret nudges, haptic tick
         } else {
             row.findViewById(R.id.row_caret).setVisibility(View.GONE);
             row.setBackground(null);
@@ -254,7 +269,14 @@ public class SettingsActivity extends BaseActivity {
     @NonNull
     private View switchRow(@NonNull LinearLayout parent, @StringRes int title, @StringRes int sub, boolean checked,
                            @NonNull Toggle onToggle) {
+        return switchRow(parent, 0, 0, title, sub, checked, onToggle);
+    }
+
+    @NonNull
+    private View switchRow(@NonNull LinearLayout parent, @DrawableRes int icon, @ColorRes int tint,
+                           @StringRes int title, @StringRes int sub, boolean checked, @NonNull Toggle onToggle) {
         View row = LayoutInflater.from(this).inflate(R.layout.item_k_switch_row, parent, false);
+        if (icon != 0) Fx.tile(row.findViewById(R.id.row_tile), row.findViewById(R.id.row_tile_icon), icon, tint);
         ((TextView) row.findViewById(R.id.switch_title)).setText(title);
         TextView s = row.findViewById(R.id.switch_sub);
         if (sub != 0) {
@@ -268,6 +290,7 @@ public class SettingsActivity extends BaseActivity {
         row.setOnClickListener(v -> {
             if (!v.isEnabled()) return;
             sw.setChecked(!sw.isChecked());
+            Fx.pop(row.findViewById(R.id.row_tile));
             onToggle.onToggle(sw.isChecked());
             Haptics.tick(this);              // after the toggle, so turning Haptics on buzzes
             v.setContentDescription(getString(title) + (sub != 0 ? ". " + getString(sub) : "") + ", "

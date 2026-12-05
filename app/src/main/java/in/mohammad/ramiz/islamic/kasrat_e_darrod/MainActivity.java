@@ -23,9 +23,14 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.library.LibraryFragment;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.profile.MeFragment;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.groups.GroupsFragment;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.ranks.RanksFragment;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.calendar.IslamicCalendarFragment;
+
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+import androidx.viewpager2.widget.ViewPager2;
 
 /**
- * Shell: Home · Recite · Circles · Ranks · Me on the Stitch floating bottom bar.
+ * Shell: Home · Recite · Circles · Calendar · Ranks · Me on the Stitch floating bottom bar.
+ * The tabs sit side by side in a ViewPager2: tap a tab or swipe left / right between them.
  * The bar floats over the tab; every tab draws its own Stitch header and pads its scroll by
  * {@link #navSpace()} (NavSpaceAware). The old shared app header is gone (Phase 8).
  * Other screens can open a tab with {@link #EXTRA_TAB} (e.g. "Go to Recite").
@@ -35,9 +40,9 @@ public class MainActivity extends BaseActivity {
     private static final String STATE_TAB = "tab";
     /** Start on (or switch to) this tab, e.g. TAB_RECITE. */
     public static final String EXTRA_TAB = "open_tab";
-    private static final int HOME = 0, RECITE = 1, GROUPS = 2, RANKS = 3, ME = 4;
+    private static final int HOME = 0, RECITE = 1, GROUPS = 2, CALENDAR = 3, RANKS = 4, ME = 5, COUNT = 6;
     public static final int TAB_HOME = HOME, TAB_RECITE = RECITE, TAB_GROUPS = GROUPS,
-            TAB_RANKS = RANKS, TAB_ME = ME;
+            TAB_CALENDAR = CALENDAR, TAB_RANKS = RANKS, TAB_ME = ME;
 
     private ActivityMainBinding b;
     private View[] dots;
@@ -46,6 +51,7 @@ public class MainActivity extends BaseActivity {
     private ImageView[] icons;
     private TextView[] labels;
     private int current = -1;
+    private ViewPager2 pager;
 
     private final ActivityResultLauncher<String> notifPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
@@ -65,24 +71,37 @@ public class MainActivity extends BaseActivity {
         }
 
         tabs = new View[]{b.bottomBar.tabHome, b.bottomBar.tabRecite, b.bottomBar.tabGroups,
-                b.bottomBar.tabRanks, b.bottomBar.tabMe};
+                b.bottomBar.tabCalendar, b.bottomBar.tabRanks, b.bottomBar.tabMe};
         icons = new ImageView[]{b.bottomBar.iconHome, b.bottomBar.iconRecite, b.bottomBar.iconGroups,
-                b.bottomBar.iconRanks, b.bottomBar.iconMe};
+                b.bottomBar.iconCalendar, b.bottomBar.iconRanks, b.bottomBar.iconMe};
         labels = new TextView[]{b.bottomBar.labelHome, b.bottomBar.labelRecite, b.bottomBar.labelGroups,
-                b.bottomBar.labelRanks, b.bottomBar.labelMe};
+                b.bottomBar.labelCalendar, b.bottomBar.labelRanks, b.bottomBar.labelMe};
         dots = new View[]{b.bottomBar.dotHome, b.bottomBar.dotRecite, b.bottomBar.dotGroups,
-                b.bottomBar.dotRanks, b.bottomBar.dotMe};
+                b.bottomBar.dotCalendar, b.bottomBar.dotRanks, b.bottomBar.dotMe};
         for (int i = 0; i < tabs.length; i++) {
             final int index = i;
-            tabs[i].setOnClickListener(v -> {
-                if (index != current) Haptics.tick(this);
-                select(index, true);
-            });
+            tabs[i].setOnClickListener(v -> openTab(index));
         }
+
+        pager = b.navPager;
+        pager.setAdapter(new FragmentStateAdapter(this) {
+            @NonNull @Override public Fragment createFragment(int position) { return fragmentFor(position); }
+            @Override public int getItemCount() { return COUNT; }
+        });
+        // Keep the neighbours ready so a swipe never shows a blank page.
+        pager.setOffscreenPageLimit(1);
+        pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override public void onPageSelected(int position) {
+                if (current >= 0 && position != current) Haptics.tick(MainActivity.this);
+                select(position);
+            }
+        });
 
         int start = savedInstanceState != null ? savedInstanceState.getInt(STATE_TAB, HOME)
                 : getIntent().getIntExtra(EXTRA_TAB, HOME);
-        select(start, savedInstanceState == null);
+        start = Math.max(0, Math.min(COUNT - 1, start));
+        pager.setCurrentItem(start, false);
+        select(start);
     }
 
     @Override
@@ -91,8 +110,8 @@ public class MainActivity extends BaseActivity {
         if (intent.hasExtra(EXTRA_TAB)) openTab(intent.getIntExtra(EXTRA_TAB, HOME));
     }
 
-    private void select(int index, boolean replaceFragment) {
-        boolean changed = index != current;
+    /** Paints the bar for the tab on screen (the pager has already moved). */
+    private void select(int index) {
         current = index;
         applyNavPadding();
 
@@ -103,14 +122,15 @@ public class MainActivity extends BaseActivity {
         float dp = getResources().getDisplayMetrics().density;
         for (int i = 0; i < tabs.length; i++) {
             boolean selected = i == index;
-            icons[i].setImageTintList(ColorStateList.valueOf(selected ? on : off));
+            // Home, Recite and Circles have two-tone icons: their own colours when selected.
+            boolean twoTone = i == HOME || i == RECITE || i == GROUPS || i == CALENDAR;
+            icons[i].setImageTintList(selected && twoTone ? null : ColorStateList.valueOf(selected ? on : off));
             labels[i].setVisibility(selected ? View.VISIBLE : View.GONE);
             dots[i].setVisibility(selected ? View.VISIBLE : View.GONE);
             if (selected) tabs[i].setPadding((int) (12 * dp), (int) (4 * dp), (int) (12 * dp), (int) (4 * dp));
             else tabs[i].setPadding((int) (10 * dp), (int) (10 * dp), (int) (10 * dp), (int) (10 * dp));
             tabs[i].setSelected(selected);
         }
-        if (changed && replaceFragment) show(fragmentFor(index));
     }
 
     // ── Floating bottom bar ───────────────────────────────────────────────
@@ -140,9 +160,11 @@ public class MainActivity extends BaseActivity {
     /** Height from the top of the floating bar to the bottom of the screen. */
     public int navSpace() { return navSpace; }
 
+    /** Every tab the pager has made pads itself clear of the bar. */
     private void applyNavPadding() {
-        androidx.fragment.app.Fragment f = getSupportFragmentManager().findFragmentById(R.id.nav_host);
-        if (f instanceof NavSpaceAware) ((NavSpaceAware) f).onNavSpace(navSpace);
+        for (Fragment f : getSupportFragmentManager().getFragments()) {
+            if (f instanceof NavSpaceAware && f.getView() != null) ((NavSpaceAware) f).onNavSpace(navSpace);
+        }
     }
 
     /** Ported tabs implement this to pad their scroll so the last card clears the bar. */
@@ -152,8 +174,10 @@ public class MainActivity extends BaseActivity {
 
     /** Switch tabs from inside a screen (Home's group card → Ranks, avatar → Me). */
     public void openTab(int index) {
-        if (index != current) Haptics.tick(this);
-        select(index, true);
+        if (index < 0 || index >= COUNT || pager == null) return;
+        if (index == current) return;
+        // Next door: slide. Further away: jump, so it doesn't fly past every tab in between.
+        pager.setCurrentItem(index, Math.abs(index - current) == 1);
     }
 
     @NonNull
@@ -162,17 +186,10 @@ public class MainActivity extends BaseActivity {
             case RECITE: return new LibraryFragment();
             case GROUPS: return new GroupsFragment();
             case RANKS: return new RanksFragment();
+            case CALENDAR: return new IslamicCalendarFragment();
             case ME: return new MeFragment();
             default: return new HomeFragment();
         }
-    }
-
-    private void show(@NonNull Fragment fragment) {
-        getSupportFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(R.anim.tab_in, R.anim.tab_out)
-                .replace(R.id.nav_host, fragment)
-                .commit();
     }
 
     @Override

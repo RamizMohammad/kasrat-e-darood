@@ -117,10 +117,10 @@
     <color name="k_saffron">#C2560F</color>
     <color name="k_saffron_soft">#FFEDE6</color>
     <color name="k_muted_red">#9E3B33</color>
-    <color name="k_night_ink">#141210</color>
-    <color name="k_night_surface">#1E1B18</color>
-    <color name="k_night_hairline">#2E2A25</color>
-    <color name="k_night_muted">#A89F96</color>
+    <color name="k_night_ink">#000000</color>
+    <color name="k_night_surface">#121212</color>
+    <color name="k_night_hairline">#262626</color>
+    <color name="k_night_muted">#9A9A9A</color>
     <!-- Shadows: rgba(60,40,20,.06) cards · rgba(15,94,85,.22) teal buttons -->
     <color name="k_shadow_card">#0F3C2814</color>
     <color name="k_shadow_teal">#380F5E55</color>
@@ -140,4 +140,13 @@
     <color name="k_milestone">#C9A24B</color>
     <color name="k_tick">#CCFFFFFF</color>
     <color name="k_gold_soft_50">#80FFEFD4</color>
+    <!-- Interaction: ripple tint and the Settings icon tiles (icon colour; tile = 14% of it). -->
+    <color name="k_ripple">#290F5E55</color>
+    <color name="k_tile_teal">#0F5E55</color>
+    <color name="k_tile_saffron">#C26A1B</color>
+    <color name="k_tile_violet">#5B4FC4</color>
+    <color name="k_tile_green">#2E7D32</color>
+    <color name="k_tile_coral">#C8473D</color>
+    <color name="k_tile_blue">#1E6FB8</color>
+    <color name="k_tile_grey">#6B7280</color>
 </resources>

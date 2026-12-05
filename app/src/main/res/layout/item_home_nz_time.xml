@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One sun/moon time on the Home namaz card: icon + label on one side, time on the other. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_k_nz_cell"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="9dp">
+
+    <TextView
+        android:id="@+id/nz_time_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawablePadding="6dp"
+        android:ellipsize="end"
+        android:gravity="center_vertical|start"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.K.BodySm"
+        android:textColor="@color/text_muted"
+        tools:drawableStart="@drawable/ic_k_sunrise"
+        tools:text="Sunrise" />
+
+    <TextView
+        android:id="@+id/nz_time_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:fontFeatureSettings="tnum"
+        android:textAppearance="@style/TextAppearance.K.LabelSm"
+        android:textColor="@color/text_primary"
+        tools:text="6:59 AM" />
+</LinearLayout>

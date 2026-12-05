@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mosque from the app mark (no beads), in the mark's 512 space so the splash can draw
+     the tasbih around it bead by bead (ui/components/SplashSkyView). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="512dp" android:height="512dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="#FFFFFF" android:pathData="M158,200 h16 v132 h-16 Z M154,226 h24 v7 h-24 Z M338,200 h16 v132 h-16 Z M334,226 h24 v7 h-24 Z " />
+    <path android:pathData="M156,200 L166,176 L176,200 Z M336,200 L346,176 L356,200 Z  M199,252 C199,208 230,196 256,170 C282,196 313,208 313,252 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="160" android:endX="0" android:endY="256"
+                android:startColor="#FFE88A" android:endColor="#F5A300" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFC727" android:pathData="M162.5,172 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 Z M342.5,172 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 Z M254,150 h4 v22 h-4 Z M264.48,146.01 A9,9 0 1,1 255.48,134.02 A7.5,7.5 0 1,0 264.48,146.01 Z" />
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M192,252 h128 v12 h-128 Z M184,268 L328,268 L328,332 L184,332 Z M242,332 L242,304 A14,14 0 0,1 270,304 L270,332 Z M204,312 L204,294 A8,8 0 0,1 220,294 L220,312 Z M292,312 L292,294 A8,8 0 0,1 308,294 L308,312 Z M156,336 h200 v7 h-200 Z" />
+</vector>

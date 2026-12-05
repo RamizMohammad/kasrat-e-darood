@@ -148,6 +148,7 @@ public class LibraryFragment extends Fragment implements Cart.Listener, Recitati
         onCartChanged();
         if (root != null) bindHeader(root);
         if (adapter != null) adapter.notifyItemRangeChanged(0, adapter.getItemCount());   // hearts
+        loadToday(false);
     }
 
     @Override
@@ -172,6 +173,26 @@ public class LibraryFragment extends Fragment implements Cart.Listener, Recitati
     @Override
     public void onTotals(@NonNull in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals.Snapshot s) {
         if (root != null) showStreak(s.streak);
+        loadToday(true);                                   // something was just logged
+    }
+
+    /** "N recited today" on each card, from your recent submissions (shared cache with Home). */
+    private void loadToday(boolean force) {
+        if (!isAdded() || getView() == null) return;
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached.load(getViewLifecycleOwner(), requireContext(),
+                in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch.RECENT,
+                new com.google.gson.reflect.TypeToken<List<dto.MySubmissionDto>>() { }.getType(),
+                in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached.FRESH_SHORT, force,
+                () -> ApiClient.get(requireContext()).recentSubmissions(100),
+                new in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached.Result<List<dto.MySubmissionDto>>() {
+                    @Override public void onDone() { }
+
+                    @Override
+                    public void onData(@NonNull List<dto.MySubmissionDto> subs, boolean fromCache) {
+                        if (!isAdded() || adapter == null) return;
+                        adapter.setToday(in.mohammad.ramiz.islamic.kasrat_e_darrod.util.Submissions.todayByRecitation(subs));
+                    }
+                });
     }
 
     private void showStreak(long streak) {

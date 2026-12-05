@@ -70,6 +70,8 @@
     <dimen name="k_radius_sm">12dp</dimen>
     <dimen name="k_radius_md">20dp</dimen>
     <dimen name="k_radius_lg">28dp</dimen>
+    <!-- How far a pressed card settles towards the surface (shadow shrinks). -->
+    <dimen name="k_press_dz">-7dp</dimen>
     <dimen name="k_icon_button">44dp</dimen>
     <dimen name="k_icon">20dp</dimen>
     <dimen name="k_icon_sm">15dp</dimen>

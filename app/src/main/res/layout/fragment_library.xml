@@ -113,10 +113,13 @@
         </FrameLayout>
 
         <!-- Category tabs -->
+        <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.NestedScrollableHost
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp">
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
             android:clipToPadding="false"
             android:overScrollMode="never"
             android:paddingHorizontal="@dimen/k_page_margin"
@@ -128,6 +131,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal" />
         </HorizontalScrollView>
+        </in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.NestedScrollableHost>
 
         <TextView
             android:id="@+id/library_offline"

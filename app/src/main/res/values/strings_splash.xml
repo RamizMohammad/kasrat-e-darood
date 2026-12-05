@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="splash_bismillah" translatable="false">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</string>
+    <string name="splash_durood" translatable="false">اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ</string>
+    <string name="splash_title" translatable="false">Kasrat-e-Darood</string>
+    <string name="splash_tagline">Count every darood. Rise together.</string>
+</resources>
