@@ -19,7 +19,7 @@ services:
     expose: ["8010"]
     # The Firebase key is mounted, not copied into the image (.dockerignore).
     volumes:
-      - ./conf/firebase.json:/code/conf/firebase.json:ro
+      - ./firebase.json:/path/in/container/firebase.json:ro
     networks: [proxy_network]
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8010/health"]

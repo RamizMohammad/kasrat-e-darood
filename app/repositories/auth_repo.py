@@ -19,6 +19,20 @@ class RefreshTokenRepository(BaseRepository[RefreshToken]):
         return await self.first(RefreshToken.token_hash == token_hash,
                                 RefreshToken.revoked.is_(False))
 
+    async def claim_live(self, token_hash: str) -> uuid.UUID | None:
+        """Revoke a live, unexpired refresh token in one statement and return
+        its user id, or None. Two requests racing with the same token can't
+        both win: only one UPDATE matches ``revoked = false``."""
+        result = await db().execute(
+            update(RefreshToken)
+            .where(RefreshToken.token_hash == token_hash,
+                   RefreshToken.revoked.is_(False),
+                   RefreshToken.expires_at > utcnow())
+            .values(revoked=True, updated_at=utcnow())
+            .returning(RefreshToken.user_id)
+            .execution_options(synchronize_session=False))
+        return result.scalar_one_or_none()
+
     async def get_any(self, token_hash: str) -> RefreshToken | None:
         return await self.first(RefreshToken.token_hash == token_hash)
 
