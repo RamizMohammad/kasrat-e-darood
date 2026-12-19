@@ -300,13 +300,12 @@ class AuthService:
 
     async def refresh(self, raw_refresh: str) -> TokenPair:
         token_hash = hash_refresh_token(raw_refresh)
-        record = await refresh_token_repository.get_live(token_hash)
-        if record is None or _as_aware(record.expires_at) < utcnow():
+        # Rotation: revoke the old token and read its owner atomically, so a
+        # stolen copy replayed at the same moment can't mint a second session.
+        user_id = await refresh_token_repository.claim_live(token_hash)
+        if user_id is None:
             raise UnauthorizedError("Invalid or expired refresh token")
-        # Rotation: revoke the old token, issue a fresh pair.
-        record.revoked = True
-        await refresh_token_repository.save(record)
-        user = await user_repository.get(record.user_id)
+        user = await user_repository.get(user_id)
         if user is None:
             raise UnauthorizedError("User not found")
         return await self._issue_tokens(user)

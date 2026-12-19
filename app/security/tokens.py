@@ -38,7 +38,8 @@ def decode_access_token(token: str) -> dict:
     """Decode and validate an access token, raising on any problem."""
     try:
         payload = jwt.decode(
-            token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM]
+            token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM],
+            options={"require": ["exp", "sub", "type"]},
         )
     except jwt.ExpiredSignatureError as exc:
         raise UnauthorizedError("Access token expired") from exc

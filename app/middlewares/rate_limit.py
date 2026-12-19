@@ -65,16 +65,24 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     60-second window, plus an overall per-caller ceiling so rotating through
     many paths (ids in the URL) doesn't multiply the allowance.
 
-    Fails open if Redis is unavailable so the API stays up.
+    If Redis is unavailable the API stays up (fails open), except the auth
+    endpoints in production, which answer 503 until Redis is back.
     """
 
     window = 60
 
     async def dispatch(self, request: Request, call_next) -> Response:
         path = request.url.path
-        if cache.client is None or path in _EXEMPT:
+        if path in _EXEMPT:
             return await call_next(request)
         bucket, limit = limit_for(path)
+        if cache.client is None:
+            # Without Redis there is no per-IP limit, login lockout or OTP cap.
+            # Keep the rest of the API up, but don't open password / OTP /
+            # email endpoints to unlimited brute force in production.
+            if bucket == "auth" and settings.is_production:
+                return _unavailable()
+            return await call_next(request)
         who = _caller(request, bucket)
         # Invite codes are in the path: count them together, or someone could
         # try every code at the full per-path rate. Auth paths are normalised
@@ -95,6 +103,17 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                                        "message": "Too many requests"}},
                     headers={"Retry-After": str(self.window)},
                 )
-        except Exception:  # pragma: no cover - fail open
-            pass
+        except Exception:  # pragma: no cover - Redis dropped mid-request
+            if bucket == "auth" and settings.is_production:
+                return _unavailable()
+            # Everything else fails open so the API stays up.
         return await call_next(request)
+
+
+def _unavailable() -> JSONResponse:
+    return JSONResponse(
+        status_code=503,
+        content={"error": {"code": "temporarily_unavailable",
+                           "message": "Sign-in is briefly unavailable. Try again shortly."}},
+        headers={"Retry-After": "30"},
+    )
