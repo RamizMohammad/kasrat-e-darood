@@ -1,6 +1,9 @@
 """Firebase Cloud Messaging.
 
-* ``community`` topic: every installed app subscribes itself (v2 + v3).
+* ``community`` topic: apps up to 3.0.4 subscribe to it and get everything.
+* ``community_activity`` / ``community_system``: from 3.0.5 the app follows
+  these instead, each by its own switch in Settings. So every community push
+  goes to ``community`` and to one of these; no phone follows both.
 * ``group_{id}`` topics: the server subscribes a user's registered device
   tokens when they join a group and unsubscribes them when they leave, are
   removed or banned (POST /users/me/devices registers a token).
@@ -9,17 +12,25 @@
 ``notification`` messages, so the system tray shows them with the app closed.
 Without Firebase credentials (local / tests) nothing is sent; each call is
 recorded in ``outbox`` instead so tests can see what would have gone out.
+
+Calls made inside a database transaction are sent after it commits, on
+threads of their own: the request never waits for Google, and nothing is sent
+for a change that was rolled back.
 """
 from __future__ import annotations
 
-import asyncio
 from collections import deque
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 
 from loguru import logger
 
 from app.config.settings import settings
+from app.database.postgres import after_commit, session_or_none
 
 COMMUNITY_TOPIC = "community"
+ACTIVITY_TOPIC = "community_activity"      # "Ali completed Darood x100"
+SYSTEM_TOPIC = "community_system"          # quotes, closed weeks
 
 # What would have been sent when Firebase isn't configured: dicts with
 # kind = "topic" | "tokens" | "subscribe" | "unsubscribe".
@@ -69,14 +80,15 @@ def _send_tokens_sync(tokens: list[str], title: str, body: str, data: dict | Non
         return
     try:  # pragma: no cover
         from firebase_admin import messaging
-        msg = messaging.MulticastMessage(
-            tokens=list(tokens),
-            notification=messaging.Notification(title=title, body=body),
-            data={k: str(v) for k, v in (data or {}).items()},
-            android=messaging.AndroidConfig(priority="high", notification=messaging.AndroidNotification(
-                channel_id="noor_default", default_sound=True)),
-        )
-        messaging.send_each_for_multicast(msg)
+        # FCM takes at most 500 tokens per message.
+        for i in range(0, len(tokens), 500):
+            messaging.send_each_for_multicast(messaging.MulticastMessage(
+                tokens=list(tokens[i:i + 500]),
+                notification=messaging.Notification(title=title, body=body),
+                data={k: str(v) for k, v in (data or {}).items()},
+                android=messaging.AndroidConfig(priority="high", notification=messaging.AndroidNotification(
+                    channel_id="noor_default", default_sound=True)),
+            ))
     except Exception as exc:  # pragma: no cover
         logger.error("FCM direct send failed: {}", exc)
 
@@ -98,24 +110,59 @@ def _topic_sync(subscribe: bool, tokens: list[str], topic: str) -> None:
         logger.error("FCM topic {} {} failed: {}", "subscribe" if subscribe else "unsubscribe", topic, exc)
 
 
-# ── async API (FCM calls are blocking HTTP: run them off the event loop) ────
+# ── async API ───────────────────────────────────────────────────────────────
 
-async def send_to_community(title: str, body: str, data: dict | None = None) -> None:
-    """Broadcast to every member (the ``community`` topic)."""
-    await asyncio.to_thread(_send_topic_sync, COMMUNITY_TOPIC, title, body, data)
+_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fcm")
+_QUEUED = "fcm_calls"
+
+
+def _run_all(calls: list[tuple[Callable[..., None], tuple]]) -> None:
+    for fn, args in calls:
+        try:
+            fn(*args)
+        except Exception:  # noqa: BLE001 - one bad call mustn't lose the rest
+            logger.exception("FCM call failed")
+
+
+async def _dispatch(fn: Callable[..., None], *args) -> None:
+    """Queue one blocking FCM call; one request's calls keep their order."""
+    if not _enabled():
+        fn(*args)                       # only records it in ``outbox``
+        return
+    session = session_or_none()
+    if session is None:
+        _pool.submit(_run_all, [(fn, args)])
+        return
+    calls = session.info.get(_QUEUED)
+    if calls is None:
+        calls = session.info[_QUEUED] = []
+
+        async def start() -> None:
+            session.info.pop(_QUEUED, None)
+            _pool.submit(_run_all, calls)
+
+        await after_commit(start)
+    calls.append((fn, args))
+
+
+async def send_to_community(title: str, body: str, data: dict | None = None, *,
+                            kind: str = SYSTEM_TOPIC) -> None:
+    """Broadcast to everyone who wants this ``kind`` (ACTIVITY_TOPIC or SYSTEM_TOPIC)."""
+    for topic in (COMMUNITY_TOPIC, kind):
+        await _dispatch(_send_topic_sync, topic, title, body, data)
 
 
 async def send_to_topic(topic: str, title: str, body: str, data: dict | None = None) -> None:
-    await asyncio.to_thread(_send_topic_sync, topic, title, body, data)
+    await _dispatch(_send_topic_sync, topic, title, body, data)
 
 
 async def send_to_tokens(tokens: list[str], title: str, body: str, data: dict | None = None) -> None:
-    await asyncio.to_thread(_send_tokens_sync, tokens, title, body, data)
+    await _dispatch(_send_tokens_sync, tokens, title, body, data)
 
 
 async def subscribe(tokens: list[str], topic: str) -> None:
-    await asyncio.to_thread(_topic_sync, True, tokens, topic)
+    await _dispatch(_topic_sync, True, tokens, topic)
 
 
 async def unsubscribe(tokens: list[str], topic: str) -> None:
-    await asyncio.to_thread(_topic_sync, False, tokens, topic)
+    await _dispatch(_topic_sync, False, tokens, topic)

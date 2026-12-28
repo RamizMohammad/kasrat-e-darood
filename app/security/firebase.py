@@ -26,7 +26,7 @@ def init_firebase() -> None:
         from firebase_admin import credentials
 
         cred = credentials.Certificate(settings.FIREBASE_CREDENTIALS_FILE)
-        _firebase_app = firebase_admin.initialize_app(cred)
+        _firebase_app = firebase_admin.initialize_app(cred, {"httpTimeout": 10})
         logger.info("Firebase Admin initialized")
     except Exception as exc:  # pragma: no cover
         logger.error("Firebase init failed: {}", exc)

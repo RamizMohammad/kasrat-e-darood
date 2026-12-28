@@ -39,6 +39,7 @@ from app.schemas.group import (
 )
 from app.security.permissions import Permission, can_act_on, can_assign
 from app.services import push_service
+from app.services.board_service import board_user, is_hidden, winner_ids, winners_view
 from app.services.device_service import device_service
 from app.services.group_service import load_group, mini, require_member
 from app.services.weekly_service import weekly_service
@@ -66,9 +67,12 @@ class MemberService:
         totals = dict(await board_repo.group_board(group.id, week.id)) if st == MemberStatus.ACTIVE else {}
         # Total-only groups: members see only their own number (as on the board).
         sees_all = not group.total_only or MemberRole(me.role) in (MemberRole.OWNER, MemberRole.ADMIN)
+        # A name next to a total would undo "hide me on boards": the list keeps
+        # the name (members have to be manageable) and leaves the total out.
         items = [MemberOut(user=mini(u), role=MemberRole(m.role), status=m.status.value,
                            joined_at=m.created_at,
-                           week_total=totals.get(u.id, 0) if sees_all or u.id == user.id else 0)
+                           week_total=(totals.get(u.id, 0)
+                                       if u.id == user.id or (sees_all and not is_hidden(u)) else 0))
                  for m, u in rows[:limit]]
         return items, (offset + limit if len(rows) > limit else None)
 
@@ -175,17 +179,23 @@ class MemberService:
 
     async def announce(self, actor: User, group_id: uuid.UUID, text: str) -> AnnouncementOut:
         group = await load_group(group_id)
-        await require_member(group, actor, Permission.ANNOUNCE)
+        me = await require_member(group, actor, Permission.ANNOUNCE)
         await announcement_repository.unpin_all(group.id)       # one pinned at a time
         a = await announcement_repository.create(GroupAnnouncement(
             group_id=group.id, author_id=actor.id, text=text, pinned=True, created_by=actor.id))
         await activity_repository.create(ActivityItem(
             group_id=group.id, actor_id=actor.id, type="group.announcement", text=text,
-            payload={"announcement_id": str(a.id)}, created_by=actor.id))
+            payload={"announcement_id": str(a.id), "role": MemberRole(me.role).value}, created_by=actor.id))
         await audit(group, actor, "announcement.post", None, {"announcement_id": str(a.id)})
         await push_service.send_to_topic(push_service.group_topic(group.id), group.name, text,
                                          {"type": "group.announcement", "group_id": str(group.id)})
         return AnnouncementOut(id=a.id, text=a.text, author=mini(actor), created_at=a.created_at)
+
+    async def clear_announcement(self, actor: User, group_id: uuid.UUID) -> None:
+        group = await load_group(group_id)
+        await require_member(group, actor, Permission.ANNOUNCE)
+        await announcement_repository.unpin_all(group.id)
+        await audit(group, actor, "announcement.clear", None, {})
 
     async def latest_announcement(self, user: User, group_id: uuid.UUID) -> AnnouncementOut | None:
         group = await load_group(group_id)
@@ -200,13 +210,31 @@ class MemberService:
 
     async def activity(self, user: User, group_id: uuid.UUID, cursor: str | None, limit: int):
         group = await load_group(group_id)
-        await require_member(group, user)
+        me = await require_member(group, user)
         rows, next_cursor = await activity_repository.list_paginated(
             ActivityItem.group_id == group.id, ActivityItem.type.in_(ACTIVITY_TYPES),
             cursor=cursor, limit=limit)
-        people = await user_repository.get_many({r.actor_id for r in rows})
-        items = [GroupActivityOut(id=r.id, type=r.type, text=r.text, actor=mini(people.get(r.actor_id)),
-                                  payload=r.payload, created_at=r.created_at) for r in rows]
+        ids = {r.actor_id for r in rows}
+        for r in rows:
+            if r.type == "week.winners":
+                ids |= winner_ids(r.payload)
+        people = await user_repository.get_many(ids)
+        show_top = not group.total_only or MemberRole(me.role) in (MemberRole.OWNER, MemberRole.ADMIN)
+        items = []
+        for r in rows:
+            person = people.get(r.actor_id)
+            hidden = person is not None and person.id != user.id and is_hidden(person)
+            text, payload = r.text, dict(r.payload or {})
+            if r.type == "week.winners":
+                text, payload = winners_view(payload, people, user.id, show_top=show_top)
+            elif r.type == "group.join":
+                text = f"{board_user(person, user.id).display_name} joined"
+                if hidden or person is None:
+                    payload.pop("user_id", None)
+            # An announcement is a signed post, so its author stays visible.
+            shown = person if not hidden or r.type == "group.announcement" else None
+            items.append(GroupActivityOut(id=r.id, type=r.type, text=text, actor=mini(shown),
+                                          payload=payload, created_at=r.created_at))
         return items, next_cursor
 
     async def audit_log(self, user: User, group_id: uuid.UUID, cursor: str | None, limit: int):

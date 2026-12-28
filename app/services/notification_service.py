@@ -57,7 +57,7 @@ class NotificationService:
         from app.services.board_service import feed_actor
         for a in activities:
             actor_id, name, text = feed_actor(actors.get(a.actor_id), user.id, a.actor_id,
-                                              a.text, "Noor")
+                                              a.text, "Noor", a.type)
             initial = (name.strip()[:1] or "•").upper()
             items.append(FeedItemOut(
                 id=a.id, actor_id=actor_id, actor_name=name, initial=initial,

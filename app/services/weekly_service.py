@@ -132,8 +132,9 @@ class WeeklyService:
         rows = await board_repo.global_week(active.id)
         top = _ranked_top(rows)
         people = await user_repository.get_many({uid for uid, _, _ in top})
+        from app.services.board_service import board_user
         hall = [HallOfFameEntry(user_id=uid, total=total, rank=rank,
-                                display_name=people[uid].display_name if uid in people else "Member")
+                                display_name=board_user(people.get(uid), None).display_name)
                 for uid, total, rank in top]
 
         active.status = WeekStatus.ARCHIVED
@@ -147,14 +148,14 @@ class WeeklyService:
         new_week = await self._open_week(active.group_id, active.week_number + 1, next_start or now)
         await self._close_groups(active)
 
-        text = (f"Week {active.week_number} has been finalized and archived. "
+        text = (f"Week {active.week_number} closed with {active.group_total:,} recitations. "
                 f"A new week has begun.")
         try:
             await activity_repository.create(ActivityItem(
                 group_id=active.group_id, actor_id=locked_by, type="week.locked",
                 text=text, created_by=locked_by,
                 payload={"week_number": active.week_number, "total": active.group_total}))
-            await push_service.send_to_community("Consideration filed", text,
+            await push_service.send_to_community(f"Week {active.week_number} is complete", text,
                                                  {"type": "week.locked", "week_number": active.week_number})
         except Exception:  # pragma: no cover - notification must not block the lock
             logger.exception("week close notification failed")
@@ -163,6 +164,7 @@ class WeeklyService:
 
     async def _close_groups(self, week: WeeklySession) -> None:
         """Freeze each group's week: total, top 3, a "week winners" activity."""
+        from app.services.board_service import board_user, winners_text
         for gid in await group_repository.all_live_ids():
             group = await group_repository.get(gid)
             if group is None:
@@ -174,9 +176,11 @@ class WeeklyService:
             if total <= 0:
                 continue
             people = await user_repository.get_many({uuid.UUID(t["user_id"]) for t in top})
-            names = ", ".join(people[uuid.UUID(t["user_id"])].display_name
-                              for t in top if uuid.UUID(t["user_id"]) in people)
-            text = f"Week {week.week_number} closed with {total:,} recitations. Top: {names}."
+            # The push reaches every member: no hidden names, and no names at
+            # all in groups that show members only the total.
+            names = [] if group.total_only else [
+                board_user(people.get(uuid.UUID(t["user_id"])), None).display_name for t in top]
+            text = winners_text(week.week_number, total, names)
             await activity_repository.create(ActivityItem(
                 group_id=gid, actor_id=group.owner_id, type="week.winners", text=text,
                 payload={"week_number": week.week_number, "total": total, "top": top}))

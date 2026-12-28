@@ -5,6 +5,10 @@ tests
 __pycache__
 *.pyc
 web
+ops
+backups
+requirements-dev.txt
+loadtest.py
 
 # Secrets never go into the image: env vars come from env_file, the Firebase
 # key is mounted read-only by docker-compose.yml.

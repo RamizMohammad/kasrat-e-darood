@@ -17,3 +17,6 @@ __pycache__/
 venv/
 sql/
 .env.prod
+backups/
+tests/
+ops/

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import func, inspect, update
+from sqlalchemy import func, inspect, select, update
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.database.postgres import db
@@ -29,6 +29,12 @@ def _sync(model, row_id: uuid.UUID, **values) -> None:
     if obj is not None:
         for name, value in values.items():
             set_committed_value(obj, name, value)
+
+
+async def lock_user(user_id: uuid.UUID) -> None:
+    """Make one person's logs wait for each other until this transaction ends,
+    so two at once can't both fit under the daily limit."""
+    await db().execute(select(User.id).where(User.id == user_id).with_for_update(key_share=True))
 
 
 async def inc_user_lifetime(user_id: uuid.UUID, delta: int) -> int:

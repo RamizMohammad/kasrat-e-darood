@@ -102,6 +102,11 @@ class Settings(BaseSettings):
 
     # --- Domain rules --------------------------------------------------------
     SUBMISSION_UNDO_WINDOW_SECONDS: int = 300
+    # Most one log may add, and most one person may log per local (IST) day.
+    # They keep boards honest and every total far below 2,147,483,647, which
+    # app versions up to 3.0.4 can't read past.
+    SUBMISSION_MAX_COUNT: int = 100_000
+    SUBMISSION_MAX_PER_DAY: int = 500_000
     DEFAULT_TIMEZONE: str = "Asia/Kolkata"
     WEEK_LOCK_WEEKDAY: int = 4  # 0=Mon … 4=Friday
     # The week closes on WEEK_LOCK_WEEKDAY at this local time (around Maghrib),
@@ -120,11 +125,17 @@ class Settings(BaseSettings):
 
     # --- Invite links / Android App Links -------------------------------------
     # Public base for invite links: {INVITE_LINK_BASE}/j/{code}
-    INVITE_LINK_BASE: str = "https://kasrat.darood.mohammadramiz.in"
+    INVITE_LINK_BASE: str = "https://api.darood.mohammadramiz.in"
     ANDROID_PACKAGE: str = "in.mohammad.ramiz.islamic.kasrat_e_darrod"
     # SHA-256 fingerprints of the signing certs (upload key AND Play App
     # Signing key), comma-separated, "AA:BB:..." form. Served in assetlinks.json.
-    ANDROID_CERT_SHA256: str = ""
+    # (Public values: assetlinks.json shows them to everyone.)
+    ANDROID_CERT_SHA256: str = (
+        "60:62:BA:76:0E:96:5A:96:20:48:31:EC:F6:98:1B:82:2B:45:25:3A:7C:94:93:86:C3:71:21:6B:2C:3F:28:D4,"  # Play signing key
+        "63:FE:92:79:51:32:A9:00:80:C9:27:E2:97:37:09:E0:A3:5D:EC:5F:26:A8:A8:B3:62:09:38:06:93:4C:84:9E,"  # Play signing key (post-quantum)
+        "68:58:9C:47:E6:A4:02:8A:4D:F3:B7:DE:08:4B:F0:3B:AD:B6:E0:BC:AD:70:9F:A6:E4:5F:D5:BA:CC:7B:3C:5C,"  # Play signing key (previous)
+        "F2:F3:61:9A:0E:31:D9:1A:E3:59:5D:FF:6F:79:F3:73:01:5C:C0:1A:53:16:AE:90:44:A5:D9:42:60:40:8A:01"  # upload key
+    )
     PLAY_STORE_URL: str = ("https://play.google.com/store/apps/details"
                            "?id=in.mohammad.ramiz.islamic.kasrat_e_darrod")
 

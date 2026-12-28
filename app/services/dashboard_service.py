@@ -77,7 +77,7 @@ class DashboardService:
         # Weekly chart buckets (Sun..Sat).
         chart_map = {d: 0 for d in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
         if week is not None:
-            for row in await submission_repository.daily_chart(week.id, user.id):
+            for row in await submission_repository.daily_chart(week.id, user.id, clock.tz_name()):
                 chart_map[_DAYS[int(row["_id"])]] = int(row["value"])
         weekly_chart = [ChartPoint(day=d, value=chart_map[d])
                         for d in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]]
@@ -114,13 +114,22 @@ class DashboardService:
         self, group_id: uuid.UUID, limit: int = 20, viewer_id: uuid.UUID | None = None,
     ) -> list[FeedItemOut]:
         """Recent group activity, each enriched with the actor's name/initial."""
-        from app.services.board_service import feed_actor
+        from app.repositories.group_repo import group_repository
+        from app.services.board_service import feed_actor, winner_ids, winners_view
         activities = await activity_repository.recent(group_id, limit=limit)
-        actors = await user_repository.get_many({a.actor_id for a in activities})
+        ids = {a.actor_id for a in activities}
+        for a in activities:
+            if a.type == "week.winners":
+                ids |= winner_ids(a.payload)
+        actors = await user_repository.get_many(ids)
+        group = await group_repository.get(group_id)
         items: list[FeedItemOut] = []
         for a in activities:
             actor_id, name, text = feed_actor(actors.get(a.actor_id), viewer_id, a.actor_id,
-                                              a.text, "Member")
+                                              a.text, "Member", a.type)
+            if a.type == "week.winners":
+                text, _ = winners_view(a.payload, actors, viewer_id,
+                                       show_top=group is not None and not group.total_only)
             initial = (name.strip()[:1] or "•").upper()
             items.append(FeedItemOut(
                 id=a.id, actor_id=actor_id, actor_name=name, initial=initial,

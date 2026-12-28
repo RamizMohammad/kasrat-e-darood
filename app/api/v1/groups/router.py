@@ -227,6 +227,14 @@ async def announce(group_id: uuid.UUID, body: AnnouncementCreate,
     return await member_service.announce(user, group_id, body.text)
 
 
+@router.delete("/{group_id}/announcements", response_model=OkResponse)
+async def clear_announcement(group_id: uuid.UUID,
+                             user: User = Depends(get_current_user)) -> OkResponse:
+    """Owner, admins and moderators: take the pinned announcement down."""
+    await member_service.clear_announcement(user, group_id)
+    return OkResponse()
+
+
 @router.get("/{group_id}/announcements/latest", response_model=AnnouncementOut | None)
 async def latest_announcement(group_id: uuid.UUID,
                               user: User = Depends(get_current_user)) -> AnnouncementOut | None:

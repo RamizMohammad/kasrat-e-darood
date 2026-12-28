@@ -8,7 +8,7 @@ open their own with ``session_scope()``.
 """
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
 
@@ -86,6 +86,25 @@ def db() -> AsyncSession:
     return session
 
 
+_HOOKS = "after_commit"
+
+
+def session_or_none() -> AsyncSession | None:
+    """The current session, or None outside a scope."""
+    return _current.get()
+
+
+async def after_commit(hook: Callable[[], Awaitable[None]]) -> None:
+    """Run ``hook`` once the current transaction is saved (right away when
+    there is none). Use it for anything slow or outside the database, so row
+    locks aren't held meanwhile. Hooks run without a database session."""
+    session = _current.get()
+    if session is None:
+        await hook()
+    else:
+        session.info.setdefault(_HOOKS, []).append(hook)
+
+
 @asynccontextmanager
 async def session_scope() -> AsyncIterator[AsyncSession]:
     """One session + transaction: commit on success, roll back on error.
@@ -108,9 +127,21 @@ async def session_scope() -> AsyncIterator[AsyncSession]:
             raise
         finally:
             _current.reset(token)
+    # Saved, and the connection is back in the pool. (Not reached on an error,
+    # so a rolled-back request never clears caches or sends a push.)
+    for hook in session.info.pop(_HOOKS, []):
+        try:
+            await hook()
+        except Exception:  # noqa: BLE001 - the data is saved; don't fail the request
+            logger.exception("after-commit hook failed")
 
 
 async def use_db() -> AsyncIterator[AsyncSession]:
-    """FastAPI dependency: run the request inside one transaction."""
+    """FastAPI dependency: run the request inside one transaction.
+
+    Always use it as ``Depends(use_db, scope="function")``: the commit then
+    happens before the response is sent. With the default scope FastAPI would
+    answer first and commit after, so a failed commit would look like success.
+    """
     async with session_scope() as session:
         yield session

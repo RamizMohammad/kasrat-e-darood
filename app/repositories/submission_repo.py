@@ -57,9 +57,9 @@ class SubmissionRepository(BaseRepository[Submission]):
                 .order_by(total.desc(), first.asc()))
         return [{"_id": uid, "total": int(t)} for uid, t in (await db().execute(stmt)).all()]
 
-    async def daily_chart(self, week_id: uuid.UUID, user_id: uuid.UUID) -> list[dict]:
-        """[{_id: day 1..7 (1 = Sunday, UTC), value: n}] for one user's week."""
-        dow = (extract("dow", Submission.created_at) + 1).label("dow")
+    async def daily_chart(self, week_id: uuid.UUID, user_id: uuid.UUID, tz: str) -> list[dict]:
+        """[{_id: day 1..7 (1 = Sunday, local days in ``tz``), value: n}] for one user's week."""
+        dow = (extract("dow", func.timezone(tz, Submission.created_at)) + 1).label("dow")
         stmt = (select(dow, func.sum(Submission.count))
                 .where(_LIVE, Submission.week_id == week_id, Submission.user_id == user_id)
                 .group_by(dow))

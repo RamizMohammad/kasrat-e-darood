@@ -41,7 +41,7 @@ HIDDEN_ID = uuid.UUID(int=0)
 
 
 def feed_actor(user: User | None, viewer_id: uuid.UUID | None, actor_id: uuid.UUID,
-               text: str, fallback: str) -> tuple[uuid.UUID, str, str]:
+               text: str, fallback: str, type_: str = "") -> tuple[uuid.UUID, str, str]:
     """(actor_id, actor_name, text) for a feed row. People who hide themselves
     on boards also stay hidden in feeds: their id is blanked and their name
     in older rows' text is replaced."""
@@ -50,6 +50,10 @@ def feed_actor(user: User | None, viewer_id: uuid.UUID | None, actor_id: uuid.UU
     if user.id != viewer_id and is_hidden(user):
         if user.display_name and text.startswith(user.display_name):
             text = HIDDEN_NAME + text[len(user.display_name):]
+        else:                                   # written under an earlier name
+            verb = {"submission.created": " completed ", "group.join": " joined"}.get(type_)
+            if verb and verb in text:
+                text = HIDDEN_NAME + verb + text.split(verb, 1)[1]
         return HIDDEN_ID, HIDDEN_NAME, text
     return actor_id, user.display_name, text
 
@@ -61,6 +65,31 @@ def board_user(user: User | None, viewer_id: uuid.UUID | None) -> BoardUser:
         return BoardUser(id=None, display_name=HIDDEN_NAME, hidden=True)
     return BoardUser(id=user.id, display_name=user.display_name, avatar=user.avatar,
                      photo_url=user.photo_url)
+
+
+def winner_ids(payload: dict | None) -> set[uuid.UUID]:
+    return {uuid.UUID(str(t["user_id"])) for t in (payload or {}).get("top") or [] if t.get("user_id")}
+
+
+def winners_text(week_number: int, total: int, names: list[str]) -> str:
+    text = f"Week {week_number} closed with {total:,} recitations."
+    return f"{text} Top: {', '.join(names)}." if names else text
+
+
+def winners_view(payload: dict | None, people: dict[uuid.UUID, User], viewer_id: uuid.UUID | None,
+                 *, show_top: bool = True) -> tuple[str, dict]:
+    """A "week winners" row as this viewer may see it. Rebuilt from the
+    payload, because its stored text can name someone who has since hidden
+    themselves or deleted their account."""
+    out = dict(payload or {})
+    top, names = [], []
+    for t in (out.get("top") or []) if show_top else []:
+        uid = uuid.UUID(str(t["user_id"])) if t.get("user_id") else None
+        who = board_user(people.get(uid), viewer_id)
+        names.append(who.display_name)
+        top.append({**t, "user_id": str(who.id) if who.id else None})
+    out["top"] = top
+    return winners_text(int(out.get("week_number") or 0), int(out.get("total") or 0), names), out
 
 
 def week_info(week: WeeklySession | None) -> WeekInfo | None:
@@ -159,10 +188,9 @@ class BoardService:
 board_service = BoardService()
 
 
-async def invalidate_boards_for(user_id: uuid.UUID) -> None:
-    """After a log or undo: the global boards and every board the user is on."""
+async def board_prefixes_for(user_id: uuid.UUID) -> list[str]:
+    """Cache prefixes a log or undo makes stale: the global boards and every
+    board the user is on."""
     from app.repositories.group_repo import membership_repository
-    await cache.delete_prefix("board:global")
-    for gid in await membership_repository.active_group_ids(user_id):
-        await cache.delete_prefix(f"board:{gid}")
-    await cache.delete_prefix("board:groups")
+    return ["board:global", "board:groups",
+            *(f"board:{gid}" for gid in await membership_repository.active_group_ids(user_id))]

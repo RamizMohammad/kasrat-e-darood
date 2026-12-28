@@ -1,9 +1,10 @@
-"""Leaderboard read-model with Redis caching and tie-aware ranking."""
+"""The v2 leaderboard (GET /leaderboards), tie-aware. The app uses
+/leaderboards/global; this one stays for old versions and isn't cached,
+because its reply differs per viewer (your row, hidden names)."""
 from __future__ import annotations
 
 import uuid
 
-from app.database.redis import cache
 from app.repositories.submission_repo import submission_repository
 from app.repositories.user_repo import user_repository
 from app.repositories.weekly_repo import weekly_repository
@@ -17,8 +18,6 @@ class LeaderboardService:
         self, group_id: uuid.UUID, me_id: uuid.UUID,
         around_me: bool = False, limit: int = 100,
     ) -> LeaderboardResponse:
-        cache_key = f"leaderboard:{group_id}:weekly:{limit}"
-        cached = await cache.get_json(cache_key)
         week = await weekly_repository.get_active(group_id)
         if week is None:
             return LeaderboardResponse(scope="weekly", entries=[], me=None)
@@ -48,9 +47,7 @@ class LeaderboardService:
             if len(entries) < limit:
                 entries.append(entry)
 
-        result = LeaderboardResponse(scope="weekly", entries=entries, me=me_entry)
-        await cache.set_json(cache_key, result.model_dump())
-        return result
+        return LeaderboardResponse(scope="weekly", entries=entries, me=me_entry)
 
 
 leaderboard_service = LeaderboardService()

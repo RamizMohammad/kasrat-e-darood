@@ -65,6 +65,22 @@ class _Cache:
         if batch:
             await self.client.delete(*batch)
 
+    async def delete_prefixes(self, prefixes: list[str]) -> None:
+        """Like delete_prefix for several prefixes, in ONE pass over Redis
+        (each SCAN walks every key, other services' included)."""
+        if self.client is None or not prefixes:
+            return
+        starts = tuple(k(p) for p in prefixes)
+        batch: list[str] = []
+        async for key in self.client.scan_iter(match=KEY_PREFIX + "*", count=500):
+            if key.startswith(starts):
+                batch.append(key)
+            if len(batch) >= 500:
+                await self.client.delete(*batch)
+                batch = []
+        if batch:
+            await self.client.delete(*batch)
+
     async def hit(self, key: str, window_seconds: int) -> int:
         """Count one event in a fixed window; returns the count so far.
 

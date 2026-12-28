@@ -253,6 +253,8 @@ class AuthService:
                                      code="no_email")
         await self._consume_code(user.email, code, "account_deletion")
         email, lang = user.email, user.lang
+        from app.services.account_service import erase_account_data
+        await erase_account_data(user)
         # Soft-delete, strip personal data, and sign out everywhere. Freeing
         # the email and sign-in identity lets the person register again later
         # (the unique firebase_uid index would otherwise block a new account).
@@ -262,6 +264,8 @@ class AuthService:
         user.photo_url = None
         user.avatar = None
         user.password_hash = None
+        user.last_active_at = None
+        user.preferences = {}
         user.display_name = "Deleted user"
         user.firebase_uid = f"deleted:{user.id}"
         await user_repository.save(user)

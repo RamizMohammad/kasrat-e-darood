@@ -137,9 +137,10 @@ class JoinService:
         if m is None:
             await group_repository.free_seat(group.id)
             raise ConflictError("You're already in this group", code="already_member")
+        from app.services.submission_service import public_name
         await activity_repository.create(ActivityItem(
             group_id=group.id, actor_id=user.id, type="group.join",
-            text=f"{user.display_name} joined", payload={"user_id": str(user.id)}, created_by=by.id))
+            text=f"{public_name(user)} joined", payload={"user_id": str(user.id)}, created_by=by.id))
         await device_service.subscribe_user(user.id, group.id)
         await cache.delete_prefix(f"board:{group.id}")
         await cache.delete_prefix("board:groups")
