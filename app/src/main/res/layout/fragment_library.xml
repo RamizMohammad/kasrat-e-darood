@@ -109,7 +109,7 @@
                 android:paddingBottom="10dp"
                 android:textAppearance="@style/TextAppearance.K.BodySm"
                 android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted" />
+                android:textColorHint="@color/text_hint" />
         </FrameLayout>
 
         <!-- Category tabs -->

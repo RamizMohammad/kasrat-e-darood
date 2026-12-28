@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 
 import java.util.List;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.ranks.RankRows;
@@ -27,6 +28,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Numbers;
 public class PodiumView extends LinearLayout {
 
     private final Place[] places = new Place[3];   // index = position in the list (0 = first)
+    @Nullable private String shownKey;             // who's standing where, last time
 
     public PodiumView(@NonNull Context context) {
         this(context, null);
@@ -48,17 +50,34 @@ public class PodiumView extends LinearLayout {
 
     /** The board's first (up to) three entries, in order. */
     public void bind(@NonNull List<dto.BoardEntry> top) {
-        StringBuilder cd = new StringBuilder();
+        StringBuilder cd = new StringBuilder(), key = new StringBuilder();
         for (int i = 0; i < 3; i++) {
             dto.BoardEntry e = i < top.size() ? top.get(i) : null;
             places[i].bind(e);
             if (e != null) {
+                key.append(e.rank).append(RankRows.name(getContext(), e)).append('|');
                 if (cd.length() > 0) cd.append(". ");
                 cd.append(getContext().getString(R.string.ranks_podium_cd,
                         RankRows.rankText(e), RankRows.name(getContext(), e), Numbers.format(e.total)));
             }
         }
         setContentDescription(cd);
+        if (!key.toString().equals(shownKey)) rise();
+        shownKey = key.toString();
+    }
+
+    /** Third, second, then first step up; only when the people on it changed. */
+    private void rise() {
+        if (!Motion.enabled()) return;
+        float dy = 28 * getResources().getDisplayMetrics().density;
+        for (int i = 0; i < 3; i++) {
+            View c = places[i].column;
+            c.animate().cancel();
+            c.setAlpha(0f);
+            c.setTranslationY(dy);
+            c.animate().alpha(1f).translationY(0f).setStartDelay(100L * (2 - i)).setDuration(420)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.4f)).start();
+        }
     }
 
     /** Stitch rings by RANK: 1 gold, 2 deep-teal/60, 3+ hairline (ties share a colour). */

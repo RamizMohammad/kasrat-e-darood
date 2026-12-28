@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Layout -->
-    <dimen name="margin_screen">24dp</dimen>
+    <!-- The side margin of every page (nearly edge to edge). Change it here, and
+         neg_margin_screen with it; pages must not hard-code their own. -->
+    <dimen name="margin_screen">8dp</dimen>
     <!-- Lets a horizontal row scroll edge to edge while its first item lines up with the margin. -->
-    <dimen name="neg_margin_screen">-24dp</dimen>
+    <dimen name="neg_margin_screen">-8dp</dimen>
     <dimen name="gutter">16dp</dimen>
 
     <!-- Spacing scale -->
@@ -66,7 +68,9 @@
     <dimen name="k_gutter_lg">24dp</dimen>
     <dimen name="k_gutter_xl">32dp</dimen>
     <dimen name="k_section">40dp</dimen>
-    <dimen name="k_page_margin">24dp</dimen>
+    <dimen name="k_page_margin">@dimen/margin_screen</dimen>
+    <!-- Bottom sheets keep a little more, clear of their round corners. -->
+    <dimen name="k_sheet_margin">16dp</dimen>
     <dimen name="k_radius_sm">12dp</dimen>
     <dimen name="k_radius_md">20dp</dimen>
     <dimen name="k_radius_lg">28dp</dimen>

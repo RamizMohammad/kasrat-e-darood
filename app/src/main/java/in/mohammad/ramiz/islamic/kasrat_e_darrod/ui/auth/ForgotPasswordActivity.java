@@ -13,6 +13,8 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
@@ -44,6 +46,7 @@ public class ForgotPasswordActivity extends BaseActivity {
     private int step = 1;
     private String sentTo = "";
     private boolean busy;
+    private int typed;                          // digits shown, so a new one can pop in
     private CountDownTimer resendTimer;
 
     @Override
@@ -86,6 +89,7 @@ public class ForgotPasswordActivity extends BaseActivity {
             @Override public void handleOnBackPressed() { back(); }
         });
         render();
+        if (savedInstanceState == null) Motion.enterStack(b.column);
     }
 
     // ── Steps ────────────────────────────────────────────────────────────────
@@ -97,6 +101,7 @@ public class ForgotPasswordActivity extends BaseActivity {
             String email = text(b.inputEmail);
             if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                 b.inputEmailLayout.setError(getString(R.string.err_email));
+                Motion.nudge(b.inputEmailLayout);
                 Haptics.reject(this);
                 return true;
             }
@@ -147,6 +152,7 @@ public class ForgotPasswordActivity extends BaseActivity {
         String pw = b.inputPassword.getText() == null ? "" : b.inputPassword.getText().toString();
         if (!PasswordStrength.longEnough(pw)) {
             b.inputPasswordLayout.setError(getString(R.string.err_password_short));
+            Motion.nudge(b.inputPasswordLayout);
             Haptics.reject(this);
             return;
         }
@@ -192,9 +198,16 @@ public class ForgotPasswordActivity extends BaseActivity {
     }
 
     private void goTo(int next) {
+        int dir = Integer.compare(next, step);
         step = next;
         showError(null);
         render();
+        if (dir == 0) return;
+        // Forward comes from the end edge, back from the start.
+        Motion.slideIn(b.title, dir);
+        Motion.slideIn(b.sub, dir);
+        Motion.slideIn(step == 1 ? b.stepEmail : step == 2 ? b.stepCode : b.stepPassword, dir);
+        Fx.pop(b.stepTag);
     }
 
     private void render() {
@@ -236,10 +249,13 @@ public class ForgotPasswordActivity extends BaseActivity {
             boxes[i].setText(i < code.length() ? String.valueOf(code.charAt(i)) : "");
             boxes[i].setSelected(i == Math.min(code.length(), 5) && b.otpInput.hasFocus());
         }
+        if (code.length() > typed) Fx.pop(boxes[Math.min(code.length(), boxes.length) - 1]);
+        typed = code.length();
     }
 
     private void markBoxesError(boolean on) {
         for (TextView box : boxes) box.setActivated(on);
+        if (on) Motion.nudge(b.otpBoxes);
     }
 
     private void focusCode() {

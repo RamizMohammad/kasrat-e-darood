@@ -2,7 +2,7 @@
 <!-- Floating bottom bar (Stitch home_teal "tabs-with-icon"): a white hairline capsule,
      22dp Phosphor Light icons spread edge to edge. The current tab shows its icon, a
      deep-teal label and a 4dp dot; the others show the warm-grey icon only.
-     MainActivity places it 24dp from the sides and 20dp above the nav bar. -->
+     It sits a page margin from the sides and 20dp above the nav bar. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/bottom_bar_pill"
     android:layout_width="match_parent"

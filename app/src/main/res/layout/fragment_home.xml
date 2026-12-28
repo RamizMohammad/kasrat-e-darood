@@ -497,7 +497,7 @@
                     <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.NestedScrollableHost
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="-24dp"
+                        android:layout_marginHorizontal="@dimen/neg_margin_screen"
                         android:layout_marginTop="12dp">
                     <HorizontalScrollView
                         android:layout_width="match_parent"
@@ -505,7 +505,7 @@
                         android:clipToPadding="false"
                         android:fillViewport="false"
                         android:overScrollMode="never"
-                        android:paddingHorizontal="24dp"
+                        android:paddingHorizontal="@dimen/margin_screen"
                         android:paddingVertical="8dp"
                         android:scrollbars="none">
 

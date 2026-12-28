@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/margin_screen"
+    android:paddingHorizontal="@dimen/k_sheet_margin"
     android:paddingTop="@dimen/space_sm"
     android:paddingBottom="@dimen/space_md">
 

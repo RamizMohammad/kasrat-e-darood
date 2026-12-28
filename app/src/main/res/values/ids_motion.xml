@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- View tags used by ui/util/Motion and util/Skeleton. -->
+<resources>
+    <item name="tag_grow" type="id" />
+    <item name="tag_shimmer" type="id" />
+</resources>

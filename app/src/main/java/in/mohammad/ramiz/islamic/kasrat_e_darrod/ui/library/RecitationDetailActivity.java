@@ -148,7 +148,7 @@ public class RecitationDetailActivity extends BaseActivity implements Cart.Liste
             public void onResponse(@NonNull Call<List<dto.MySubmissionDto>> call,
                                    @NonNull Response<List<dto.MySubmissionDto>> r) {
                 if (isFinishing() || !r.isSuccessful() || r.body() == null) return;
-                long weekStart = fridayStart();
+                long weekStart = weekStart();
                 long total = 0, week = 0;
                 java.util.Map<String, Long> byDay = new java.util.HashMap<>();
                 java.text.SimpleDateFormat day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
@@ -175,15 +175,21 @@ public class RecitationDetailActivity extends BaseActivity implements Cart.Liste
     }
 
     /** Start of the current week: the last Friday 00:00 (boards close every Friday). */
-    private static long fridayStart() {
-        java.util.Calendar c = java.util.Calendar.getInstance();
-        c.set(java.util.Calendar.HOUR_OF_DAY, 0);
-        c.set(java.util.Calendar.MINUTE, 0);
-        c.set(java.util.Calendar.SECOND, 0);
-        c.set(java.util.Calendar.MILLISECOND, 0);
-        int back = (c.get(java.util.Calendar.DAY_OF_WEEK) - java.util.Calendar.FRIDAY + 7) % 7;
-        c.add(java.util.Calendar.DAY_OF_MONTH, -back);
-        return c.getTimeInMillis();
+    /** When this community week began: from the saved board, else the last scheduled close (Friday 18:30 IST). */
+    private long weekStart() {
+        dto.BoardResponse b = in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache.get(this,
+                in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch.board("global", "week"), dto.BoardResponse.class);
+        if (b != null && b.week != null) {
+            long now = System.currentTimeMillis();
+            long start = in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.IsoTime.parse(b.week.startsAt);
+            long close = in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.IsoTime.parse(b.week.closesAt);
+            if (start > 0 && start <= now && (close <= 0 || close > now)) return start;
+        }
+        java.time.ZonedDateTime now = java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Kolkata"));
+        java.time.ZonedDateTime close = now.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.FRIDAY))
+                .with(java.time.LocalTime.of(18, 30));
+        if (close.isAfter(now)) close = close.minusWeeks(1);
+        return close.toInstant().toEpochMilli();
     }
 
     private void text(int viewId, @Nullable String value) {

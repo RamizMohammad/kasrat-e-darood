@@ -57,6 +57,8 @@ public class TokenStore {
                 .commit();
         accessMemo = nn(access);
         refreshMemo = nn(refresh);
+        if (userId != null) UserPrefs.claimSaved(app, userId);
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Cart.get().attach(app);   // this account's cart
     }
 
     public void setPhotoUrl(String url) {
@@ -87,7 +89,10 @@ public class TokenStore {
     public void setAvatar(String spec) { prefs.edit().putString(KEY_USER_AVATAR, spec).apply(); }
     public boolean isLoggedIn() { return accessToken() != null; }
 
-    /** Sign-out: forget the session and everything saved for this user. */
+    /**
+     * Sign-out or an ended session: forget the session and what's cached. The
+     * account's own unsent counts and favourites stay in its files (UserPrefs).
+     */
     public void clear() {
         prefs.edit().clear().commit();
         accessMemo = "";
@@ -95,10 +100,11 @@ public class TokenStore {
         wipeUserData();
     }
 
-    /** In-memory totals and cart, the API cache and the screens' saved copies. */
+    /** In-memory totals, cart and circle names, the API cache and the screens' saved copies. */
     private void wipeUserData() {
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals.reset();
-        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Cart.get().clear();
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Cart.get().detach();
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.CircleNames.set(null);
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache.clearAll(app);
         for (String legacy : LEGACY_CACHES) app.deleteSharedPreferences(legacy);
     }

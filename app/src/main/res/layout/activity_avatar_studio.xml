@@ -84,7 +84,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingHorizontal="15dp"
+        android:paddingHorizontal="3dp"
         android:paddingTop="@dimen/space_sm"
         android:paddingBottom="@dimen/space_md" />
 

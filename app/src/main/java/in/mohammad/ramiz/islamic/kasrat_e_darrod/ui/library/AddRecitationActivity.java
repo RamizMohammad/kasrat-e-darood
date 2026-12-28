@@ -17,6 +17,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.ArrayList;
 import java.util.List;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
@@ -73,6 +74,7 @@ public class AddRecitationActivity extends BaseActivity {
                 picked = position < categories.size() ? categories.get(position) : null);
         save.setOnClickListener(v -> submit());
         loadCategories();
+        if (savedInstanceState == null) Motion.enterStack((android.view.ViewGroup) arabicL.getParent());
     }
 
     private void loadCategories() {
@@ -100,14 +102,17 @@ public class AddRecitationActivity extends BaseActivity {
         boolean ok = true;
         if (TextUtils.isEmpty(ar)) {
             arabicL.setError(getString(R.string.add_error_arabic));
+            Motion.nudge(arabicL);
             ok = false;
         }
         if (en.length() < 2) {
             nameL.setError(getString(R.string.add_error_name));
+            Motion.nudge(nameL);
             ok = false;
         }
         if (s < 1 || s > 10_000) {
             stepL.setError(getString(R.string.add_error_step));
+            Motion.nudge(stepL);
             ok = false;
         }
         if (!ok) {
@@ -151,7 +156,7 @@ public class AddRecitationActivity extends BaseActivity {
     private void fail(@NonNull String message) {
         Haptics.reject(this);
         error.setText(message);
-        error.setVisibility(View.VISIBLE);
+        Motion.show(error);
     }
 
     private void setBusy(boolean busy) {

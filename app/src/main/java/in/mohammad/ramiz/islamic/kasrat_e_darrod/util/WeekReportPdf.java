@@ -36,18 +36,18 @@ public final class WeekReportPdf {
     private static final int EMERALD = Color.parseColor("#0F5E55");
     private static final int EMERALD_LIGHT = Color.parseColor("#E6F3F1");
     private static final int GOLD = Color.parseColor("#C9A24B");
-    private static final int INK = Color.parseColor("#1C1A17");
-    private static final int MUTED = Color.parseColor("#7A716A");
+    private static final int INK = Color.parseColor("#000000");
+    private static final int MUTED = Color.parseColor("#3D3D3D");
     private static final int TRACK = Color.parseColor("#EFEAE2");
 
     private WeekReportPdf() {}
 
     public static Uri generate(Context ctx, String weekTitle, String periodLabel,
-                               int total, List<dto.RecitationStat> rows) throws Exception {
+                               long total, List<dto.RecitationStat> rows) throws Exception {
         PdfDocument doc = new PdfDocument();
 
         final NumberFormat nf = NumberFormat.getIntegerInstance();
-        int max = 1;
+        long max = 1;
         if (rows != null) for (dto.RecitationStat r : rows) max = Math.max(max, r.count);
 
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);

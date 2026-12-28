@@ -114,6 +114,47 @@ public final class AppPrefs {
     public boolean keepScreenOn() { return prefs.getBoolean(KEY_KEEP_ON, true); }
     public void setKeepScreenOn(boolean on) { prefs.edit().putBoolean(KEY_KEEP_ON, on).apply(); }
 
+    private static final String KEY_REM_ON = "reminder_on", KEY_REM_TIME = "reminder_time", KEY_REM_DAYS = "reminder_days";
+
+    /** The daily reminder is kept on the server; this copy lets the phone schedule it. */
+    public boolean serverPrefsKnown() { return prefs.contains(KEY_REM_ON) && prefs.contains(KEY_N_ACTIVITY); }
+    public boolean reminderOn() { return prefs.getBoolean(KEY_REM_ON, false); }
+    @androidx.annotation.NonNull
+    public String reminderTime() { return prefs.getString(KEY_REM_TIME, "21:00"); }
+    /** Digits 0 (Monday) … 6 (Sunday). */
+    @androidx.annotation.NonNull
+    public String reminderDays() { return prefs.getString(KEY_REM_DAYS, "0123456"); }
+
+    private static final String KEY_N_ACTIVITY = "notify_activity", KEY_N_SYSTEM = "notify_system";
+
+    /** Settings → Notifications. These two are FCM topics, so the phone itself has to know them. */
+    public boolean notifyActivity() { return prefs.getBoolean(KEY_N_ACTIVITY, true); }
+    public boolean notifySystem() { return prefs.getBoolean(KEY_N_SYSTEM, true); }
+
+    /** Copies what the phone acts on from your settings on the server. */
+    public void saveServerPrefs(@androidx.annotation.Nullable in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto.Preferences p) {
+        if (p == null) return;
+        SharedPreferences.Editor e = prefs.edit();
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto.Reminders r = p.reminders;
+        if (r != null) {
+            StringBuilder days = new StringBuilder();
+            if (r.days == null) days.append("0123456");
+            else for (Integer d : r.days) if (d != null) days.append(d);
+            e.putBoolean(KEY_REM_ON, r.enabled).putString(KEY_REM_TIME, r.time == null ? "21:00" : r.time)
+                    .putString(KEY_REM_DAYS, days.toString());
+        }
+        if (p.notify != null) {
+            e.putBoolean(KEY_N_ACTIVITY, p.notify.activity).putBoolean(KEY_N_SYSTEM, p.notify.system);
+        }
+        e.apply();
+    }
+
+    /** Signed out: the next account brings its own. */
+    public void clearServerPrefs() {
+        prefs.edit().remove(KEY_REM_ON).remove(KEY_REM_TIME).remove(KEY_REM_DAYS)
+                .remove(KEY_N_ACTIVITY).remove(KEY_N_SYSTEM).apply();
+    }
+
     public boolean fridayReminder() { return prefs.getBoolean(KEY_FRIDAY, true); }
     public void setFridayReminder(boolean on) { prefs.edit().putBoolean(KEY_FRIDAY, on).apply(); }
 

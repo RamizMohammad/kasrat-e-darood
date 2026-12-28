@@ -20,13 +20,16 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.List;
-import java.util.UUID;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.TasbihRingView;
 import androidx.core.content.ContextCompat;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.LogPart;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.LogService;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.UserPrefs;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.RecitationStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
@@ -46,14 +49,14 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
  *
  * Every tap is saved straight away (per recitation), so the count survives the
  * phone locking, rotation and the app being closed. "Log N" sends the count
- * with a client_uuid; pressing "Try again" without counting more re-sends the
- * same one, so a retry after a dropped connection can't log it twice. The
+ * with a client_uuid that stays the same until the server confirms it, so a
+ * retry after a dropped connection can't log it twice, even if you count on in
+ * between (see LogPart). The
  * screen stays on while open.
  */
 public class TasbihActivity extends BaseActivity {
 
     private static final String EXTRA_ID = "recitation_id";
-    private static final String PREFS = "kasrat_tasbih";
     private static final int MAX_TARGET = 99_999;
 
     @NonNull
@@ -71,7 +74,7 @@ public class TasbihActivity extends BaseActivity {
     private MaterialButton log, undo, reset;
     private View targets;
     private int count, target;
-    private String uuid;
+    private List<LogPart> parts;               // sent, not confirmed yet
     private boolean sending;
 
     @Override
@@ -87,11 +90,13 @@ public class TasbihActivity extends BaseActivity {
             finish();
             return;
         }
-        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        prefs = UserPrefs.open(this, UserPrefs.TASBIH);
         count = prefs.getInt(id + ":count", 0);
         target = prefs.getInt(id + ":target", new AppPrefs(this).tasbihTarget());
-        uuid = prefs.getString(id + ":uuid", null);
-        if (uuid == null) newUuid();
+        parts = LogPart.fromJson(prefs.getString(id + ":parts", null));
+        String sentBefore = prefs.getString(id + ":uuid", null);       // saved by 3.0.4 or older
+        if (sentBefore != null && parts.isEmpty() && count > 0) parts.add(new LogPart(sentBefore, count));
+        LogPart.trim(parts, count);
 
         ring = findViewById(R.id.tasbih_ring);
         countText = findViewById(R.id.tasbih_count);
@@ -145,7 +150,6 @@ public class TasbihActivity extends BaseActivity {
     private void tap() {
         if (sending) return;
         count++;
-        newUuid();          // a different count is a different log
         save();
         done.setVisibility(View.GONE);
         error.setVisibility(View.GONE);
@@ -155,12 +159,13 @@ public class TasbihActivity extends BaseActivity {
                 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.CLOCK_TICK);
         if (app.sound()) tapArea.playSoundEffect(android.view.SoundEffectConstants.CLICK);
         render(true);
+        Fx.beat(ring, atTarget);
     }
 
     private void undo() {
         if (count <= 0 || sending) return;
         count--;
-        newUuid();
+        LogPart.trim(parts, count);
         save();
         Haptics.tick(this);
         render(true);
@@ -171,7 +176,7 @@ public class TasbihActivity extends BaseActivity {
         int inLap = count % target;
         if (inLap == 0 || sending) return;
         count -= inLap;
-        newUuid();
+        LogPart.trim(parts, count);
         save();
         Haptics.tick(this);
         done.setVisibility(View.GONE);
@@ -210,11 +215,7 @@ public class TasbihActivity extends BaseActivity {
 
     private void save() {
         prefs.edit().putInt(id + ":count", count).putInt(id + ":target", target)
-                .putString(id + ":uuid", uuid).apply();
-    }
-
-    private void newUuid() {
-        uuid = UUID.randomUUID().toString();
+                .putString(id + ":parts", LogPart.toJson(parts)).remove(id + ":uuid").apply();
     }
 
     // ── Target ──────────────────────────────────────────────────────────────
@@ -357,18 +358,20 @@ public class TasbihActivity extends BaseActivity {
         if (count <= 0 || sending) return;
         sending = true;
         int sent = count;
+        LogPart.seal(parts, count);
+        save();                                       // before sending: a lost answer is then harmless
         log.setText(R.string.cart_logging);
         render(false);
-        LogService.logOne(this, id, sent, uuid, new LogService.Result() {
+        LogService.logParts(this, id, LogPart.copy(parts), new LogService.Result() {
             @Override
             public void onLogged(@NonNull dto.Totals totals) {
                 sending = false;
                 count = 0;                                // taps are blocked while sending
-                newUuid();
+                parts.clear();
                 save();
                 if (isFinishing()) return;
                 Haptics.click(TasbihActivity.this);
-                done.setVisibility(View.VISIBLE);
+                Motion.show(done);
                 ((TextView) findViewById(R.id.tasbih_done_text)).setText(
                         getString(R.string.tasbih_logged, Numbers.format(sent)));
                 ((TickView) findViewById(R.id.tasbih_tick)).play();
@@ -381,7 +384,7 @@ public class TasbihActivity extends BaseActivity {
                 if (isFinishing()) return;
                 Haptics.reject(TasbihActivity.this);
                 error.setText(getString(R.string.tasbih_failed, message));
-                error.setVisibility(View.VISIBLE);
+                Motion.show(error);
                 render(false);
             }
         });

@@ -41,9 +41,16 @@ public final class LogService {
         log(ctx, Collections.singletonList(new dto.BulkItem(recitationId, count, clientUuid)), cb);
     }
 
-    public static void logCart(@NonNull Context ctx, @NonNull List<Cart.Line> lines, @NonNull Result cb) {
+    /** A tasbih: the parts of one recitation's count (see {@link LogPart}). */
+    public static void logParts(@NonNull Context ctx, @NonNull String recitationId,
+                                @NonNull List<LogPart> parts, @NonNull Result cb) {
         List<dto.BulkItem> items = new ArrayList<>();
-        for (Cart.Line l : lines) items.add(new dto.BulkItem(l.id, l.count, l.clientUuid));
+        for (LogPart p : parts) items.add(new dto.BulkItem(recitationId, p.count, p.uuid));
+        log(ctx, items, cb);
+    }
+
+    /** The cart: what {@link Cart#beginSend} returned. */
+    public static void logCart(@NonNull Context ctx, @NonNull List<dto.BulkItem> items, @NonNull Result cb) {
         log(ctx, items, cb);
     }
 

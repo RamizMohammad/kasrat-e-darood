@@ -1,19 +1,25 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.SessionEnd;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.LoginActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
 
 /**
- * Every v3 screen extends this: edge-to-edge dark bars and the Confess
- * screen transitions (from the theme). Ported from Confess's BaseActivity
- * without its live-theme, app-lock and session-event parts, which Kasrat
- * doesn't have yet.
+ * Every v3 screen extends this: edge-to-edge bars, the screen transitions
+ * (from the theme), and a trip to Login when the session has ended.
  */
 public abstract class BaseActivity extends AppCompatActivity {
+
+    private final Runnable sessionEnded = this::leaveIfSignedOut;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -21,8 +27,30 @@ public abstract class BaseActivity extends AppCompatActivity {
         EdgeInsets.edgeToEdge(this);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        SessionEnd.listen(sessionEnded);
+        leaveIfSignedOut();              // it may have ended while the app was in the background
+    }
+
+    @Override
+    protected void onPause() {
+        SessionEnd.stop(sessionEnded);
+        super.onPause();
+    }
+
     /** Screens shown before sign-in (language, login, register, forgot) return false. */
     protected boolean requiresSession() {
         return true;
+    }
+
+    private void leaveIfSignedOut() {
+        if (!requiresSession() || isFinishing() || new TokenStore(this).isLoggedIn()) return;
+        SessionEnd.stop(sessionEnded);
+        Toast.makeText(getApplicationContext(), R.string.session_ended, Toast.LENGTH_LONG).show();
+        startActivity(new Intent(this, LoginActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        finish();
     }
 }

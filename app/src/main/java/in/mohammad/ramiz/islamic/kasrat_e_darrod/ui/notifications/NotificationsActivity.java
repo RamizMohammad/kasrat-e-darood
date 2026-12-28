@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
@@ -51,6 +52,8 @@ public class NotificationsActivity extends BaseActivity {
 
     private static final List<String> CATEGORIES = Arrays.asList("notifications", "considerations");
 
+    private static final int INBOX = 50;
+
     private RecyclerView list;
     private SwipeRefreshLayout refresh;
     private View skeleton, state, markAll;
@@ -60,6 +63,7 @@ public class NotificationsActivity extends BaseActivity {
     private AppPrefs app;
     @Nullable private ZonedDateTime seen;
     private int request;
+    private boolean inboxUnread;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -119,6 +123,13 @@ public class NotificationsActivity extends BaseActivity {
         if (newest == null) return;
         app.setNotificationsSeen(newest);
         seen = when(newest);
+        if (inboxUnread) {
+            inboxUnread = false;
+            ApiClient.get(getApplicationContext()).inboxRead().enqueue(new Callback<dto.OkResponse>() {
+                @Override public void onResponse(@NonNull Call<dto.OkResponse> c, @NonNull Response<dto.OkResponse> r) { }
+                @Override public void onFailure(@NonNull Call<dto.OkResponse> c, @NonNull Throwable t) { }
+            });
+        }
         if (byTap) {
             Haptics.tick(this);
             adapter.notifyDataSetChanged();
@@ -136,7 +147,7 @@ public class NotificationsActivity extends BaseActivity {
             Skeleton.shimmer(skeleton);
         }
         List<dto.ActivityDto> merged = new ArrayList<>();
-        int[] left = {CATEGORIES.size()};
+        int[] left = {CATEGORIES.size() + 1};
         boolean[] failed = {false};
         for (String c : CATEGORIES) {
             ApiClient.get(this).notifications(c).enqueue(new Callback<List<dto.ActivityDto>>() {
@@ -155,13 +166,52 @@ public class NotificationsActivity extends BaseActivity {
                 }
             });
         }
+        // Yours alone: join requests, approvals, role changes.
+        ApiClient.get(this).inbox(INBOX).enqueue(new Callback<List<dto.InboxItem>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<dto.InboxItem>> call, @NonNull Response<List<dto.InboxItem>> r) {
+                if (r.isSuccessful() && r.body() != null) {
+                    boolean anyNew = false;
+                    for (dto.InboxItem i : r.body()) {
+                        merged.add(row(i));
+                        anyNew |= !i.read;
+                    }
+                    if (mine == request) inboxUnread = anyNew;
+                } else {
+                    failed[0] = true;
+                }
+                if (--left[0] == 0) show(mine, merged, failed[0]);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<dto.InboxItem>> call, @NonNull Throwable t) {
+                failed[0] = true;
+                if (--left[0] == 0) show(mine, merged, true);
+            }
+        });
+    }
+
+    @NonNull
+    private static dto.ActivityDto row(@NonNull dto.InboxItem i) {
+        dto.ActivityDto a = new dto.ActivityDto();
+        a.id = i.id;
+        a.type = i.type;
+        String body = i.body == null ? "" : i.body;
+        // "Ali asked to join" doesn't say where; the title is the circle's name.
+        a.text = "group.request".equals(i.type) && i.title != null ? i.title + ": " + body : body;
+        a.createdAt = i.createdAt;
+        a.personal = true;
+        if (i.data != null && i.data.has("group_id") && i.data.get("group_id").isJsonPrimitive()) {
+            a.groupId = i.data.get("group_id").getAsString();
+        }
+        return a;
     }
 
     private void show(int mine, @NonNull List<dto.ActivityDto> got, boolean failed) {
         if (mine != request || isFinishing()) return;
         refresh.setRefreshing(false);
+        boolean wasLoading = skeleton.getVisibility() == View.VISIBLE;
         Skeleton.reveal(skeleton, null);
-        skeleton.setVisibility(View.GONE);
         got.sort((a, b) -> {
             ZonedDateTime ta = when(a.createdAt), tb = when(b.createdAt);
             if (ta == null || tb == null) return String.valueOf(b.createdAt).compareTo(String.valueOf(a.createdAt));
@@ -188,9 +238,12 @@ public class NotificationsActivity extends BaseActivity {
         boolean anyUnread = false;
         for (dto.ActivityDto a : items) anyUnread |= unread(a);
         markAll.setVisibility(anyUnread ? View.VISIBLE : View.INVISIBLE);
-        if (!items.isEmpty()) return;
+        if (!items.isEmpty()) {
+            if (wasLoading) Motion.enterList(list);
+            return;
+        }
 
-        state.setVisibility(View.VISIBLE);
+        Motion.show(state);
         TextView title = findViewById(R.id.notif_state_title);
         TextView hint = findViewById(R.id.notif_state_hint);
         View action = findViewById(R.id.notif_state_action);
@@ -222,7 +275,8 @@ public class NotificationsActivity extends BaseActivity {
         if (t.contains("goal")) return new Look(R.drawable.ic_ph_trophy, true, R.color.text_primary);
         if (t.contains("streak") || t.contains("achievement") || t.contains("milestone"))
             return new Look(R.drawable.ic_ph_sparkle, true, R.color.text_primary);
-        if (t.contains("join") || t.contains("member")) return new Look(R.drawable.ic_ph_user_plus, false, R.color.amber);
+        if (t.equals("group.role")) return new Look(R.drawable.ic_ph_crown, true, R.color.text_primary);
+        if (t.contains("join") || t.contains("member") || t.contains("request")) return new Look(R.drawable.ic_ph_user_plus, false, R.color.amber);
         if (t.contains("reminder")) return new Look(R.drawable.ic_ph_moon, false, R.color.on_secondary_container);
         if (t.contains("announcement")) return new Look(R.drawable.ic_ph_quotes, false, R.color.amber);
         return new Look(R.drawable.ic_ph_bell, false, R.color.amber);
@@ -283,8 +337,11 @@ public class NotificationsActivity extends BaseActivity {
             v.setContentDescription((isUnread ? getString(R.string.notif_k_unread) + ". " : "") + a.text
                     + ". " + timeLabel(a.createdAt));
             boolean week = a.type != null && a.type.startsWith("week.");
-            v.setClickable(week);
-            v.setOnClickListener(week ? x -> startActivity(new Intent(NotificationsActivity.this, WeekReportActivity.class)) : null);
+            Intent open = week ? new Intent(NotificationsActivity.this, WeekReportActivity.class)
+                    : a.personal ? in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.PendingOpen.forPush(
+                            NotificationsActivity.this, a.type, a.groupId) : null;
+            v.setOnClickListener(open != null ? x -> startActivity(open) : null);
+            v.setClickable(open != null);          // after the listener: setting one makes a view clickable
         }
     }
 

@@ -1,0 +1,36 @@
+<en-US>
+What's new
+• New Home: prayer times on a live globe, sun by day and moon by night, with Qibla direction
+• Real tasbih counter with moving beads
+• Duas with bookmarks
+• Islamic calendar now in the bottom bar, with key dates and Hijri date adjustment
+• Swipe left or right to move between tabs
+• Redesigned profile with streaks and a consistency map
+• Recite cards show today's count
+• New logo and splash screen
+• Faster, safer and more stable
+</en-US>
+<hi-IN>
+नया क्या है
+• नया होम: लाइव ग्लोब पर नमाज़ के समय, दिन में सूरज और रात में चाँद, क़िबला दिशा के साथ
+• असली तस्बीह काउंटर, चलते दानों के साथ
+• दुआएँ, बुकमार्क के साथ
+• इस्लामी कैलेंडर अब नीचे की बार में, ख़ास तारीख़ों और हिजरी तारीख़ सुधार के साथ
+• टैब बदलने के लिए बाएँ या दाएँ स्वाइप करें
+• नई प्रोफ़ाइल, स्ट्रीक और नियमितता मैप के साथ
+• तिलावत कार्ड पर आज की गिनती
+• नया लोगो और स्प्लैश स्क्रीन
+• पहले से तेज़, सुरक्षित और स्थिर
+</hi-IN>
+<ur>
+نیا کیا ہے
+• نیا ہوم: لائیو گلوب پر نماز کے اوقات، دن میں سورج اور رات میں چاند، قبلہ کی سمت کے ساتھ
+• اصلی تسبیح کاؤنٹر، چلتے دانوں کے ساتھ
+• دعائیں، بک مارک کے ساتھ
+• اسلامی کیلنڈر اب نیچے کی بار میں، اہم تاریخوں اور ہجری تاریخ کی درستی کے ساتھ
+• ٹیب بدلنے کے لیے بائیں یا دائیں سوائپ کریں
+• نئی پروفائل، اسٹریک اور باقاعدگی کے نقشے کے ساتھ
+• تلاوت کارڈز پر آج کی گنتی
+• نیا لوگو اور اسپلیش اسکرین
+• پہلے سے تیز، محفوظ اور مستحکم
+</ur>

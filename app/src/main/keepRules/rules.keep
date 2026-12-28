@@ -25,6 +25,31 @@
 -keep,allowobfuscation,allowshrinking class retrofit2.Response
 -keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
 
+# Gson 2.10.1 (pulled in by converter-gson) ships no R8 rules. In R8 full mode
+# (AGP default) the generic signature of `new TypeToken<List<X>>() {}` is
+# stripped unless the subclass itself is kept, and Gson then throws
+# IllegalStateException ("TypeToken must be created with a type argument").
+# Home, Library and Circles all read lists this way.
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep,allowobfuscation class * extends com.google.gson.reflect.TypeToken
+-keep,allowobfuscation,allowoptimization @com.google.gson.annotations.JsonAdapter class *
+-keepclassmembers,allowobfuscation class * {
+    @com.google.gson.annotations.Expose <fields>;
+    @com.google.gson.annotations.JsonAdapter <fields>;
+}
+-keepclassmembers class * extends com.google.gson.TypeAdapter { <init>(); }
+-dontwarn sun.misc.**
+
+# The saved cart (SharedPreferences JSON) is read back by field name, so keep
+# Cart.Line's field names stable across releases.
+-keep class in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Cart$Line { <fields>; <init>(...); }
+-keep class in.mohammad.ramiz.islamic.kasrat_e_darrod.data.LogPart { <fields>; <init>(...); }
+
+# Firebase finds its registrars by class name and calls their no-arg constructor.
+# Its own rule is "-keep class * implements ComponentRegistrar"; since AGP 9 that
+# no longer keeps the constructor by itself.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
+
 # --- Release hardening -----------------------------------------------------
 # Strip debug/info/verbose/warn logging from release builds (nothing about the
 # user or the network ends up in logcat). Log.e stays for crash reports.

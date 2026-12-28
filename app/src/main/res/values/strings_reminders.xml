@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_channel">Reminders</string>
+    <string name="reminder_daily_title">Time for your darood</string>
+    <string name="reminder_daily_body">A few quiet minutes of remembrance.</string>
+    <string name="reminder_friday_title">It\'s Friday</string>
+    <string name="reminder_friday_body">A blessed day to send more darood upon the Prophet ﷺ.</string>
+    <string name="reminder_prayer_title">After %1$s</string>
+    <string name="reminder_prayer_body">Take a moment for darood.</string>
+    <string name="reminder_blocked">Notifications are off for this app, so reminders can\'t show.</string>
+    <string name="reminder_allow">Turn on</string>
+    <string name="circle_make_owner">Make owner</string>
+    <string name="circle_make_owner_body">%1$s will own this circle and you\'ll become an admin. Only the new owner can give it back.</string>
+    <string name="circle_owner_leave_title">Choose a new owner first</string>
+    <string name="circle_members_more">Show more members</string>
+</resources>

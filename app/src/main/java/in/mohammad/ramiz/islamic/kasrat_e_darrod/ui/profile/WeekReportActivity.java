@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
@@ -94,6 +95,7 @@ public class WeekReportActivity extends BaseActivity {
     @Nullable private String cursor;
     private boolean logsEnd, loadingLogs, busy;
     private int generation;
+    private int slide;                          // which way the next week arrives, 0 = in place
     @Nullable private Integer streak;
     @Nullable private Integer rankPct, rankPlace;    // this week, from the global board
     private final Map<String, View> circleRows = new LinkedHashMap<>();
@@ -204,6 +206,7 @@ public class WeekReportActivity extends BaseActivity {
         if (next < 0 || next >= weeks.size() || busy) return;
         Haptics.tick(this);
         selected = next;
+        slide = by > 0 ? -1 : 1;                 // older weeks come from the start edge
         show();
     }
 
@@ -225,8 +228,14 @@ public class WeekReportActivity extends BaseActivity {
             return;
         }
         findViewById(R.id.report_loading).setVisibility(View.GONE);
-        findViewById(R.id.report_scroll).setVisibility(View.VISIBLE);
+        android.view.ViewGroup scroll = findViewById(R.id.report_scroll);
+        boolean opening = scroll.getVisibility() != View.VISIBLE;
+        scroll.setVisibility(View.VISIBLE);
         bind(w, summarize(w));
+        android.view.ViewGroup page = (android.view.ViewGroup) scroll.getChildAt(0);
+        if (opening) Motion.enterStack(page);
+        else if (slide != 0) Motion.slideIn(page, slide);
+        slide = 0;
     }
 
     private void fetchLogs() {
@@ -308,7 +317,7 @@ public class WeekReportActivity extends BaseActivity {
             if (s.days[i] > 0 && (s.best < 0 || s.days[i] > s.days[s.best])) s.best = i;
         }
         s.byRecitation.addAll(by.values());
-        s.byRecitation.sort((a, b) -> Integer.compare(b.count, a.count));
+        s.byRecitation.sort((a, b) -> Long.compare(b.count, a.count));
         if (!s.byRecitation.isEmpty()) {
             dto.RecitationStat top = s.byRecitation.get(0);
             s.most = "ur".equals(lang) && !TextUtils.isEmpty(top.urduName) ? top.urduName : top.name;
@@ -592,7 +601,7 @@ public class WeekReportActivity extends BaseActivity {
         String period = weekLabel(w);
         Context app = getApplicationContext();
         List<dto.RecitationStat> rows = new ArrayList<>(s.byRecitation);
-        int total = (int) Math.min(Integer.MAX_VALUE, s.total);
+        long total = s.total;
         new Thread(() -> {
             try {
                 Uri uri = WeekReportPdf.generate(app, title, period, total, rows);

@@ -37,8 +37,8 @@ android {
         applicationId = "in.mohammad.ramiz.islamic.kasrat_e_darrod"
         minSdk = 31
         targetSdk = 36
-        versionCode = 5
-        versionName = "2.0.0"
+        versionCode = 12
+        versionName = "3.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -47,10 +47,17 @@ android {
         buildConfigField("String", "ALADHAN_BASE_URL", urlField("ALADHAN_BASE_URL"))
 
         // TLS pins for the API host (SPKI SHA-256, comma-separated). Default:
-        // Let's Encrypt's two roots (ISRG Root X1 + X2), so renewing the
-        // server certificate never breaks the app. "off" disables pinning.
+        // all four Let's Encrypt roots (ISRG Root X1, X2 and the 2026 "Generation Y"
+        // roots YR, YE), so renewing the server certificate never breaks the app.
+        // A phone that trusts YR / YE itself never sees X1 / X2 in the chain.
+        // "off" disables pinning. Only release builds pin (see ApiClient).
         val pins = secret("API_CERT_PINS")
-            ?: "sha256/C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=,sha256/diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI="
+            ?: listOf(
+                "sha256/C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=",   // ISRG Root X1
+                "sha256/diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=",   // ISRG Root X2
+                "sha256/fk6IOKit1ild5647BH06ujSIq5XbCgqlbYl6ANhhi88=",   // Root YR
+                "sha256/sCkq5UWXjg+7mKu9lMhhYF5bGLsy7VI/UNW3tccdR7w=",   // Root YE
+            ).joinToString(",")
         buildConfigField("String", "API_CERT_PINS", "\"" + pins + "\"")
         // SHA-256 of the release signing certificate ("AA:BB:..."). When set,
         // a copy re-signed by someone else (a modded APK) refuses to run.
@@ -79,6 +86,11 @@ android {
                 enable = true
             }
         }
+    }
+    bundle {
+        // The language is picked inside the app. With language splits Play installs only
+        // the phone's own languages, so Hindi / Urdu would stay in English.
+        language { enableSplit = false }
     }
     buildFeatures {
         viewBinding = true

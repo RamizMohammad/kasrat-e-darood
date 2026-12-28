@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 
@@ -50,6 +51,8 @@ public class KHeatmapView extends View {
     @Nullable private LocalDate selected;
     private long max, sum;
     private int active;
+    private float wave = 1f;                    // the first fill sweeps across the weeks
+    private boolean played;
     @Nullable private Listener listener;
 
     public KHeatmapView(@NonNull Context c) { this(c, null); }
@@ -98,6 +101,13 @@ public class KHeatmapView extends View {
         for (long t : totals.values()) if (t > 0) active++;
         setContentDescription(getResources().getQuantityString(R.plurals.me_k_active_days, active, active));
         invalidate();
+        if (!played && active > 0) {
+            played = true;
+            Motion.grow(this, 800, t -> {
+                wave = t;
+                invalidate();
+            });
+        }
     }
 
     @NonNull
@@ -168,12 +178,13 @@ public class KHeatmapView extends View {
         }
 
         for (int col = 0; col < WEEKS; col++) {
+            float in = Math.max(0f, Math.min(1f, wave * 1.8f - 0.8f * col / (WEEKS - 1)));
             for (int row = 0; row < 7; row++) {
                 LocalDate day = start.plusDays(col * 7L + row);
                 if (day.isAfter(today)) continue;
                 float x = colX(col), y = axis() + row * p;
                 Long t = totals.get(day);
-                fill.setColor(levels[level(t == null ? 0 : t)]);
+                fill.setColor(ColorUtils.blendARGB(levels[0], levels[level(t == null ? 0 : t)], in));
                 r.set(x, y, x + cell, y + cell);
                 c.drawRoundRect(r, rad, rad, fill);
                 if (day.equals(selected) || (selected == null && day.equals(today))) {

@@ -12,13 +12,13 @@ import java.util.Set;
 /** Favourite recitations (Recite hearts + "Favourites" tab). Kept on this phone only. */
 public final class Favourites {
 
-    private static final String PREFS = "kasrat_favourites";
     private static final String KEY = "ids";
 
     private final SharedPreferences prefs;
 
     public Favourites(@NonNull Context ctx) {
-        prefs = ctx.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        prefs = in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.UserPrefs.open(ctx,
+                in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.UserPrefs.FAVOURITES);
     }
 
     public boolean has(@Nullable String id) {

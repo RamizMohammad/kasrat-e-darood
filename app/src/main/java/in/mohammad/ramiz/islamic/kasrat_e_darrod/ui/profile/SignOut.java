@@ -39,7 +39,9 @@ public final class SignOut {
                         @Override public void onFailure(@NonNull retrofit2.Call<Void> c, @NonNull Throwable t) { }
                     });
         }
+        String access = store.accessToken();
         store.clear();
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.AfterSignOut.run(a, access);
         a.getSharedPreferences(MeFragment.PREFS, Context.MODE_PRIVATE).edit().clear().apply();
         Intent i = new Intent(a, LoginActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

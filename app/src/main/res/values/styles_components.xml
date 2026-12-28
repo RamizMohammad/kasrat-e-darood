@@ -41,6 +41,7 @@
 
     <!-- Primary pill (Stitch): deep teal, white label-lg, 48dp (py-3.5 + 20 line). -->
     <style name="Widget.Kasrat.Button" parent="Widget.Material3.Button">
+        <item name="android:stateListAnimator">@animator/k_button_press</item>
         <item name="backgroundTint">@color/sl_button_primary_bg</item>
         <item name="android:textColor">@color/sl_button_primary_text</item>
         <item name="iconTint">@color/sl_button_primary_text</item>
@@ -73,6 +74,7 @@
 
     <!-- Secondary pill (Stitch): pure white, 1px hairline, deep-ink label. -->
     <style name="Widget.Kasrat.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:stateListAnimator">@animator/k_button_press</item>
         <item name="android:textColor">@color/sl_text_primary</item>
         <item name="iconTint">@color/text_primary</item>
         <item name="strokeColor">@color/hairline</item>
@@ -114,6 +116,7 @@
 
     <!-- Ghost: text-only, secondary color (Cancel, Forgot password?). -->
     <style name="Widget.Kasrat.Button.Ghost" parent="Widget.Material3.Button.TextButton">
+        <item name="android:stateListAnimator">@animator/k_button_press</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="iconTint">@color/text_secondary</item>
         <item name="android:textAppearance">@style/TextAppearance.Kasrat.Label</item>
@@ -142,6 +145,7 @@
 
     <!-- Round icon button (toolbar back / close / overflow). -->
     <style name="Widget.Kasrat.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="android:stateListAnimator">@animator/k_button_press</item>
         <item name="iconTint">@color/text_primary</item>
         <item name="iconSize">@dimen/icon_size</item>
         <item name="rippleColor">@color/sl_ripple_dark</item>
@@ -191,8 +195,8 @@
         <item name="boxStrokeErrorColor">@color/brick</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Kasrat.Input</item>
         <item name="hintEnabled">false</item>
-        <item name="android:textColorHint">@color/text_muted</item>
-        <item name="placeholderTextColor">@color/text_muted</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+        <item name="placeholderTextColor">@color/text_hint</item>
         <item name="counterTextAppearance">@style/TextAppearance.Kasrat.Meta</item>
         <item name="counterTextColor">@color/text_muted</item>
         <item name="counterOverflowTextColor">@color/brick</item>
@@ -413,7 +417,7 @@
     <!-- Hero primary pill (py-4): 52dp, teal glow (0 12 28 rgba(15,94,85,.22)). -->
     <style name="Widget.K.Button.Hero" parent="Widget.Kasrat.Button">
         <item name="android:minHeight">52dp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator">@animator/k_button_press</item>
         <item name="elevation">10dp</item>
         <item name="android:elevation">10dp</item>
         <item name="android:outlineSpotShadowColor">@color/k_deep_teal</item>
@@ -424,7 +428,7 @@
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:textAppearance">@style/TextAppearance.K.LabelLg</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator">@animator/k_button_press</item>
         <item name="android:elevation">4dp</item>
         <item name="android:outlineSpotShadowColor">@color/k_shadow_card</item>
         <item name="android:outlineAmbientShadowColor">@color/transparent</item>

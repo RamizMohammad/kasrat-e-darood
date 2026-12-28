@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_channel">रिमाइंडर</string>
+    <string name="reminder_daily_title">दरूद का वक़्त</string>
+    <string name="reminder_daily_body">ज़िक्र के लिए कुछ सुकून भरे मिनट।</string>
+    <string name="reminder_friday_title">आज जुमा है</string>
+    <string name="reminder_friday_body">नबी ﷺ पर ज़्यादा दरूद भेजने का मुबारक दिन।</string>
+    <string name="reminder_prayer_title">%1$s के बाद</string>
+    <string name="reminder_prayer_body">कुछ पल दरूद के लिए निकालें।</string>
+    <string name="reminder_blocked">इस ऐप के नोटिफ़िकेशन बंद हैं, इसलिए रिमाइंडर नहीं दिखेंगे।</string>
+    <string name="reminder_allow">चालू करें</string>
+    <string name="circle_make_owner">मालिक बनाएं</string>
+    <string name="circle_make_owner_body">%1$s इस सर्कल के मालिक होंगे और आप एडमिन बन जाएंगे। इसे सिर्फ़ नए मालिक ही वापस दे सकते हैं।</string>
+    <string name="circle_owner_leave_title">पहले नया मालिक चुनें</string>
+    <string name="circle_members_more">और सदस्य दिखाएं</string>
+</resources>

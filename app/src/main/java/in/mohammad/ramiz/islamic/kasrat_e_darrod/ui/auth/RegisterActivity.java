@@ -121,6 +121,7 @@ public class RegisterActivity extends BaseActivity {
     private void fieldError(com.google.android.material.textfield.TextInputLayout layout,
                             android.widget.EditText input, int message) {
         layout.setError(getString(message));
+        Motion.nudge(layout);
         input.requestFocus();
         Haptics.reject(this);
     }

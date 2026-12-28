@@ -276,7 +276,7 @@
                     android:paddingVertical="12dp"
                     android:textAppearance="@style/TextAppearance.K.SerifItalic"
                     android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_muted"
+                    android:textColorHint="@color/text_hint"
                     android:textDirection="firstStrong" />
 
                 <TextView

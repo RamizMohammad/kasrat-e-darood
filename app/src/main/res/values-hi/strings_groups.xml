@@ -51,7 +51,7 @@
     <string name="groups_err_too_many">आप ज़्यादा से ज़्यादा 10 ग्रुप के मालिक हो सकते हैं।</string>
     <string name="groups_err_full">यह ग्रुप भर गया है</string>
     <string name="groups_err_already">आप पहले से इस ग्रुप में हैं।</string>
-    <string name="groups_err_owner_leave">मालिक छोड़ने से पहले ग्रुप किसी और को सौंपते हैं। यह अगले अपडेट में आएगा।</string>
+    <string name="groups_err_owner_leave">आप इस सर्कल के मालिक हैं। किसी सदस्य के आगे मेनू खोलें और \"मालिक बनाएं\" चुनें, फिर आप छोड़ सकते हैं।</string>
     <string name="groups_err_name_mismatch">यह ग्रुप का नाम नहीं है।</string>
     <string name="groups_err_rate">बहुत बार कोशिश हुई। थोड़ा रुककर फिर कोशिश करें।</string>
     <string name="groups_goal_label">इस हफ़्ते का लक्ष्य</string>

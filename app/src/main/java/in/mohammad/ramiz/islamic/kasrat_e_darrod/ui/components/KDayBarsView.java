@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 
 /**
@@ -30,6 +31,7 @@ public class KDayBarsView extends View {
     private long[] values = new long[7];
     private String[] initials = {"", "", "", "", "", "", ""};
     @Nullable private String bestLabel;
+    private float grown = 1f;                   // 0 = bars flat, 1 = full height
 
     public KDayBarsView(@NonNull Context c) { this(c, null); }
 
@@ -51,10 +53,15 @@ public class KDayBarsView extends View {
 
     /** @param bestLabel the best day's value as shown above its bar ("1.8k"). */
     public void setData(@NonNull long[] values, @NonNull String[] initials, @Nullable String bestLabel) {
-        this.values = values;
+        boolean same = java.util.Arrays.equals(this.values, values);
+        this.values = values.clone();
         this.initials = initials;
         this.bestLabel = bestLabel;
         invalidate();
+        if (!same) Motion.grow(this, 700, t -> {
+            grown = t;
+            invalidate();
+        });
     }
 
     private int best() {
@@ -86,12 +93,15 @@ public class KDayBarsView extends View {
             boolean isBest = i == best;
             // The tallest bar reaches 84% so the best day's value fits above it (Stitch).
             float frac = values[i] <= 0 ? 0 : (float) values[i] / max * 0.84f;
-            float h = values[i] <= 0 ? 6 * dp : Math.max(10 * dp, area * frac);
+            // Each bar starts a little after the one before it.
+            float up = Math.max(0f, Math.min(1f, grown * 1.6f - 0.6f * i / Math.max(1, n - 1)));
+            float h = values[i] <= 0 ? 6 * dp : Math.max(10 * dp, area * frac * up);
             bar.setColor(values[i] <= 0 ? HAIRLINE : isBest ? GOLD : TEAL);
             r.set(cx - 5 * dp, baseline - h, cx + 5 * dp, baseline);
             c.drawRoundRect(r, 5 * dp, 5 * dp, bar);
             if (isBest && bestLabel != null) {
                 label.setColor(INK);
+                label.setAlpha(Math.round(label.getAlpha() * Math.max(0f, (grown - 0.7f) / 0.3f)));
                 c.drawText(bestLabel, cx, baseline - h - 6 * dp - fm.descent, label);
             }
             label.setColor(isBest ? INK : GREY);

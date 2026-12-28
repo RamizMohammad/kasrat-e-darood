@@ -15,13 +15,13 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
@@ -38,7 +38,7 @@ import retrofit2.Response;
 
 /**
  * Circle invite (Stitch join_circle_preview_teal): what the code leads to, then "Join circle"
- * (POST /groups/join { invite_code }). Joined → the circle's home; "requested" (a circle that
+ * (POST /invites/{code}/join). Joined → the circle's home; "requested" (a circle that
  * approves each member) → the button says the request is sent.
  */
 public class JoinPreviewActivity extends BaseActivity {
@@ -85,6 +85,7 @@ public class JoinPreviewActivity extends BaseActivity {
         error = findViewById(R.id.preview_error);
         join.setOnClickListener(v -> join());
         bind(group);
+        if (savedInstanceState == null) Motion.enterStack(findViewById(R.id.root));
     }
 
     private void bind(@NonNull dto.GroupDetail g) {
@@ -100,7 +101,7 @@ public class JoinPreviewActivity extends BaseActivity {
         if (hasGoal) {
             week.setText(getString(R.string.circles_of_goal, Numbers.format(g.weekTotal), Numbers.format(g.weeklyGoal)));
             bar.setVisibility(View.VISIBLE);
-            bar.setProgressCompat((int) Math.min(1000, g.weekTotal * 1000 / g.weeklyGoal), false);
+            bar.setProgressCompat((int) Math.min(1000, g.weekTotal * 1000 / g.weeklyGoal), Motion.enabled());
         } else {
             week.setText(Numbers.format(g.weekTotal));
             bar.setVisibility(View.GONE);
@@ -182,9 +183,7 @@ public class JoinPreviewActivity extends BaseActivity {
         join.setText(R.string.circles_joining);
         Call<dto.JoinResult> call;
         if (code != null) {
-            JsonObject body = new JsonObject();
-            body.addProperty("invite_code", code);
-            call = ApiClient.get(this).joinByCode(body);
+            call = ApiClient.get(this).joinByCode(code);
         } else {
             call = ApiClient.get(this).joinPublicGroup(group.id);
         }
@@ -229,6 +228,6 @@ public class JoinPreviewActivity extends BaseActivity {
     private void showError(@NonNull String text) {
         Haptics.reject(this);
         error.setText(text);
-        error.setVisibility(View.VISIBLE);
+        Motion.show(error);
     }
 }

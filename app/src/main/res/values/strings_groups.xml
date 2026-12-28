@@ -51,7 +51,7 @@
     <string name="groups_err_too_many">You can own up to 10 groups.</string>
     <string name="groups_err_full">This group is full</string>
     <string name="groups_err_already">You\'re already in this group.</string>
-    <string name="groups_err_owner_leave">Owners pass the group on before leaving. That arrives in a later update.</string>
+    <string name="groups_err_owner_leave">You own this circle. Open the menu next to a member, choose \"Make owner\", then you can leave.</string>
     <string name="groups_err_name_mismatch">That isn\'t the group\'s name.</string>
     <string name="groups_err_rate">Too many tries. Wait a little and try again.</string>
     <string name="groups_goal_label">This week\'s goal</string>

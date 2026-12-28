@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AuraAvatarView;
@@ -324,6 +325,8 @@ public class LibraryFragment extends Fragment implements Cart.Listener, Recitati
             markChips();
             apply();
             list.scrollToPosition(0);
+            Fx.pop(v);
+            Motion.swap(list);
         });
         return c;
     }
@@ -386,7 +389,7 @@ public class LibraryFragment extends Fragment implements Cart.Listener, Recitati
     }
 
     private void showState(int title, int hint, int action, boolean error, View.OnClickListener onAction) {
-        state.setVisibility(View.VISIBLE);
+        Motion.show(state);
         state.setBackgroundResource(error ? R.drawable.bg_error_plate : 0);
         state.findViewById(R.id.library_state_action).setVisibility(View.VISIBLE);
         ((TextView) state.findViewById(R.id.library_state_title)).setText(title);

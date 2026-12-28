@@ -93,12 +93,14 @@ public class LoginActivity extends BaseActivity {
         String password = b.inputPassword.getText() == null ? "" : b.inputPassword.getText().toString();
         if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             b.inputEmailLayout.setError(getString(R.string.err_email));
+            Motion.nudge(b.inputEmailLayout);
             b.inputEmail.requestFocus();
             Haptics.reject(this);
             return;
         }
         if (password.isEmpty()) {
             b.inputPasswordLayout.setError(getString(R.string.err_password_required));
+            Motion.nudge(b.inputPasswordLayout);
             b.inputPassword.requestFocus();
             Haptics.reject(this);
             return;
@@ -118,9 +120,10 @@ public class LoginActivity extends BaseActivity {
             setBusy(true);
             ApiClient.get(this).loginWithGoogle(new dto.GoogleLoginRequest(idToken)).enqueue(callback());
         } catch (ApiException e) {
+            // Log.e: release builds strip the quieter levels (rules.keep).
+            Log.e("GoogleSignIn", "statusCode=" + e.getStatusCode()
+                    + " (10=this build's SHA-1 isn't registered in Firebase, 7=network, 12501=cancelled)");
             if (e.getStatusCode() == CommonStatusCodes.CANCELED || e.getStatusCode() == 12501) return;
-            Log.w("GoogleSignIn", "statusCode=" + e.getStatusCode()
-                    + " (10=DEVELOPER_ERROR/SHA-1 mismatch, 7=NETWORK)");
             AuthSession.showError(b.error, getString(R.string.err_google));
         }
     }

@@ -5,6 +5,7 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.databinding.ActivityLanguageBinding;
@@ -51,6 +52,7 @@ public class LanguageActivity extends BaseActivity {
             finish();
         });
         render();
+        if (savedInstanceState == null) Motion.enterStack(b.root);
     }
 
     private void pick(String tag) {

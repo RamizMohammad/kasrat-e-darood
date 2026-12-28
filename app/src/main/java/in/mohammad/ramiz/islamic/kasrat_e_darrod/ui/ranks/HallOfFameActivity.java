@@ -21,6 +21,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
@@ -110,8 +111,10 @@ public class HallOfFameActivity extends BaseActivity {
                 cursor = r.headers().get("X-Next-Cursor");
                 endReached = cursor == null;
                 pageFailed = false;
+                boolean wasLoading = skeleton.getVisibility() == View.VISIBLE;
                 Skeleton.reveal(skeleton, null);
                 adapter.notifyDataSetChanged();
+                if (wasLoading && !weeks.isEmpty()) Motion.enterList(findViewById(R.id.hall_list));
                 if (weeks.isEmpty()) showState(false);
                 else state.setVisibility(View.GONE);
             }
@@ -137,7 +140,7 @@ public class HallOfFameActivity extends BaseActivity {
     }
 
     private void showState(boolean error) {
-        state.setVisibility(View.VISIBLE);
+        Motion.show(state);
         ((TextView) state.findViewById(R.id.state_title)).setText(error ? R.string.hall_error_title : R.string.hall_empty_title);
         ((TextView) state.findViewById(R.id.state_hint)).setText(error ? R.string.ranks_error_hint : R.string.hall_empty_hint);
         MaterialButton action = state.findViewById(R.id.state_action);

@@ -6,4 +6,5 @@
     <string name="security_tampered_title">ایپ کی یہ کاپی نہیں چل سکتی</string>
     <string name="security_tampered_body">کثرتِ درود کی اس کاپی میں تبدیلی کی گئی ہے، یا کوئی چیز اس میں مداخلت کر رہی ہے۔ آپ کے اکاؤنٹ کی حفاظت کے لیے آپ کو سائن آؤٹ کر دیا گیا ہے۔ براہِ کرم ایپ Google Play سے انسٹال کریں۔</string>
     <string name="security_close">بند کریں</string>
+    <string name="session_ended">آپ سائن آؤٹ ہو گئے ہیں۔ براہِ کرم دوبارہ سائن اِن کریں۔ آپ کی نہ بھیجی گئی گنتی محفوظ ہے۔</string>
 </resources>

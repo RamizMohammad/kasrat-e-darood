@@ -32,6 +32,7 @@ import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Locale;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
@@ -106,7 +107,10 @@ public class GroupSettingsActivity extends BaseActivity {
             public void onResponse(@NonNull Call<dto.GroupDetail> call, @NonNull Response<dto.GroupDetail> r) {
                 if (isFinishing()) return;
                 if (r.isSuccessful() && r.body() != null && r.body().isMember()) {
+                    boolean opening = group == null;
                     bind(r.body());
+                    if (opening) Motion.enterStack((android.view.ViewGroup)
+                            ((android.view.ViewGroup) findViewById(R.id.gs_scroll)).getChildAt(0));
                     loadMembers();
                 } else {
                     Snackbar.make(findViewById(R.id.root), Groups.error(GroupSettingsActivity.this, r), Snackbar.LENGTH_LONG).show();
@@ -413,14 +417,15 @@ public class GroupSettingsActivity extends BaseActivity {
                 .body(R.string.circle_regenerate_body)
                 .primary(R.string.circle_regenerate, d -> {
                     d.busy(true);
-                    ApiClient.get(this).regenerateInviteCode(groupId).enqueue(new Callback<JsonObject>() {
+                    ApiClient.get(this).regenerateInviteCode(groupId).enqueue(new Callback<dto.Invite>() {
                         @Override
-                        public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> r) {
+                        public void onResponse(@NonNull Call<dto.Invite> call, @NonNull Response<dto.Invite> r) {
                             if (isFinishing()) return;
-                            if (r.isSuccessful() && r.body() != null && r.body().has("invite_code")
+                            if (r.isSuccessful() && r.body() != null && r.body().code != null
                                     && group != null) {
                                 d.dismiss();
-                                group.inviteCode = r.body().get("invite_code").getAsString();
+                                group.inviteCode = r.body().code;
+                                group.inviteLink = r.body().link;
                                 bind(group);
                                 Haptics.click(GroupSettingsActivity.this);
                                 snack(getString(R.string.circle_code_new));
@@ -430,7 +435,7 @@ public class GroupSettingsActivity extends BaseActivity {
                         }
 
                         @Override
-                        public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                        public void onFailure(@NonNull Call<dto.Invite> call, @NonNull Throwable t) {
                             d.error(getString(R.string.error_network));
                         }
                     });
@@ -440,26 +445,94 @@ public class GroupSettingsActivity extends BaseActivity {
 
     // ── Members ─────────────────────────────────────────────────────────────
 
+    /** The server's biggest page. */
+    private static final int MEMBERS_PAGE = 100;
+
+    /** Bumps on every reload, so a slow older reply can't add rows to the new list. */
+    private int membersLoad;
+    @Nullable private View moreRow;
+
     private void loadMembers() {
-        ApiClient.get(this).groupMembers(groupId).enqueue(new Callback<List<dto.Member>>() {
+        int load = ++membersLoad;
+        membersPage(load, null);
+    }
+
+    /** The first page replaces the list; the others go below it when asked for. */
+    private void membersPage(int load, @Nullable String cursor) {
+        ApiClient.get(this).groupMembers(groupId, cursor, MEMBERS_PAGE).enqueue(new Callback<List<dto.Member>>() {
             @Override
             public void onResponse(@NonNull Call<List<dto.Member>> call, @NonNull Response<List<dto.Member>> r) {
-                if (isFinishing()) return;
-                if (r.isSuccessful() && r.body() != null) bindMembers(r.body());
-                else membersError();
+                if (isFinishing() || load != membersLoad) return;
+                if (!r.isSuccessful() || r.body() == null) {
+                    pageFailed(cursor);
+                    return;
+                }
+                LinearLayout card = findViewById(R.id.gs_members);
+                if (cursor == null) card.removeAllViews();
+                else if (moreRow != null) card.removeView(moreRow);
+                moreRow = null;
+                for (dto.Member m : r.body()) addMember(card, m, card.getChildCount());
+                String next = r.headers().get("X-Next-Cursor");
+                if (next != null && !next.isEmpty()) {
+                    moreRow = row(card, R.string.circle_members_more, false, null, null, v -> {
+                        v.setEnabled(false);
+                        membersPage(load, next);
+                    });
+                }
+                if (cursor == null && canDecide()) loadRequests(load, null, 0);
             }
 
             @Override
             public void onFailure(@NonNull Call<List<dto.Member>> call, @NonNull Throwable t) {
-                if (isFinishing()) return;
-                membersError();
+                if (isFinishing() || load != membersLoad) return;
+                pageFailed(cursor);
             }
+        });
+    }
+
+    private void pageFailed(@Nullable String cursor) {
+        if (cursor == null) {
+            membersError();
+            return;
+        }
+        if (moreRow != null) moreRow.setEnabled(true);
+        snack(getString(R.string.error_network));
+    }
+
+    /** Owner, admins and moderators let people in. */
+    private boolean canDecide() {
+        return group != null && (group.canManage() || "moderator".equals(group.role));
+    }
+
+    /** People waiting to join go on top of the members already on screen (they need someone). */
+    private void loadRequests(int load, @Nullable String cursor, int shown) {
+        ApiClient.get(this).joinRequests(groupId, cursor, MEMBERS_PAGE).enqueue(new Callback<List<dto.JoinRequest>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<dto.JoinRequest>> call, @NonNull Response<List<dto.JoinRequest>> r) {
+                if (isFinishing() || load != membersLoad || !r.isSuccessful() || r.body() == null) return;
+                LinearLayout card = findViewById(R.id.gs_members);
+                int at = shown;
+                for (dto.JoinRequest q : r.body()) {
+                    if (q.user == null) continue;
+                    dto.Member m = new dto.Member();
+                    m.user = q.user;
+                    m.role = "member";
+                    m.status = "pending";
+                    addMember(card, m, at++);
+                }
+                String next = r.headers().get("X-Next-Cursor");
+                if (next != null && !next.isEmpty()) loadRequests(load, next, at);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<dto.JoinRequest>> call, @NonNull Throwable t) { }
         });
     }
 
     private void membersError() {
         LinearLayout card = findViewById(R.id.gs_members);
         card.removeAllViews();
+        moreRow = null;
         View r = row(card, R.string.circle_members_error, true, null, getString(R.string.action_try_again), v -> loadMembers());
         ((TextView) r.findViewById(R.id.row_value)).setTextColor(ContextCompat.getColor(this, R.color.amber));
     }
@@ -471,41 +544,31 @@ public class GroupSettingsActivity extends BaseActivity {
         return 3;
     }
 
-    private void bindMembers(@NonNull List<dto.Member> list) {
-        LinearLayout card = findViewById(R.id.gs_members);
-        card.removeAllViews();
-        // Requests first (they need someone), then owner → admins → moderators → members.
-        list.sort((a, b) -> {
-            int pa = "pending".equals(a.status) ? -1 : rank(a.role);
-            int pb = "pending".equals(b.status) ? -1 : rank(b.role);
-            return Integer.compare(pa, pb);
-        });
-        LayoutInflater inf = LayoutInflater.from(this);
-        for (dto.Member m : list) {
-            if (m.user == null) continue;
-            View row = inf.inflate(R.layout.item_k_member_row, card, false);
-            ((AuraAvatarView) row.findViewById(R.id.mem_avatar))
-                    .setAvatar(m.user.avatar != null ? m.user.avatar : m.user.photoUrl);
-            boolean self = m.user.id != null && m.user.id.equals(me);
-            String name = m.user.displayName != null ? m.user.displayName : getString(R.string.ranks_hidden_name);
-            ((TextView) row.findViewById(R.id.mem_name)).setText(self ? getString(R.string.circle_member_you, name) : name);
-            TextView role = row.findViewById(R.id.mem_role);
-            boolean pending = "pending".equals(m.status);
-            role.setText(pending ? getString(R.string.circle_member_requested) : getString(Groups.roleLabel(m.role)));
-            boolean quiet = !pending && rank(m.role) == 3;
-            role.setTextColor(ContextCompat.getColor(this, quiet ? R.color.text_muted : R.color.amber));
-            View more = row.findViewById(R.id.mem_more);
-            boolean can = canAct(m) && !self;
-            more.setVisibility(can ? View.VISIBLE : View.INVISIBLE);
-            if (can) more.setOnClickListener(v -> memberMenu(v, m, name));
-            card.addView(row);
-        }
+    /** The server's order: owner → admins → moderators → members (A–Z). */
+    private void addMember(@NonNull LinearLayout card, @NonNull dto.Member m, int index) {
+        if (m.user == null) return;
+        View row = LayoutInflater.from(this).inflate(R.layout.item_k_member_row, card, false);
+        ((AuraAvatarView) row.findViewById(R.id.mem_avatar))
+                .setAvatar(m.user.avatar != null ? m.user.avatar : m.user.photoUrl);
+        boolean self = m.user.id != null && m.user.id.equals(me);
+        String name = m.user.displayName != null ? m.user.displayName : getString(R.string.ranks_hidden_name);
+        ((TextView) row.findViewById(R.id.mem_name)).setText(self ? getString(R.string.circle_member_you, name) : name);
+        TextView role = row.findViewById(R.id.mem_role);
+        boolean pending = "pending".equals(m.status);
+        role.setText(pending ? getString(R.string.circle_member_requested) : getString(Groups.roleLabel(m.role)));
+        boolean quiet = !pending && rank(m.role) == 3;
+        role.setTextColor(ContextCompat.getColor(this, quiet ? R.color.text_muted : R.color.amber));
+        View more = row.findViewById(R.id.mem_more);
+        boolean can = canAct(m) && !self;
+        more.setVisibility(can ? View.VISIBLE : View.INVISIBLE);
+        if (can) more.setOnClickListener(v -> memberMenu(v, m, name));
+        card.addView(row, index);
     }
 
     /** Owner manages everyone else; admins manage moderators and members; moderators let requests in. */
     private boolean canAct(@NonNull dto.Member m) {
         if (group == null) return false;
-        if ("pending".equals(m.status)) return group.canManage() || "moderator".equals(group.role);
+        if ("pending".equals(m.status)) return canDecide();
         if ("owner".equals(m.role)) return false;
         if (group.isOwner()) return true;
         return "admin".equals(group.role) && rank(m.role) >= 2;
@@ -517,13 +580,14 @@ public class GroupSettingsActivity extends BaseActivity {
         PopMenu menu = PopMenu.at(anchor);
         if ("pending".equals(m.status)) {
             menu.item(R.drawable.ic_ph_check_circle, R.string.circle_member_approve, () -> act(ApiClient.get(this).approveMember(groupId, uid)));
-            menu.danger(R.drawable.ic_ph_minus, R.string.circle_member_decline, () -> act(ApiClient.get(this).banMember(groupId, uid)));
+            menu.danger(R.drawable.ic_ph_minus, R.string.circle_member_decline, () -> act(ApiClient.get(this).declineMember(groupId, uid)));
             menu.show();
             return;
         }
         if (group.isOwner() && !"admin".equals(m.role)) menu.item(R.drawable.ic_ph_crown, R.string.circle_make_admin, () -> setRole(uid, "admin"));
         if (!"moderator".equals(m.role)) menu.item(R.drawable.ic_ph_certificate, R.string.circle_make_moderator, () -> setRole(uid, "moderator"));
         if (!"member".equals(m.role)) menu.item(R.drawable.ic_ph_user, R.string.circle_make_member, () -> setRole(uid, "member"));
+        if (group.isOwner()) menu.item(R.drawable.ic_ph_crown, R.string.circle_make_owner, () -> confirmOwner(uid, name));
         menu.danger(R.drawable.ic_ph_sign_out, R.string.circle_member_remove, () -> confirmRemove(uid, name));
         menu.show();
     }
@@ -532,6 +596,18 @@ public class GroupSettingsActivity extends BaseActivity {
         JsonObject b = new JsonObject();
         b.addProperty("role", role);
         act(ApiClient.get(this).setMemberRole(groupId, uid, b));
+    }
+
+    private void confirmOwner(@NonNull String uid, @NonNull String name) {
+        KasratDialog.with(this).icon(R.drawable.ic_ph_crown).title(R.string.circle_make_owner)
+                .body(getString(R.string.circle_make_owner_body, name)).danger()
+                .primary(R.string.circle_make_owner, d -> {
+                    d.dismiss();
+                    JsonObject b = new JsonObject();
+                    b.addProperty("user_id", uid);
+                    act(ApiClient.get(this).transferGroup(groupId, b));
+                })
+                .secondary(R.string.cancel, null).show();
     }
 
     private void confirmRemove(@NonNull String uid, @NonNull String name) {
@@ -545,10 +621,10 @@ public class GroupSettingsActivity extends BaseActivity {
     }
 
     /** Run a member change, then reload the circle (count) and its members. */
-    private void act(@NonNull Call<dto.Member> call) {
-        call.enqueue(new Callback<dto.Member>() {
+    private <T> void act(@NonNull Call<T> call) {
+        call.enqueue(new Callback<T>() {
             @Override
-            public void onResponse(@NonNull Call<dto.Member> c, @NonNull Response<dto.Member> r) {
+            public void onResponse(@NonNull Call<T> c, @NonNull Response<T> r) {
                 if (isFinishing()) return;
                 if (r.isSuccessful()) {
                     Haptics.click(GroupSettingsActivity.this);
@@ -560,7 +636,7 @@ public class GroupSettingsActivity extends BaseActivity {
             }
 
             @Override
-            public void onFailure(@NonNull Call<dto.Member> c, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<T> c, @NonNull Throwable t) {
                 if (isFinishing()) return;
                 snack(getString(R.string.error_network));
             }
@@ -579,6 +655,10 @@ public class GroupSettingsActivity extends BaseActivity {
         }
         busy = true;
         noteSave.setEnabled(false);
+        if (t.isEmpty()) {
+            clearNote();
+            return;
+        }
         JsonObject b = new JsonObject();
         b.addProperty("text", t);
         ApiClient.get(this).postAnnouncement(groupId, b).enqueue(new Callback<dto.Announcement>() {
@@ -592,7 +672,7 @@ public class GroupSettingsActivity extends BaseActivity {
                     if (group != null) {
                         dto.Announcement a = r.body() != null ? r.body() : new dto.Announcement();
                         if (a.text == null) a.text = t;
-                        group.announcement = t.isEmpty() ? null : a;
+                        group.announcement = a;
                     }
                     note.clearFocus();
                     snack(getString(R.string.circle_note_saved));
@@ -612,13 +692,44 @@ public class GroupSettingsActivity extends BaseActivity {
         });
     }
 
+    /** An emptied note is taken down (the server refuses an empty announcement). */
+    private void clearNote() {
+        ApiClient.get(this).clearAnnouncement(groupId).enqueue(new Callback<dto.OkResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<dto.OkResponse> call, @NonNull Response<dto.OkResponse> r) {
+                if (isFinishing()) return;
+                busy = false;
+                noteSave.setEnabled(true);
+                if (r.isSuccessful()) {
+                    Haptics.click(GroupSettingsActivity.this);
+                    if (group != null) group.announcement = null;
+                    note.clearFocus();
+                    snack(getString(R.string.circle_note_saved));
+                } else {
+                    Haptics.reject(GroupSettingsActivity.this);
+                    snack(Groups.error(GroupSettingsActivity.this, r));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<dto.OkResponse> call, @NonNull Throwable t) {
+                if (isFinishing()) return;
+                busy = false;
+                noteSave.setEnabled(true);
+                snack(getString(R.string.error_network));
+            }
+        });
+    }
+
     // ── Leave / delete ──────────────────────────────────────────────────────
 
     private void bindDanger(@NonNull dto.GroupDetail g) {
         LinearLayout danger = findViewById(R.id.gs_danger);
         danger.removeAllViews();
         dangerRow(danger, R.string.circle_leave, R.drawable.ic_ph_sign_out, v -> {
-            if (g.isOwner()) snack(getString(R.string.groups_err_owner_leave));
+            if (g.isOwner()) KasratDialog.with(this).icon(R.drawable.ic_ph_crown)
+                    .title(R.string.circle_owner_leave_title).body(R.string.groups_err_owner_leave)
+                    .primary(R.string.ok_got_it, KasratDialog::dismiss).show();
             else confirmLeave(g);
         });
         if (g.isOwner()) dangerRow(danger, R.string.circle_delete, R.drawable.ic_ph_trash, v -> confirmDelete(g));

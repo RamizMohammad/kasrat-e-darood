@@ -1,5 +1,6 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -21,7 +22,8 @@ public class KTickBarView extends View {
     private final Paint tick = new Paint();
     private final RectF r = new RectF();
     private final float dp;
-    private float fraction;
+    private float fraction;                     // what's drawn now, on its way to target
+    private float target;
 
     public KTickBarView(@NonNull Context c) { this(c, null); }
 
@@ -35,8 +37,14 @@ public class KTickBarView extends View {
     }
 
     public void setFraction(float f) {
-        fraction = Math.max(0f, Math.min(1f, f));
-        invalidate();
+        float to = Math.max(0f, Math.min(1f, f));
+        if (to == target) return;
+        target = to;
+        float from = fraction;
+        Motion.grow(this, 600, t -> {
+            fraction = from + (to - from) * t;
+            invalidate();
+        });
     }
 
     @Override

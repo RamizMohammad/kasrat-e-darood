@@ -6,7 +6,7 @@
     Old names are kept so every screen picks the new values up:
       ink = warm-ivory canvas · paper/surface_raised = pure-white cards ·
       amber = primary (deep teal) · sage/noor_emerald = teal · brick = muted red ·
-      text_secondary = deep-ink/70 · text_muted = warm-grey.
+      text is true black: text_primary #000, text_secondary #222, text_muted #3D3D3D.
     values-night/colors.xml holds the night-* palette (gold accent).
 -->
 <resources>
@@ -27,14 +27,16 @@
 
     <!-- Paper (the confession card) -->
     <color name="paper">#FFFFFF</color>
-    <color name="paper_ink">#1C1A17</color>           <!-- text on paper -->
-    <color name="paper_meta">#7A716A</color>        <!-- 65% paper_ink: metadata on paper -->
+    <color name="paper_ink">#000000</color>           <!-- text on paper -->
+    <color name="paper_meta">#3D3D3D</color>        <!-- 65% paper_ink: metadata on paper -->
     <color name="paper_rule">#EFEAE2</color>        <!-- 15% paper_ink: dividers on paper -->
 
     <!-- Text -->
-    <color name="text_primary">#1C1A17</color>
-    <color name="text_secondary">#B31C1A17</color>
-    <color name="text_muted">#7A716A</color>
+    <color name="text_primary">#000000</color>
+    <color name="text_secondary">#222222</color>
+    <color name="text_muted">#3D3D3D</color>
+    <!-- Only placeholders and disabled text: must look lighter than typed text. -->
+    <color name="text_hint">#6B6560</color>
 
     <!-- Accent + semantics -->
     <color name="amber">#0F5E55</color>
@@ -79,7 +81,7 @@
     <color name="tertiary">#C9A24B</color>
     <color name="tertiary_fixed">#FFEFD4</color>
     <color name="tertiary_fixed_dim">#C9A24B</color>
-    <color name="on_tertiary_fixed">#1C1A17</color>
+    <color name="on_tertiary_fixed">#000000</color>
     <color name="gold">#C9A24B</color>
     <color name="success">#0F5E55</color>
     <color name="warning">#C2560F</color>
@@ -101,12 +103,12 @@
     <color name="k_warm_ivory">#FAF7F2</color>
     <color name="k_pure_white">#FFFFFF</color>
     <color name="k_hairline">#EFEAE2</color>
-    <color name="k_deep_ink">#1C1A17</color>
-    <color name="k_deep_ink_80">#CC1C1A17</color>
-    <color name="k_deep_ink_70">#B31C1A17</color>
-    <color name="k_deep_ink_75">#BF1C1A17</color>
+    <color name="k_deep_ink">#000000</color>
+    <color name="k_deep_ink_80">#111111</color>
+    <color name="k_deep_ink_70">#222222</color>
+    <color name="k_deep_ink_75">#111111</color>
     <color name="k_deep_ink_40">#661C1A17</color>
-    <color name="k_warm_grey">#7A716A</color>
+    <color name="k_warm_grey">#3D3D3D</color>
     <color name="k_deep_teal">#0F5E55</color>
     <color name="k_teal_soft">#E6F3F1</color>
     <color name="k_teal_40">#660F5E55</color>
@@ -125,7 +127,7 @@
     <color name="k_shadow_card">#0F3C2814</color>
     <color name="k_shadow_teal">#380F5E55</color>
     <!-- deep-ink/80: quote translations, field labels -->
-    <color name="text_strong">#CC1C1A17</color>
+    <color name="text_strong">#111111</color>
 
     <!-- Phase D: colours views used to hard-code, so the dark theme can change them. -->
     <color name="k_emblem_disc_0">#E6F3F1</color>

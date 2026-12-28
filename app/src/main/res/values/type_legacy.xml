@@ -40,7 +40,7 @@
     </style>
     <style name="Text.Overline" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textColor">@color/outline</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
         <item name="android:textAllCaps">true</item>
         <item name="android:letterSpacing">0.12</item>
     </style>

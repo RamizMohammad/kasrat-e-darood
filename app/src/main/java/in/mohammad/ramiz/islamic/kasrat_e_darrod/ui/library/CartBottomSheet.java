@@ -112,8 +112,9 @@ public class CartBottomSheet extends BottomSheetDialogFragment implements Cart.L
     }
 
     private void send() {
-        List<Cart.Line> batch = Cart.get().lines();
-        if (batch.isEmpty() || sending) return;
+        if (sending) return;
+        List<dto.BulkItem> batch = Cart.get().beginSend();
+        if (batch.isEmpty()) return;
         sending = true;
         error.setVisibility(View.GONE);
         logAll.setEnabled(false);
@@ -124,7 +125,7 @@ public class CartBottomSheet extends BottomSheetDialogFragment implements Cart.L
             public void onLogged(@NonNull dto.Totals totals) {
                 sending = false;
                 long count = 0;
-                for (Cart.Line l : batch) count += l.count;
+                for (dto.BulkItem i : batch) count += i.count;
                 Cart.get().removeLogged(batch);
                 if (!isAdded()) return;
                 showDone(count, totals.streak);

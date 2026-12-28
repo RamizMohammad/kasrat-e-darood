@@ -1,0 +1,27 @@
+<en-US>
+• Reminders: daily, on Fridays and after each prayer
+• Circles: get notified about announcements and join requests
+• Invite links open the circle straight in the app
+• Pass a circle on to a new owner
+• Unsent counts stay safe with a weak connection
+• Choose which notifications you get
+• Fixes for sign-in and stability
+</en-US>
+<hi-IN>
+• रिमाइंडर: रोज़, जुमे को और हर नमाज़ के बाद
+• सर्कल: घोषणाओं और जुड़ने के अनुरोधों की सूचना पाएं
+• इनवाइट लिंक से सर्कल सीधे ऐप में खुलता है
+• सर्कल नए मालिक को सौंपें
+• कमज़ोर नेटवर्क में भी गिनती सुरक्षित
+• चुनें कि कौन-सी सूचनाएं चाहिए
+• साइन इन और स्थिरता में सुधार
+</hi-IN>
+<ur>
+• یاد دہانیاں: روزانہ، جمعہ کو اور ہر نماز کے بعد
+• حلقے: اعلانات اور شمولیت کی درخواستوں کی اطلاع پائیں
+• دعوتی لنک سے حلقہ سیدھا ایپ میں کھلتا ہے
+• حلقہ نئے مالک کو سونپیں
+• کمزور نیٹ ورک پر بھی گنتی محفوظ
+• چنیں کہ کون سی اطلاعات چاہئیں
+• سائن اِن اور استحکام میں بہتری
+</ur>

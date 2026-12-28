@@ -21,7 +21,9 @@ public class NoorApp extends Application {
 
         // Push notifications: create the channel and subscribe to the broadcast topic.
         NoorMessagingService.ensureChannel(this);
-        NoorMessagingService.subscribeToCommunity();
+        NoorMessagingService.syncTopics(this);
+        // Counts, favourites and bookmarks are kept per account from 3.0.5 on.
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.UserPrefs.upgrade(this);
         // Restore the recitation cart saved before the app was last closed.
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Cart.get().attach(this);
     }

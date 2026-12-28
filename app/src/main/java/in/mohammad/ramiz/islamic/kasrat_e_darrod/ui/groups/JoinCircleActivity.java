@@ -20,6 +20,8 @@ import com.google.gson.Gson;
 
 import java.util.Locale;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
@@ -33,7 +35,7 @@ import retrofit2.Response;
 
 /**
  * Join a circle (Stitch join_circle_enter_code_teal): six code boxes fed by a hidden field,
- * Paste, Continue. Continue looks the code up (GET /groups/invite/{code}) and opens the
+ * Paste, Continue. Continue looks the code up (GET /invites/{code}) and opens the
  * invite preview; an unknown code says so under the boxes.
  */
 public class JoinCircleActivity extends BaseActivity {
@@ -45,6 +47,7 @@ public class JoinCircleActivity extends BaseActivity {
     private TextView error;
     private MaterialButton next;
     private boolean busy;
+    private int typed;                          // characters shown, so a new one can pop in
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,7 +77,13 @@ public class JoinCircleActivity extends BaseActivity {
         String prefill = getIntent().getStringExtra("code");
         if (prefill != null) input.setText(prefill);
         render();
-        input.post(this::focusInput);
+        if (savedInstanceState == null && getIntent().getBooleanExtra("look_up", false)
+                && clean().length() == LENGTH) {
+            lookUp();                              // from an invite link: straight to the preview
+        } else {
+            input.post(this::focusInput);
+        }
+        if (savedInstanceState == null) Motion.enterStack(findViewById(R.id.root));
     }
 
     /** Upper-case letters and digits only. */
@@ -98,6 +107,8 @@ public class JoinCircleActivity extends BaseActivity {
             boxes[i].setActivated(false);
             boxes[i].setSelected(i == Math.min(code.length(), LENGTH - 1));
         }
+        if (code.length() > typed) Fx.pop(boxes[code.length() - 1]);
+        typed = code.length();
         next.setEnabled(code.length() == LENGTH && !busy);
     }
 
@@ -155,7 +166,8 @@ public class JoinCircleActivity extends BaseActivity {
         Haptics.reject(this);
         for (TextView b : boxes) b.setActivated(true);
         error.setText(text);
-        error.setVisibility(View.VISIBLE);
+        Motion.show(error);
+        Motion.nudge(findViewById(R.id.code_boxes));
         error.announceForAccessibility(text);
     }
 
@@ -163,6 +175,12 @@ public class JoinCircleActivity extends BaseActivity {
         busy = on;
         next.setEnabled(!on && clean().length() == LENGTH);
         next.setText(on ? R.string.circles_join_looking : R.string.action_continue);
+    }
+
+    /** An invite link was opened: look its code up at once. */
+    @NonNull
+    public static Intent fromLink(@NonNull Context ctx, @NonNull String code) {
+        return intent(ctx, code).putExtra("look_up", true);
     }
 
     @NonNull

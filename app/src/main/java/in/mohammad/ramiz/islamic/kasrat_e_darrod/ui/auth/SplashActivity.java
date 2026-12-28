@@ -74,6 +74,9 @@ public class SplashActivity extends AppCompatActivity {
             return;
         }
 
+        boolean opens = savedInstanceState == null
+                && in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.PendingOpen.capture(this, getIntent());
+
         // Start the first requests now, in parallel with the splash and routing.
         Prefetch.warm(this);
 
@@ -94,6 +97,10 @@ public class SplashActivity extends AppCompatActivity {
             return;
         }
 
+        if (opens) {                       // a link or a notification: skip the scene
+            sky.post(this::go);
+            return;
+        }
         sky.post(() -> {
             sky.play(this::go);
             revealWords();

@@ -20,5 +20,9 @@ service-account.json
 *.jks
 *.keystore
 
+# Release bundles and R8 mappings (uploaded to Play, not committed)
+/release/
+/app/release/
+
 # Scratch area for files moved aside instead of deleted
 _to_delete/

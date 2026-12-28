@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every button: sinks a little while held, then springs back. Leaves elevation alone. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true" android:state_enabled="true">
+        <set>
+            <objectAnimator android:duration="90" android:propertyName="scaleX" android:valueTo="0.95"
+                android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+            <objectAnimator android:duration="90" android:propertyName="scaleY" android:valueTo="0.95"
+                android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </set>
+    </item>
+    <item>
+        <set>
+            <objectAnimator android:duration="280" android:propertyName="scaleX" android:valueTo="1"
+                android:valueType="floatType" android:interpolator="@interpolator/k_spring_back" />
+            <objectAnimator android:duration="280" android:propertyName="scaleY" android:valueTo="1"
+                android:valueType="floatType" android:interpolator="@interpolator/k_spring_back" />
+        </set>
+    </item>
+</selector>

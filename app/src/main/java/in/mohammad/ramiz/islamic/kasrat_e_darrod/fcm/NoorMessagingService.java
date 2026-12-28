@@ -16,12 +16,16 @@ import com.google.firebase.messaging.RemoteMessage;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.notifications.NotificationsActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 
 /** Receives FCM pushes and shows them, even when the app is in the background. */
 public class NoorMessagingService extends FirebaseMessagingService {
 
     public static final String CHANNEL_ID = "noor_default";
-    public static final String COMMUNITY_TOPIC = "community";
+    /** Everything, whatever the switches say: versions up to 3.0.4 follow this one. */
+    private static final String OLD_TOPIC = "community";
+    private static final String ACTIVITY_TOPIC = "community_activity";
+    private static final String SYSTEM_TOPIC = "community_system";
     private static int counter = 1000;
 
     /** Creates the notification channel (idempotent). Call once at app start. */
@@ -37,17 +41,33 @@ public class NoorMessagingService extends FirebaseMessagingService {
         }
     }
 
-    /** Subscribe this install to the community broadcast topic. */
-    public static void subscribeToCommunity() {
-        FirebaseMessaging.getInstance().subscribeToTopic(COMMUNITY_TOPIC);
+    /**
+     * Follow the community topics that are switched on in Settings (both, until
+     * someone turns one off). Safe to call as often as you like.
+     */
+    public static void syncTopics(Context ctx) {
+        AppPrefs prefs = new AppPrefs(ctx);
+        // Runs in Application.onCreate: a Firebase problem may cost pushes, never the launch.
+        try {
+            FirebaseMessaging fm = FirebaseMessaging.getInstance();
+            fm.unsubscribeFromTopic(OLD_TOPIC);
+            follow(fm, ACTIVITY_TOPIC, prefs.notifyActivity());
+            follow(fm, SYSTEM_TOPIC, prefs.notifySystem());
+        } catch (RuntimeException e) {
+            android.util.Log.e("NoorMessaging", "topic sync failed", e);
+        }
+    }
+
+    private static void follow(FirebaseMessaging fm, String topic, boolean on) {
+        if (on) fm.subscribeToTopic(topic);
+        else fm.unsubscribeFromTopic(topic);
     }
 
     @Override
     public void onNewToken(String token) {
         super.onNewToken(token);
-        // Topic-based delivery needs no per-device registration; just ensure
-        // this install stays subscribed to the community topic.
-        subscribeToCommunity();
+        syncTopics(getApplicationContext());
+        PushToken.send(getApplicationContext(), token);      // signed in: the server needs the new one
     }
 
     @Override
@@ -69,18 +89,23 @@ public class NoorMessagingService extends FirebaseMessagingService {
             body = message.getData().containsKey("body")
                     ? message.getData().get("body") : body;
         }
-        show(title, body);
+        show(title, body, message.getData().get("type"), message.getData().get("group_id"));
     }
 
-    private void show(String title, String body) {
+    private void show(String title, String body, String type, String groupId) {
         ensureChannel(this);
+        int id = counter++;                  // also the request code: each keeps its own target
 
-        Intent open = new Intent(this, NotificationsActivity.class);
-        open.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent open = in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.PendingOpen.forPush(this, type, groupId);
+        if (open == null) {
+            open = new Intent(this, NotificationsActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        }
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT
                 | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
                 ? PendingIntent.FLAG_IMMUTABLE : 0);
-        PendingIntent pi = PendingIntent.getActivity(this, 0, open, flags);
+        PendingIntent pi = PendingIntent.getActivity(this, id, open, flags);
 
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_bell)
@@ -92,7 +117,7 @@ public class NoorMessagingService extends FirebaseMessagingService {
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);
 
         try {
-            NotificationManagerCompat.from(this).notify(counter++, b.build());
+            NotificationManagerCompat.from(this).notify(id, b.build());
         } catch (SecurityException ignored) {
             // POST_NOTIFICATIONS not granted — nothing to show.
         }

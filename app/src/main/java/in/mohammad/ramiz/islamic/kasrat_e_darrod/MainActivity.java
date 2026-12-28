@@ -15,7 +15,11 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.databinding.ActivityMainBinding;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.home.HomeFragment;
@@ -102,6 +106,32 @@ public class MainActivity extends BaseActivity {
         start = Math.max(0, Math.min(COUNT - 1, start));
         pager.setCurrentItem(start, false);
         select(start);
+
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.PushToken.register(this);
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders.sync(this);
+        fetchServerPrefs();
+        // An invite link or a tapped notification that started the app.
+        if (savedInstanceState == null) in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.PendingOpen.open(this);
+    }
+
+    /** Signed in before 3.0.5: the reminder and push switches are only on the server. Read them once. */
+    private void fetchServerPrefs() {
+        android.content.Context app = getApplicationContext();
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs prefs =
+                new in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs(app);
+        if (prefs.serverPrefsKnown()) return;
+        ApiClient.get(app).me().enqueue(new retrofit2.Callback<dto.UserDto>() {
+            @Override
+            public void onResponse(@NonNull retrofit2.Call<dto.UserDto> c, @NonNull retrofit2.Response<dto.UserDto> r) {
+                if (r.body() == null || r.body().preferences == null) return;
+                prefs.saveServerPrefs(r.body().preferences);
+                in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.NoorMessagingService.syncTopics(app);
+                in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders.sync(app);
+            }
+
+            @Override
+            public void onFailure(@NonNull retrofit2.Call<dto.UserDto> c, @NonNull Throwable t) { }
+        });
     }
 
     @Override
@@ -112,6 +142,7 @@ public class MainActivity extends BaseActivity {
 
     /** Paints the bar for the tab on screen (the pager has already moved). */
     private void select(int index) {
+        if (current >= 0 && index != current) animateBar(index);
         current = index;
         applyNavPadding();
 
@@ -131,6 +162,21 @@ public class MainActivity extends BaseActivity {
             else tabs[i].setPadding((int) (10 * dp), (int) (10 * dp), (int) (10 * dp), (int) (10 * dp));
             tabs[i].setSelected(selected);
         }
+    }
+
+    /** The icons glide to their new places, the label fades in and the chosen icon pops. */
+    private void animateBar(int index) {
+        android.view.ViewGroup bar = b.bottomBar.getRoot();
+        if (!Motion.enabled() || !bar.isLaidOut()) return;
+        android.transition.TransitionSet set = new android.transition.TransitionSet()
+                .addTransition(new android.transition.ChangeBounds())
+                .addTransition(new android.transition.Fade(android.transition.Fade.IN));
+        set.setOrdering(android.transition.TransitionSet.ORDERING_TOGETHER);
+        set.setDuration(240);
+        set.setInterpolator(new androidx.interpolator.view.animation.FastOutSlowInInterpolator());
+        set.excludeTarget(bar, true);                  // the bar itself stays put
+        android.transition.TransitionManager.beginDelayedTransition(bar, set);
+        Fx.pop(icons[index]);
     }
 
     // ── Floating bottom bar ───────────────────────────────────────────────
@@ -175,9 +221,16 @@ public class MainActivity extends BaseActivity {
     /** Switch tabs from inside a screen (Home's group card → Ranks, avatar → Me). */
     public void openTab(int index) {
         if (index < 0 || index >= COUNT || pager == null) return;
-        if (index == current) return;
-        // Next door: slide. Further away: jump, so it doesn't fly past every tab in between.
-        pager.setCurrentItem(index, Math.abs(index - current) == 1);
+        if (index == current) {
+            // The tab you're on: back to the top of it.
+            Fragment f = getSupportFragmentManager().findFragmentByTag("f" + index);   // ViewPager2's own tag
+            if (f != null && Motion.toTop(f.getView())) Haptics.tick(this);
+            return;
+        }
+        // Next door: slide. Further away: fade across, so it doesn't fly past every tab in between.
+        boolean nextDoor = Math.abs(index - current) == 1;
+        pager.setCurrentItem(index, nextDoor);
+        if (!nextDoor) Motion.appear(pager);
     }
 
     @NonNull

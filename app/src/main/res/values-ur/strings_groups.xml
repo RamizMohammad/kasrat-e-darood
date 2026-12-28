@@ -51,7 +51,7 @@
     <string name="groups_err_too_many">آپ زیادہ سے زیادہ 10 گروپس کے مالک ہو سکتے ہیں۔</string>
     <string name="groups_err_full">یہ گروپ بھر گیا ہے</string>
     <string name="groups_err_already">آپ پہلے سے اس گروپ میں ہیں۔</string>
-    <string name="groups_err_owner_leave">مالک چھوڑنے سے پہلے گروپ کسی اور کو سونپتے ہیں۔ یہ اگلی اپڈیٹ میں آئے گا۔</string>
+    <string name="groups_err_owner_leave">آپ اس حلقے کے مالک ہیں۔ کسی رکن کے ساتھ والا مینو کھولیں اور \"مالک بنائیں\" چنیں، پھر آپ چھوڑ سکتے ہیں۔</string>
     <string name="groups_err_name_mismatch">یہ گروپ کا نام نہیں ہے۔</string>
     <string name="groups_err_rate">بہت بار کوشش ہوئی۔ تھوڑا رک کر دوبارہ کوشش کریں۔</string>
     <string name="groups_goal_label">اس ہفتے کا ہدف</string>

@@ -25,10 +25,12 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.BuildConfig;
  * client-side check). The strong version is Google Play Integrity verified
  * on the server.
  *
- *  ROOTED   — su binaries, root-manager apps, test-keys build, writable system.
+ *  ROOTED   — su binaries, root-manager or hooking apps, test-keys build,
+ *             writable system. A one-time warning; the app still runs.
  *  TAMPERED — a copy re-signed by someone else, a debugger attached to a
  *             release build, or a hooking framework (Frida / Xposed / LSPosed)
- *             loaded into this process.
+ *             loaded into THIS process. The app closes, so every check here
+ *             must be one an ordinary phone can't trip.
  */
 public final class Integrity {
 
@@ -54,8 +56,10 @@ public final class Integrity {
             "de.robv.android.xposed.installer", "org.lsposed.manager", "org.meowcat.edxposed.manager",
             "com.saurik.substrate", "io.va.exposed", "org.lsposed.lspatch",
     };
+    /** File names (not paths) of hooking libraries. Install paths contain random letters. */
     private static final String[] HOOK_LIBS = {
-            "frida", "libgadget", "gum-js", "linjector", "xposed", "lsposed", "substrate", "riru", "zygisk",
+            "frida-", "libfrida", "libgadget", "linjector", "xposedbridge", "libxposed", "liblspd",
+            "liblsplant", "libsubstrate", "libriru",
     };
 
     private Integrity() { }
@@ -74,7 +78,7 @@ public final class Integrity {
         if (tags != null && tags.contains("test-keys")) return true;
         for (String p : SU_PATHS) if (new File(p).exists()) return true;
         for (String p : ROOT_DIRS) if (new File(p).exists()) return true;
-        if (anyInstalled(ctx, ROOT_APPS)) return true;
+        if (anyInstalled(ctx, ROOT_APPS) || anyInstalled(ctx, HOOK_APPS)) return true;
         String path = System.getenv("PATH");
         if (path != null) {
             for (String dir : path.split(":")) if (!dir.isEmpty() && new File(dir, "su").exists()) return true;
@@ -104,7 +108,6 @@ public final class Integrity {
         if (!debuggable && BuildConfig.DEBUG) return true;          // flags don't match: rebuilt
         if (!debuggable && (Debug.isDebuggerConnected() || Debug.waitingForDebugger())) return true;
         if (!signatureMatches(ctx)) return true;
-        if (anyInstalled(ctx, HOOK_APPS)) return true;
         return hookLoaded();
     }
 
@@ -116,7 +119,7 @@ public final class Integrity {
             PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(),
                     PackageManager.GET_SIGNING_CERTIFICATES);
             SigningInfo si = pi.signingInfo;
-            if (si == null) return false;
+            if (si == null) return true;            // couldn't read it: not evidence of a copy
             Signature[] sigs = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
             String want = normalise(expected);
             for (Signature s : sigs) {
@@ -125,7 +128,7 @@ public final class Integrity {
             }
             return false;
         } catch (Exception e) {
-            return false;
+            return true;                            // the system failed to answer, not the signature
         }
     }
 
@@ -134,8 +137,10 @@ public final class Integrity {
         try (BufferedReader r = new BufferedReader(new FileReader("/proc/self/maps"))) {
             String line;
             while ((line = r.readLine()) != null) {
-                String l = line.toLowerCase(Locale.ROOT);
-                for (String h : HOOK_LIBS) if (l.contains(h)) return true;
+                int slash = line.lastIndexOf('/');
+                if (slash < 0) continue;
+                String file = line.substring(slash + 1).toLowerCase(Locale.ROOT);
+                for (String h : HOOK_LIBS) if (file.startsWith(h)) return true;
             }
         } catch (Exception ignored) { }
         File[] tasks = new File("/proc/self/task").listFiles();
@@ -143,19 +148,11 @@ public final class Integrity {
             for (File t : tasks) {
                 try (BufferedReader r = new BufferedReader(new FileReader(new File(t, "comm")))) {
                     String name = r.readLine();
-                    if (name != null && (name.startsWith("gum-js") || name.startsWith("gmain")
-                            || name.startsWith("gdbus") || name.contains("frida"))) return true;
+                    // Not "gmain" / "gdbus": any library built on GLib has those.
+                    if (name != null && (name.startsWith("gum-js") || name.startsWith("frida"))) return true;
                 } catch (Exception ignored) { }
             }
         }
-        // Frida's default server port (27042 = 0x69A2) listening on this device.
-        try (BufferedReader r = new BufferedReader(new FileReader("/proc/net/tcp"))) {
-            String line;
-            while ((line = r.readLine()) != null) {
-                String[] f = line.trim().split("\\s+");
-                if (f.length > 3 && f[1].endsWith(":69A2") && "0A".equals(f[3])) return true;
-            }
-        } catch (Exception ignored) { }
         try {
             Class.forName("de.robv.android.xposed.XposedBridge");
             return true;

@@ -129,6 +129,7 @@ public class SettingsActivity extends BaseActivity {
                     if (prefs.notify == null) prefs.notify = new dto.Notify();
                     app.setPrayer(prefs.prayerMethod, prefs.prayerSchool);
                     loaded = true;
+                    cacheServerPrefs();
                     render();
                 } else {
                     findViewById(R.id.settings_error).setVisibility(View.VISIBLE);
@@ -159,8 +160,14 @@ public class SettingsActivity extends BaseActivity {
         dto.Reminders r = prefs.reminders != null ? prefs.reminders : new dto.Reminders();
         valueRow(rem, R.drawable.ic_ph_clock_counter_clockwise, R.color.k_tile_saffron, R.string.set_k_reminder_time, r.enabled ? clock(r.time) : getString(R.string.set_k_off),
                 v -> pickReminder(r)).setEnabled(loaded);
-        switchRow(rem, R.drawable.ic_ph_bell, R.color.k_tile_saffron, R.string.set_k_friday, 0, app.fridayReminder(), on -> app.setFridayReminder(on));
-        switchRow(rem, R.drawable.ic_ph_hands_praying, R.color.k_tile_saffron, R.string.set_k_nudges, 0, app.prayerNudges(), on -> app.setPrayerNudges(on));
+        switchRow(rem, R.drawable.ic_ph_bell, R.color.k_tile_saffron, R.string.set_k_friday, 0, app.fridayReminder(), on -> {
+                    app.setFridayReminder(on);
+                    remindersChanged(on);
+                });
+        switchRow(rem, R.drawable.ic_ph_hands_praying, R.color.k_tile_saffron, R.string.set_k_nudges, 0, app.prayerNudges(), on -> {
+                    app.setPrayerNudges(on);
+                    remindersChanged(on);
+                });
 
         LinearLayout look = clear(R.id.settings_appearance);
         segmentRow(look, R.string.set_k_theme, new int[]{R.string.set_k_light, R.string.set_k_dark, R.string.set_k_system},
@@ -442,6 +449,7 @@ public class SettingsActivity extends BaseActivity {
                 r.enabled = oldOn;
                 r.time = oldTime;
             });
+            warnIfBlocked();
         });
         picker.show(getSupportFragmentManager(), "reminder_time");
     }
@@ -498,6 +506,7 @@ public class SettingsActivity extends BaseActivity {
     /** Applies {@code apply} now, PATCHes {@code body}, runs {@code undo} if that fails. */
     private void save(@NonNull JsonObject body, @NonNull Runnable apply, @NonNull Runnable undo) {
         apply.run();
+        cacheServerPrefs();
         render();
         busy(+1);
         ApiClient.get(this).updatePreferences(body).enqueue(new Callback<dto.UserDto>() {
@@ -516,8 +525,35 @@ public class SettingsActivity extends BaseActivity {
         });
     }
 
+    /** The phone acts on its own copy: the daily reminder and the community topics. */
+    private void cacheServerPrefs() {
+        if (!loaded) return;
+        boolean activity = app.notifyActivity(), system = app.notifySystem();
+        app.saveServerPrefs(prefs);
+        if (activity != app.notifyActivity() || system != app.notifySystem()) {
+            in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.NoorMessagingService.syncTopics(this);
+        }
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders.sync(this);
+    }
+
+    private void remindersChanged(boolean on) {
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders.sync(this);
+        if (on) warnIfBlocked();
+    }
+
+    /** A reminder that's switched on but can't be shown: say so, with the way to fix it. */
+    private void warnIfBlocked() {
+        if (androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()) return;
+        Snackbar.make(findViewById(R.id.settings_scroll), R.string.reminder_blocked, Snackbar.LENGTH_LONG)
+                .setAction(R.string.reminder_allow, v -> startActivity(
+                        new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName())))
+                .show();
+    }
+
     private void failed(@NonNull Runnable undo) {
         undo.run();
+        cacheServerPrefs();
         render();
         Haptics.reject(this);
         Snackbar.make(findViewById(R.id.settings_scroll), R.string.settings_save_failed, Snackbar.LENGTH_LONG).show();

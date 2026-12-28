@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals;
@@ -146,6 +147,8 @@ public class SubmissionsActivity extends BaseActivity {
         month = next;
         bindMonth();
         render();
+        Motion.slideIn(list, by);
+        Motion.swap(findViewById(R.id.subs_month));
         ensureMonth();
     }
 
@@ -247,9 +250,10 @@ public class SubmissionsActivity extends BaseActivity {
             ((TextView) findViewById(R.id.subs_summary)).setText("—");
             return;
         }
+        boolean wasLoading = skeleton.getVisibility() == View.VISIBLE;
         Skeleton.reveal(skeleton, null);
-        skeleton.setVisibility(View.GONE);
         adapter.rebuild();
+        if (wasLoading && !inMonth().isEmpty()) Motion.enterList(list);
         long total = 0;
         Set<LocalDate> days = new HashSet<>();
         for (dto.MySubmissionDto s : inMonth()) {
@@ -273,7 +277,7 @@ public class SubmissionsActivity extends BaseActivity {
             showState(R.string.subs_empty_title, R.string.subs_empty_hint, R.string.me_empty_action, v -> finish());
         } else if (inMonth().isEmpty()) {
             Locale loc = getResources().getConfiguration().getLocales().get(0);
-            state.setVisibility(View.VISIBLE);
+            Motion.show(state);
             ((TextView) state.findViewById(R.id.subs_state_title)).setText(getString(R.string.history_month_empty,
                     month.format(DateTimeFormatter.ofPattern("LLLL", loc))));
             ((TextView) state.findViewById(R.id.subs_state_hint)).setText(R.string.history_month_empty_hint);
@@ -296,7 +300,7 @@ public class SubmissionsActivity extends BaseActivity {
     }
 
     private void showState(@StringRes int title, @StringRes int hint, @StringRes int action, View.OnClickListener onAction) {
-        state.setVisibility(View.VISIBLE);
+        Motion.show(state);
         ((TextView) state.findViewById(R.id.subs_state_title)).setText(title);
         ((TextView) state.findViewById(R.id.subs_state_hint)).setText(hint);
         MaterialButton b = state.findViewById(R.id.subs_state_action);

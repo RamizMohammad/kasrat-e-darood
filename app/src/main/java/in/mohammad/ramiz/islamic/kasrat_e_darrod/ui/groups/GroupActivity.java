@@ -1,5 +1,7 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.groups;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.Skeleton;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached;
 
@@ -162,6 +164,7 @@ public class GroupActivity extends BaseActivity {
         activityRefresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.amber));
         activityRefresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(this, R.color.surface_lowest));
         activityRefresh.setOnRefreshListener(() -> loadActivity(true));
+        Skeleton.shimmer(findViewById(R.id.group_skeleton));
     }
 
     @Override
@@ -241,10 +244,13 @@ public class GroupActivity extends BaseActivity {
 
     private void only(@NonNull View visible) {
         int[] ids = {R.id.group_member, R.id.group_status, R.id.group_skeleton};
+        boolean arrives = visible.getVisibility() != View.VISIBLE;
         for (int id : ids) {
             View v = findViewById(id);
             v.setVisibility(v == visible ? View.VISIBLE : View.GONE);
         }
+        Skeleton.reveal(findViewById(R.id.group_skeleton), null);
+        if (arrives) Motion.appear(visible);
     }
 
     private void showStatus(@DrawableRes int icon, @StringRes int title, @StringRes int body, boolean retry) {
@@ -360,7 +366,10 @@ public class GroupActivity extends BaseActivity {
     private void pickTab(int t) {
         if (t == tab) return;
         Haptics.tick(this);
+        int dir = Integer.compare(t, tab);
         showTab(t, true);
+        Motion.slideIn(t == 0 ? findViewById(R.id.group_board) : t == 1 ? activityRefresh
+                : findViewById(R.id.group_about), dir);
     }
 
     private void showTab(int t, boolean byUser) {
@@ -510,9 +519,11 @@ public class GroupActivity extends BaseActivity {
                         activity.addAll(r.body());
                         activityCursor = r.headers().get("X-Next-Cursor");
                         activityEnd = activityCursor == null;
+                        boolean firstFill = !activityLoaded;
                         activityLoaded = true;
                         activityError = false;
                         activityAdapter.rebuild();
+                        if (firstFill) Motion.enterList(findViewById(R.id.group_activity_list));
                     }
 
                     @Override

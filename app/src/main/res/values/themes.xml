@@ -53,7 +53,7 @@
         <item name="fontFamily">@font/jakarta</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
-        <item name="android:textColorHint">@color/text_muted</item>
+        <item name="android:textColorHint">@color/text_hint</item>
         <item name="android:textCursorDrawable">@drawable/cursor_amber</item>
         <item name="android:textColorHighlight">@color/amber_disabled</item>
         <item name="android:textSelectHandle">@drawable/select_handle_amber</item>

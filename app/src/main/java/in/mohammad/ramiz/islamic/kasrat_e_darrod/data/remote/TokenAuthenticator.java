@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 
 import java.io.IOException;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.SessionEnd;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import okhttp3.Authenticator;
 import okhttp3.OkHttpClient;
@@ -51,6 +52,9 @@ public class TokenAuthenticator implements Authenticator {
         synchronized (LOCK) {
             String current = store.accessToken();
             if (current == null) return null;
+            // Another account signed in while this request was out: not theirs to send.
+            AuthInterceptor.Owner owner = response.request().tag(AuthInterceptor.Owner.class);
+            if (owner != null && !owner.userId.equals(store.userId())) return null;
 
             // Another thread already refreshed — retry with the fresh token.
             if (requestToken != null && !requestToken.equals(current)) {
@@ -60,6 +64,8 @@ public class TokenAuthenticator implements Authenticator {
             String refresh = store.refreshToken();
             if (refresh == null) {
                 store.clear();
+                in.mohammad.ramiz.islamic.kasrat_e_darrod.data.AfterSignOut.run(app, null);
+                SessionEnd.fire();
                 return null;
             }
 
@@ -67,6 +73,8 @@ public class TokenAuthenticator implements Authenticator {
                 retrofit2.Response<dto.TokenPair> r =
                         refreshApi().refresh(new dto.RefreshRequest(refresh)).execute();
                 lastRefreshCode = r.code();
+                // Signed out (and maybe in again) meanwhile: this answer is about an old session.
+                if (!refresh.equals(store.refreshToken())) return null;
                 if (r.isSuccessful() && r.body() != null && r.body().accessToken != null) {
                     store.save(r.body().accessToken, r.body().refreshToken);
                     return retryWith(response.request(), r.body().accessToken);
@@ -78,7 +86,11 @@ public class TokenAuthenticator implements Authenticator {
 
             // Refresh token rejected (401/403): the session is over. A server
             // hiccup (5xx, 429) keeps the session; the request just fails.
-            if (lastRefreshCode == 401 || lastRefreshCode == 403) store.clear();
+            if (lastRefreshCode == 401 || lastRefreshCode == 403) {
+                store.clear();
+                in.mohammad.ramiz.islamic.kasrat_e_darrod.data.AfterSignOut.run(app, null);
+                SessionEnd.fire();
+            }
             return null;
         }
     }

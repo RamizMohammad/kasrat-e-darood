@@ -13,6 +13,7 @@ import androidx.annotation.StringRes;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
@@ -69,6 +70,7 @@ public class DeleteAccountActivity extends BaseActivity {
             }
             return false;
         });
+        if (savedInstanceState == null) Motion.enterStack(findViewById(R.id.delete_column));
     }
 
     private void updateConfirm() {
@@ -92,7 +94,7 @@ public class DeleteAccountActivity extends BaseActivity {
                 sendCode.setEnabled(true);
                 if (r.isSuccessful()) {
                     sendCode.setText(R.string.delete_resend);
-                    sent.setVisibility(View.VISIBLE);
+                    Motion.show(sent);
                     code.requestFocus();
                 } else {
                     sendCode.setText(R.string.send_deletion_code);
@@ -121,7 +123,13 @@ public class DeleteAccountActivity extends BaseActivity {
                     public void onResponse(@NonNull Call<dto.OkResponse> call, @NonNull Response<dto.OkResponse> r) {
                         if (isFinishing()) return;
                         if (r.isSuccessful()) {
-                            new TokenStore(DeleteAccountActivity.this).clear();
+                            TokenStore store = new TokenStore(DeleteAccountActivity.this);
+                            String userId = store.userId();
+                            store.clear();
+                            in.mohammad.ramiz.islamic.kasrat_e_darrod.data.AfterSignOut.run(
+                                    DeleteAccountActivity.this, null);
+                            in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.UserPrefs.erase(
+                                    DeleteAccountActivity.this, userId);
                             Toast.makeText(getApplicationContext(), R.string.account_deleted,
                                     Toast.LENGTH_LONG).show();
                             Intent i = new Intent(DeleteAccountActivity.this, LoginActivity.class)
@@ -158,7 +166,7 @@ public class DeleteAccountActivity extends BaseActivity {
             return;
         }
         error.setText(res != 0 ? getString(res) : text);
-        error.setVisibility(View.VISIBLE);
+        Motion.show(error);
         error.announceForAccessibility(error.getText());
     }
 }

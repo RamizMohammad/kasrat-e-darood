@@ -7,7 +7,7 @@ Brand green #006C49 · gold #FFC727 · fonts: Playfair Display, Plus Jakarta San
 
 | File | Size | Play Console field |
 |---|---|---|
-| `icon-512.png` | 512 × 512, transparent corners | App icon |
+| `icon-512.png` | 512 × 512, full square (Play rounds the corners) | App icon |
 | `feature-graphic.png` | 1024 × 500 | Feature graphic |
 | `screenshots/screenshot-01…08-*.png` | 1080 × 1920 | Phone screenshots (in order) |
 

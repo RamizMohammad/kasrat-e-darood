@@ -85,6 +85,7 @@ public final class ApiClient {
     @NonNull
     static OkHttpClient.Builder base(@NonNull Context app) {
         OkHttpClient.Builder b = new OkHttpClient.Builder()
+                .addInterceptor(ApiClient::logFailure)
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(20, TimeUnit.SECONDS)
                 .writeTimeout(20, TimeUnit.SECONDS)
@@ -125,6 +126,23 @@ public final class ApiClient {
     private static boolean isLocal(@NonNull String host) {
         return host.equals("localhost") || host.equals("10.0.2.2") || host.startsWith("192.168.")
                 || host.startsWith("10.") || host.endsWith(".local") || host.equals("127.0.0.1");
+    }
+
+    /**
+     * Why a request never got an answer (no internet, timeout, certificate pins), in every
+     * build: `adb logcat -s KasratNet`. Host and reason only, never the path, body or token.
+     */
+    @NonNull
+    private static Response logFailure(@NonNull Interceptor.Chain chain) throws java.io.IOException {
+        try {
+            return chain.proceed(chain.request());
+        } catch (java.io.IOException e) {
+            if (!chain.call().isCanceled()) {
+                android.util.Log.e("KasratNet", chain.request().url().host() + ": "
+                        + e.getClass().getName() + ": " + e.getMessage());
+            }
+            throw e;
+        }
     }
 
     /** A successful write makes every cached copy stale (screens then refresh). */

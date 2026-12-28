@@ -26,6 +26,12 @@ final class AuthSession {
                 u != null ? u.id : null, u != null ? u.displayName : null, u != null ? u.email : null);
         store.setPhotoUrl(u != null ? u.photoUrl : null);
         store.setAvatar(u != null ? u.avatar : null);
+        if (u != null && u.preferences != null) {
+            new in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs(activity).saveServerPrefs(u.preferences);
+            in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.NoorMessagingService.syncTopics(activity);
+        }
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders.sync(activity);
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.PushToken.register(activity);
         // Home's data starts loading while the next screen opens.
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch.warm(activity);
         Nav.next(activity);
@@ -58,7 +64,7 @@ final class AuthSession {
             plate.setVisibility(android.view.View.GONE);
         } else {
             plate.setText(message);
-            plate.setVisibility(android.view.View.VISIBLE);
+            in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion.show(plate);
             plate.announceForAccessibility(message);
         }
     }

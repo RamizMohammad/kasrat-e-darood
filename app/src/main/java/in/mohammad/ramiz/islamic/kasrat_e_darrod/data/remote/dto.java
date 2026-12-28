@@ -7,6 +7,9 @@ import java.util.List;
 public final class dto {
     private dto() {}
 
+    // Totals are long: the server counts in 64 bits, and Gson fails the whole
+    // reply when a number doesn't fit an int. Only single logs and ranks are int.
+
     public static class FirebaseLoginRequest {
         @SerializedName("id_token") public String idToken;
         public FirebaseLoginRequest(String idToken) { this.idToken = idToken; }
@@ -113,7 +116,7 @@ public final class dto {
         public String avatar;
         public String role;
         public String lang;
-        @SerializedName("lifetime_total") public int lifetimeTotal;
+        @SerializedName("lifetime_total") public long lifetimeTotal;
         @SerializedName("streak_days") public int streakDays;
         @SerializedName("best_streak") public int bestStreak;
         /** When the account was made (Me: "Member since Mar 2025"); may be absent. */
@@ -225,6 +228,24 @@ public final class dto {
         public BulkSubmitRequest(List<BulkItem> items) { this.items = items; }
     }
 
+    /** POST /users/me/devices. */
+    public static class DeviceRequest {
+        public String token;
+        public String platform = "android";
+        public DeviceRequest(String token) { this.token = token; }
+    }
+
+    /** A personal notification (GET /notifications/inbox). */
+    public static class InboxItem {
+        public String id;
+        public String type;
+        public String title;
+        public String body;
+        public com.google.gson.JsonObject data;      // group_id, user_id, role…
+        public boolean read;
+        @SerializedName("created_at") public String createdAt;
+    }
+
     /** A community activity-feed entry (also used for the home activity list). */
     public static class ActivityDto {
         public String id;
@@ -234,6 +255,9 @@ public final class dto {
         public String text;
         public java.util.Map<String, Double> reactions;
         @SerializedName("created_at") public String createdAt;
+        /** Set by the app for rows that come from the inbox. */
+        public transient boolean personal;
+        public transient String groupId;
 
         public int reaction(String key) {
             if (reactions == null) return 0;
@@ -243,8 +267,8 @@ public final class dto {
     }
 
     public static class GoalDto {
-        public int target;
-        public int progress;
+        public long target;
+        public long progress;
         public int percent;
     }
 
@@ -256,10 +280,10 @@ public final class dto {
     }
 
     public static class Totals {
-        @SerializedName("user_week") public int userWeek;
-        @SerializedName("user_lifetime") public int userLifetime;
-        @SerializedName("group_week") public int groupWeek;
-        public int today;
+        @SerializedName("user_week") public long userWeek;
+        @SerializedName("user_lifetime") public long userLifetime;
+        @SerializedName("group_week") public long groupWeek;
+        public long today;
         /** Your streak after this change (days in a row with a log). */
         public int streak;
     }
@@ -280,19 +304,19 @@ public final class dto {
 
     public static class ContributorDto {
         public UserDto user;
-        public int total;
+        public long total;
         public int rank;
     }
 
     public static class DashboardResponse {
         /** v3: one entry per group you're in (not the global circle), biggest first. */
         @SerializedName("groups_this_week") public List<GroupThisWeek> groupsThisWeek;
-        @SerializedName("user_total") public int userTotal;
-        @SerializedName("today_total") public int todayTotal;
-        @SerializedName("weekly_total") public int weeklyTotal;
-        @SerializedName("monthly_total") public int monthlyTotal;
-        @SerializedName("lifetime_total") public int lifetimeTotal;
-        @SerializedName("group_total") public int groupTotal;
+        @SerializedName("user_total") public long userTotal;
+        @SerializedName("today_total") public long todayTotal;
+        @SerializedName("weekly_total") public long weeklyTotal;
+        @SerializedName("monthly_total") public long monthlyTotal;
+        @SerializedName("lifetime_total") public long lifetimeTotal;
+        @SerializedName("group_total") public long groupTotal;
         @SerializedName("remaining_days") public int remainingDays;
         public int streak;
         public GoalDto goal;
@@ -302,7 +326,7 @@ public final class dto {
 
     public static class LeaderboardEntryDto {
         public UserDto user;
-        public int total;
+        public long total;
         public int rank;
         public int streak;
     }
@@ -320,12 +344,12 @@ public final class dto {
         public String name;
         @SerializedName("urdu_name") public String urduName;
         public String category;
-        public int count;
+        public long count;
     }
 
     public static class CategoryStat {
         public String category;
-        public int count;
+        public long count;
     }
 
     public static class CommunityStats {
@@ -333,7 +357,7 @@ public final class dto {
         @SerializedName("week_number") public Integer weekNumber;
         public String label;
         public String status;
-        public int total;
+        public long total;
         @SerializedName("by_recitation") public List<RecitationStat> byRecitation;
         @SerializedName("by_category") public List<CategoryStat> byCategory;
         @SerializedName("can_manage") public boolean canManage;
@@ -343,7 +367,7 @@ public final class dto {
         @SerializedName("week_id") public String weekId;
         @SerializedName("week_number") public int weekNumber;
         public String label;
-        public int total;
+        public long total;
         @SerializedName("closed_at") public String closedAt;
     }
 
@@ -504,6 +528,19 @@ public final class dto {
         public String text;
         public MiniUser actor;
         public com.google.gson.JsonObject payload;
+        @SerializedName("created_at") public String createdAt;
+    }
+
+    /** A circle's invite (POST /groups/{id}/invite/reset). */
+    public static class Invite {
+        public String code;
+        public String link;
+    }
+
+    /** Someone asking to join (GET /groups/{id}/requests). */
+    public static class JoinRequest {
+        public String id;
+        public MiniUser user;
         @SerializedName("created_at") public String createdAt;
     }
 

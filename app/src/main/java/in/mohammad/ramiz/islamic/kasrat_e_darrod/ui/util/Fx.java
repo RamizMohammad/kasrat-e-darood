@@ -35,6 +35,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
  *   decorate(root)   haptic tick on every tappable card under root
  *   glow(card, …)    a soft colour glow in the card's top corner (category / brand)
  *   pop(view)        a quick bounce for a tapped control (+33, heart, plus)
+ *   beat(view, lap)  the tasbih ring on each count, bigger when a lap ends
  *   breathe(view)    a slow pulse for a hero glow (start in onStart, cancel in onStop)
  *   tile(…)          a tinted rounded icon tile for Settings rows
  *   rowPress(row)    a row's caret nudges forward while it's held
@@ -128,8 +129,19 @@ public final class Fx {
         v.animate().cancel();
         v.setScaleX(0.86f);
         v.setScaleY(0.86f);
-        v.animate().scaleX(1f).scaleY(1f).setDuration(320)
+        v.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(320)
                 .setInterpolator(new OvershootInterpolator(3.2f)).start();
+    }
+
+    /** One count on the tasbih: the ring gives a little under the finger; a finished lap swells. */
+    public static void beat(@NonNull View v, boolean lapDone) {
+        if (!Motion.enabled()) return;
+        v.animate().cancel();
+        float from = lapDone ? 1.06f : 0.98f;
+        v.setScaleX(from);
+        v.setScaleY(from);
+        v.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(lapDone ? 460 : 140)
+                .setInterpolator(new OvershootInterpolator(lapDone ? 3f : 1f)).start();
     }
 
     /** Slow pulse of a glow's opacity. Keep the returned animator; cancel it in onStop. */

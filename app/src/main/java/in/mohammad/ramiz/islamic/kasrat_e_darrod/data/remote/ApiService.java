@@ -155,15 +155,15 @@ public interface ApiService {
     Call<dto.JoinResult> joinPublicGroup(@Path("id") String id);
 
     /**
-     * Phase 6 (needs the backend): preview a circle from its 6-character invite code —
-     * GroupDetail with the preview fields (top, viewer_status, full). 404 = no such code.
+     * Preview a circle from its 6-character invite code: GroupDetail with the
+     * preview fields (top, viewer_status, full). 404 = no such code.
      */
-    @GET("api/v1/groups/invite/{code}")
+    @GET("api/v1/invites/{code}")
     Call<dto.GroupDetail> groupByCode(@Path("code") String code);
 
-    /** Join with an invite code (API_CONTRACT: POST /groups/join { invite_code }). */
-    @POST("api/v1/groups/join")
-    Call<dto.JoinResult> joinByCode(@Body com.google.gson.JsonObject body);
+    /** Join with an invite code. */
+    @POST("api/v1/invites/{code}/join")
+    Call<dto.JoinResult> joinByCode(@Path("code") String code);
 
     @POST("api/v1/groups/{id}/leave")
     Call<dto.OkResponse> leaveGroup(@Path("id") String id);
@@ -175,30 +175,66 @@ public interface ApiService {
     @GET("api/v1/leaderboards/groups")
     Call<dto.GroupRanks> groupRanks(@Query("metric") String metric);
 
-    // --- Phase 6b · Circle settings (API_CONTRACT: Members, invite-code, announcements) ---
+    // --- Phase 6b · Circle settings ---
 
-    /** Everyone in the circle (and pending requests, status "pending"), owner first. */
+    /** Active members, owner first (server max 100 a page; the next cursor is in X-Next-Cursor). */
     @GET("api/v1/groups/{id}/members")
-    Call<List<dto.Member>> groupMembers(@Path("id") String id);
+    Call<List<dto.Member>> groupMembers(@Path("id") String id, @Query("cursor") String cursor,
+                                        @Query("limit") int limit);
+
+    /** People waiting to be let in. Owner, admins and moderators only (403 for others). */
+    @GET("api/v1/groups/{id}/requests")
+    Call<List<dto.JoinRequest>> joinRequests(@Path("id") String id, @Query("cursor") String cursor,
+                                             @Query("limit") int limit);
+
+    /** Owner only. Body {"user_id": "…"}: they become the owner, you an admin. */
+    @POST("api/v1/groups/{id}/transfer")
+    Call<dto.OkResponse> transferGroup(@Path("id") String id, @Body com.google.gson.JsonObject body);
 
     /** Body {"role": "admin" | "moderator" | "member"}. */
-    @POST("api/v1/groups/{id}/members/{uid}/role")
+    @PATCH("api/v1/groups/{id}/members/{uid}")
     Call<dto.Member> setMemberRole(@Path("id") String id, @Path("uid") String uid,
                                    @Body com.google.gson.JsonObject body);
 
     /** Remove from the circle (they can't rejoin with the code). */
     @POST("api/v1/groups/{id}/members/{uid}/ban")
-    Call<dto.Member> banMember(@Path("id") String id, @Path("uid") String uid);
+    Call<dto.OkResponse> banMember(@Path("id") String id, @Path("uid") String uid);
 
     /** Let a pending request in. */
-    @POST("api/v1/groups/{id}/members/{uid}/approve")
-    Call<dto.Member> approveMember(@Path("id") String id, @Path("uid") String uid);
+    @POST("api/v1/groups/{id}/requests/{uid}/approve")
+    Call<dto.OkResponse> approveMember(@Path("id") String id, @Path("uid") String uid);
 
-    /** New invite code; the old one stops working. Returns {"invite_code": "…"}. */
-    @POST("api/v1/groups/{id}/invite-code")
-    Call<com.google.gson.JsonObject> regenerateInviteCode(@Path("id") String id);
+    /** Turn a pending request down (they can ask again 7 days later). */
+    @POST("api/v1/groups/{id}/requests/{uid}/decline")
+    Call<dto.OkResponse> declineMember(@Path("id") String id, @Path("uid") String uid);
 
-    /** Pin a note for every member. Body {"text": "…"}; an empty text clears it. */
+    /** New invite code; the old one stops working. */
+    @POST("api/v1/groups/{id}/invite/reset")
+    Call<dto.Invite> regenerateInviteCode(@Path("id") String id);
+
+    /** Take the pinned note down. */
+    @DELETE("api/v1/groups/{id}/announcements")
+    Call<dto.OkResponse> clearAnnouncement(@Path("id") String id);
+
+    /** Pin a note for every member. Body {"text": "…"} (not empty). */
     @POST("api/v1/groups/{id}/announcements")
     Call<dto.Announcement> postAnnouncement(@Path("id") String id, @Body com.google.gson.JsonObject body);
+
+    // --- Notifications on this phone ---
+
+    /** This phone's FCM token: circle pushes and personal ones then reach it. */
+    @POST("api/v1/users/me/devices")
+    Call<dto.OkResponse> registerDevice(@Body dto.DeviceRequest body);
+
+    /** On sign-out, with the access token that was just cleared. */
+    @DELETE("api/v1/users/me/devices/{token}")
+    Call<dto.OkResponse> unregisterDevice(@retrofit2.http.Header("Authorization") String bearer,
+                                          @Path("token") String token);
+
+    /** Personal notifications: join requests, approvals, role changes. Newest first. */
+    @GET("api/v1/notifications/inbox")
+    Call<List<dto.InboxItem>> inbox(@Query("limit") int limit);
+
+    @POST("api/v1/notifications/inbox/read")
+    Call<dto.OkResponse> inboxRead();
 }

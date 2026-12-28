@@ -6,4 +6,5 @@
     <string name="security_tampered_title">ऐप की यह कॉपी नहीं चल सकती</string>
     <string name="security_tampered_body">कसरत-ए-दरूद की इस कॉपी में बदलाव किया गया है, या कोई चीज़ इसमें दख़ल दे रही है। आपके अकाउंट की सुरक्षा के लिए आपको साइन आउट कर दिया गया है। कृपया ऐप Google Play से इंस्टॉल करें।</string>
     <string name="security_close">बंद करें</string>
+    <string name="session_ended">आप साइन आउट हो गए हैं। कृपया फिर से साइन इन करें। आपकी न भेजी गई गिनती सुरक्षित है।</string>
 </resources>

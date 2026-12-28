@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_channel">یاد دہانیاں</string>
+    <string name="reminder_daily_title">درود کا وقت</string>
+    <string name="reminder_daily_body">ذکر کے لیے چند پرسکون لمحے۔</string>
+    <string name="reminder_friday_title">آج جمعہ ہے</string>
+    <string name="reminder_friday_body">نبی ﷺ پر زیادہ درود بھیجنے کا مبارک دن۔</string>
+    <string name="reminder_prayer_title">%1$s کے بعد</string>
+    <string name="reminder_prayer_body">چند لمحے درود کے لیے نکالیں۔</string>
+    <string name="reminder_blocked">اس ایپ کی اطلاعات بند ہیں، اس لیے یاد دہانیاں نہیں دکھائی دیں گی۔</string>
+    <string name="reminder_allow">آن کریں</string>
+    <string name="circle_make_owner">مالک بنائیں</string>
+    <string name="circle_make_owner_body">%1$s اس حلقے کے مالک ہوں گے اور آپ ایڈمن بن جائیں گے۔ اسے صرف نیا مالک ہی واپس دے سکتا ہے۔</string>
+    <string name="circle_owner_leave_title">پہلے نیا مالک چنیں</string>
+    <string name="circle_members_more">مزید اراکین دکھائیں</string>
+</resources>

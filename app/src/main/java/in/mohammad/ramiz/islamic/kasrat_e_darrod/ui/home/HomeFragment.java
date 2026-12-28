@@ -54,6 +54,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.LogService;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.TasbihBeadsView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.UserPrefs;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.aladhan.AlAdhanClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.aladhan.AlAdhanDto;
@@ -89,7 +90,6 @@ import retrofit2.Response;
 public class HomeFragment extends Fragment implements Totals.Listener, MainActivity.NavSpaceAware {
 
     private static final String PRAYER_PREFS = "kasrat_prayer";
-    private static final String TASBIH_PREFS = "kasrat_tasbih";
     private static final int[] INTENTIONS = {100, 313, 500, 1000, 1500, 3000, 5000};
 
     private View root;
@@ -484,7 +484,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
                 Fx.parse(r.color, ContextCompat.getColor(requireContext(), R.color.amber)));
         ((TextView) root.findViewById(R.id.home_continue_title)).setText(RecitationStore.title(r, lang));
         ((TextView) root.findViewById(R.id.home_continue_ar)).setText(r.arabicName);
-        SharedPreferences t = requireContext().getSharedPreferences(TASBIH_PREFS, Context.MODE_PRIVATE);
+        SharedPreferences t = UserPrefs.open(requireContext(), UserPrefs.TASBIH);
         int count = t.getInt(r.id + ":count", 0);
         int target = t.getInt(r.id + ":target", 33);
         ((TextView) root.findViewById(R.id.home_continue_progress)).setText(getString(
@@ -603,6 +603,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
                                 .putString("times", String.join(",", times))
                                 .putString("zone", zone)
                                 .apply();
+                        in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders.sync(requireContext());
                         showPrayers(times, zone);
                     }
 
@@ -1053,8 +1054,6 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
 
     // ── 3 · Duas for now ────────────────────────────────────────────────────
 
-    private static final String DUA_PREFS = "kasrat_duas";
-
     private void bindDuas() {
         TimeDuas.Slot slot = TimeDuas.Slot.now();
         LinearLayout row = root.findViewById(R.id.home_duas_row);
@@ -1118,7 +1117,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
     }
 
     private SharedPreferences duaPrefs() {
-        return requireContext().getSharedPreferences(DUA_PREFS, Context.MODE_PRIVATE);
+        return UserPrefs.open(requireContext(), UserPrefs.DUAS);
     }
 
     private void bindBookmark(@NonNull ImageView mark, @NonNull String key) {
@@ -1145,7 +1144,6 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
 
     // ── 4 · Darood counter (tasbih pad) ─────────────────────────────────────
 
-    private static final String PAD_PREFS = "kasrat_home_tasbih";
     private final android.os.Handler padHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable flushPad = this::flushPad;
     /** The recitation the pad logs to (a darood), once known. */
@@ -1153,7 +1151,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
     private boolean padSending;
 
     private SharedPreferences padPrefs() {
-        return requireContext().getSharedPreferences(PAD_PREFS, Context.MODE_PRIVATE);
+        return UserPrefs.open(requireContext(), UserPrefs.HOME_PAD);
     }
 
     @NonNull
@@ -1299,7 +1297,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, MainActiv
             @Override
             public void onLogged(@NonNull dto.Totals totals) {
                 padSending = false;
-                app.getSharedPreferences(PAD_PREFS, Context.MODE_PRIVATE).edit()
+                p.edit()                      // the file of whoever sent it
                         .remove("batch_count").remove("batch_uuid").remove("batch_rec").apply();
                 if (!isAdded()) return;
                 todayCount = totals.today;

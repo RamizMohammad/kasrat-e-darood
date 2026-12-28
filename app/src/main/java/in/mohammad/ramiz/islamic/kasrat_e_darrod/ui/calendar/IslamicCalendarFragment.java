@@ -18,6 +18,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
@@ -56,6 +57,7 @@ public class IslamicCalendarFragment extends Fragment implements MainActivity.Na
                 Haptics.tick(requireContext());
                 selected = day;
                 bindDay();
+                Motion.swap(root.findViewById(R.id.cal_day_card));
             }
 
             @Override public void onSwipe(int dir) { move(dir); }
@@ -76,6 +78,8 @@ public class IslamicCalendarFragment extends Fragment implements MainActivity.Na
         } else {
             goToday();
         }
+        if (savedInstanceState == null) Motion.enterStack((ViewGroup)
+                ((ViewGroup) view.findViewById(R.id.cal_scroll)).getChildAt(0));
         if (getActivity() instanceof MainActivity) onNavSpace(((MainActivity) getActivity()).navSpace());
     }
 
@@ -132,7 +136,8 @@ public class IslamicCalendarFragment extends Fragment implements MainActivity.Na
         long t = todayMillis();
         selected = t >= grid.startMillis() && t < grid.dayMillis(grid.length() + 1) ? t : grid.startMillis();
         showMonth();
-        Fx.pop(grid);
+        Motion.slideIn(grid, dir);
+        Motion.swap(root.findViewById(R.id.cal_month));
     }
 
     private void showMonth() {

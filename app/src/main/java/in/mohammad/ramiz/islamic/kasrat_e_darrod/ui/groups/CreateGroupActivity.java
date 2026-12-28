@@ -20,6 +20,8 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.gson.JsonObject;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
@@ -101,6 +103,7 @@ public class CreateGroupActivity extends BaseActivity {
         buildChips();
         setPublic(isPublic);
         showGoal();
+        if (savedInstanceState == null) Motion.enterStack((ViewGroup) avatar.getParent());
     }
 
     @Override
@@ -130,6 +133,8 @@ public class CreateGroupActivity extends BaseActivity {
                 Haptics.tick(this);
                 goal = (long) v.getTag();
                 showGoal();
+                Fx.pop(v);
+                Motion.swap(goalValue);
             });
             chips.addView(c);
         }
@@ -203,6 +208,7 @@ public class CreateGroupActivity extends BaseActivity {
         String n = Groups.clean(name.getText());
         if (!Groups.validName(n)) {
             nameLayout.setError(getString(R.string.groups_err_name));
+            Motion.nudge(nameLayout);
             Haptics.reject(this);
             name.requestFocus();
             return;
@@ -250,7 +256,7 @@ public class CreateGroupActivity extends BaseActivity {
     private void showError(@NonNull String text) {
         Haptics.reject(this);
         error.setText(text);
-        error.setVisibility(View.VISIBLE);
+        Motion.show(error);
         error.announceForAccessibility(text);
     }
 }
