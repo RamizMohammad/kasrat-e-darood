@@ -11,13 +11,22 @@ import uuid
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from sqlalchemy import and_, exists, text, update
+from sqlalchemy import and_, exists, select, text, update
 
 from app.core import clock
 from app.database.postgres import db
+from app.models.activity import DeviceToken
 from app.models.submission import Submission
 from app.models.user import User
 from app.repositories.counters import _sync
+from app.schemas.preferences import Preferences
+from app.services import push_service
+
+_NUDGE = {
+    "en": ("Keep your streak", "It ends at midnight. One darood is enough to keep it going."),
+    "hi": ("अपना सिलसिला जारी रखें", "यह आधी रात को टूट जाएगा। एक दरूद भी इसे जारी रखने के लिए काफ़ी है।"),
+    "ur": ("اپنا سلسلہ جاری رکھیں", "یہ آدھی رات کو ٹوٹ جائے گا۔ ایک درود بھی اسے جاری رکھنے کے لیے کافی ہے۔"),
+}
 
 # Islands of consecutive days ("gaps and islands"): day minus its row number
 # is constant within a run of consecutive days.
@@ -76,6 +85,30 @@ class StreakService:
             .values(streak_days=0)
             .execution_options(synchronize_session=False))
         return int(res.rowcount or 0)
+
+    async def nudge_at_risk(self) -> int:
+        """Push to everyone with a streak, no log yet today, and the streak
+        switch on. Returns how many people were nudged."""
+        logged_today = exists().where(and_(
+            Submission.user_id == User.id,
+            Submission.deleted.is_(False),
+            Submission.created_at >= clock.start_of_today(),
+        ))
+        rows = (await db().execute(
+            select(User.id, User.lang, User.preferences, DeviceToken.fcm_token)
+            .join(DeviceToken, and_(DeviceToken.user_id == User.id, DeviceToken.deleted.is_(False)))
+            .where(User.deleted.is_(False), User.streak_days > 0, ~logged_today))).all()
+        people: set[uuid.UUID] = set()
+        tokens: dict[str, list[str]] = {}
+        for uid, lang, preferences, token in rows:
+            if not Preferences.from_stored(preferences).notify.streak:
+                continue
+            people.add(uid)
+            tokens.setdefault(lang if lang in _NUDGE else "en", []).append(token)
+        for lang, batch in tokens.items():
+            title, body = _NUDGE[lang]
+            await push_service.send_to_tokens(batch, title, body, {"type": "streak.nudge"})
+        return len(people)
 
 
 streak_service = StreakService()

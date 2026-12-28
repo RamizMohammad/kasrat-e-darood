@@ -19,7 +19,7 @@ from app.api.v1.weeks.router import router as weeks_router
 from app.database.postgres import use_db  # noqa: E402
 
 # Every v1 route runs inside one database transaction (see database/postgres.py).
-api_router = APIRouter(dependencies=[Depends(use_db)])
+api_router = APIRouter(dependencies=[Depends(use_db, scope="function")])
 api_router.include_router(auth_router)
 api_router.include_router(users_router)
 api_router.include_router(recitations_router)

@@ -18,7 +18,7 @@ from app.security.tokens import decode_access_token
 
 async def get_current_user(
     authorization: str | None = Header(default=None),
-    _session: AsyncSession = Depends(use_db),  # the request's DB session opens first
+    _session: AsyncSession = Depends(use_db, scope="function"),  # the request's DB session opens first
 ) -> User:
     """Resolve the authenticated user from the Bearer access token."""
     if not authorization or not authorization.lower().startswith("bearer "):
@@ -37,7 +37,7 @@ async def get_current_user(
 
 async def get_optional_user(
     authorization: str | None = Header(default=None),
-    _session: AsyncSession = Depends(use_db),
+    _session: AsyncSession = Depends(use_db, scope="function"),
 ) -> User | None:
     """The signed-in user, or None (for pages that also work signed out)."""
     if not authorization:

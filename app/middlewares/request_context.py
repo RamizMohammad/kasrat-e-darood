@@ -40,19 +40,20 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         supplied = request.headers.get("X-Request-ID", "")
         correlation_id = supplied if _SAFE_ID.match(supplied) else str(uuid.uuid4())
         start = time.perf_counter()
+        path = request.scope["path"]
         ip = client_ip(request)
         with logger.contextualize(request_id=correlation_id):
             try:
                 response = await call_next(request)
             except Exception:
                 # The 500 handler answers the client; this keeps the access line.
-                access_log(request.method, request.url.path, 500,
+                access_log(request.method, path, 500,
                            (time.perf_counter() - start) * 1000, ip)
                 raise
-            access_log(request.method, request.url.path, response.status_code,
+            access_log(request.method, path, response.status_code,
                        (time.perf_counter() - start) * 1000, ip)
         response.headers["X-Request-ID"] = correlation_id
-        if request.url.path.startswith(settings.API_V1_PREFIX):
+        if path.startswith(settings.API_V1_PREFIX):
             # Personal data: no proxy, CDN or browser may keep a copy.
             response.headers.setdefault("Cache-Control", "no-store, private")
             response.headers.setdefault("Vary", "Authorization")

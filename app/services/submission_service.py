@@ -6,17 +6,25 @@ from datetime import datetime, timedelta, timezone
 import uuid
 
 from app.core import clock
-from app.core.exceptions import ConflictError, NotFoundError, PermissionDeniedError
+from app.core.exceptions import (
+    ConflictError,
+    NotFoundError,
+    PermissionDeniedError,
+    ValidationAppError,
+)
+from app.database.postgres import after_commit
 from app.database.redis import cache
 from app.models.activity import ActivityItem
 from app.models.submission import Submission
 from app.models.user import User
+from app.models.weekly_session import WeeklySession
 from app.repositories.activity_repo import activity_repository
-from app.repositories.counters import claim_undo, inc_user_lifetime, inc_week
+from app.repositories.counters import claim_undo, inc_user_lifetime, inc_week, lock_user
 from app.repositories.recitation_repo import recitation_repository
 from app.repositories.submission_repo import submission_repository
 from app.repositories.weekly_repo import weekly_repository
 from app.schemas.submission import (
+    BulkItem,
     BulkSubmissionCreate,
     MySubmissionOut,
     SubmissionCreate,
@@ -26,7 +34,7 @@ from app.schemas.submission import (
 )
 from app.config.settings import settings
 from loguru import logger
-from app.services.push_service import send_to_community
+from app.services.push_service import ACTIVITY_TOPIC, send_to_community
 from app.services.streak_service import streak_service
 
 
@@ -54,78 +62,102 @@ def _start_of_today() -> datetime:
 
 
 class SubmissionService:
-    async def submit(self, user: User, data: SubmissionCreate,
-                     notify: bool = True, refresh_streak: bool = True) -> SubmissionResult:
+    async def submit(self, user: User, data: SubmissionCreate, notify: bool = True) -> SubmissionResult:
         """Store one log. It belongs to the user: it counts this (global) week
         on the global board and on every group board the user is in."""
+        _, stored = await self._save(user, data.group_id, [data], note=data.note)
+        submission, name, new = stored[0]
+        if new and notify:
+            await self._announce(user, "New recitation logged",
+                                 f"{public_name(user)} completed {name} ×{data.count}")
+        return await self._result(user, submission.week_id, submission)
+
+    async def _save(self, user: User, source_id: uuid.UUID | None,
+                    items: list[SubmissionCreate] | list[BulkItem], note: str | None = None,
+                    ) -> tuple[WeeklySession, list[tuple[Submission, str, bool]]]:
+        """Store the logs and roll everything up once. All or nothing: any
+        error rolls the whole request back. Returns (submission, recitation
+        name, new?) per item; a repeated client_uuid gives the first one back
+        and counts nothing."""
         from app.services.community_service import community_service
         from app.services.weekly_service import weekly_service
 
         global_group = await community_service.get_or_create_global_group()
-        group_id = await self._source_group(user, data.group_id, global_group.id)
+        group_id = await self._source_group(user, source_id, global_group.id)
         week = await weekly_service.current()
 
-        # Idempotency: a repeated client_uuid returns the existing result.
-        if data.client_uuid:
-            existing = await submission_repository.find_by_client_uuid(
-                user.id, data.client_uuid
-            )
-            if existing is not None:
-                return await self._result(user, existing.week_id, existing)
-
-        recitation = await recitation_repository.get(data.recitation_id)
-        if recitation is None:
-            raise NotFoundError("Recitation not found")
-
-        submission = Submission(
-            group_id=group_id, week_id=week.id, user_id=user.id,
-            recitation_id=data.recitation_id, count=data.count, note=data.note,
-            client_uuid=data.client_uuid, created_by=user.id,
-        )
-        if await submission_repository.create_unique(submission) is None:
-            # Two requests with the same client_uuid raced past the check
-            # above; the other one won. Return its result, count nothing.
-            existing = await submission_repository.find_by_client_uuid(
-                user.id, data.client_uuid or ""
-            )
-            if existing is None:
-                raise ConflictError("Duplicate submission")
-            return await self._result(user, existing.week_id, existing)
+        await lock_user(user.id)
+        today = await submission_repository.sum_for_user_since_all_groups(user.id, _start_of_today())
+        stored: list[tuple[Submission, str, bool]] = []
+        added = 0
+        for item in items:
+            submission, name, new = await self._store(
+                user, item, group_id, global_group.id, week, today + added, note)
+            stored.append((submission, name, new))
+            if new:
+                added += item.count
+        if added == 0:
+            return week, stored                     # a retry: already counted
 
         # Roll-ups: atomic server-side increments (see repositories/counters).
-        await inc_user_lifetime(user.id, data.count)   # also refreshes user.lifetime_total
-        await inc_week(week.id, user.id, data.count)
-
-        await activity_repository.create(ActivityItem(
-            group_id=global_group.id, actor_id=user.id, type="submission.created",
-            text=f"{public_name(user)} completed {recitation.english_name} ×{data.count}",
-            payload={"recitation_id": str(recitation.id), "count": data.count},
-            created_by=user.id,
-        ))
-
-        if refresh_streak:
-            await streak_service.refresh(user)
-
-        await self._invalidate(user.id)
+        await inc_user_lifetime(user.id, added)     # also refreshes user.lifetime_total
+        await streak_service.refresh(user)
         try:
             from app.services.member_service import member_service
             await member_service.check_goals(user, week)
         except Exception:  # pragma: no cover - a push must never break a log
             logger.exception("goal check failed")
+        # Last: everyone's logs update this one row, so hold its lock briefly.
+        await inc_week(week.id, user.id, added)
+        await self._invalidate(user.id)
+        return week, stored
 
-        # Notify the whole community (single submissions only; bulk sends one
-        # summary push from submit_bulk to avoid spamming).
-        if notify:
-            try:
-                if await community_push_allowed(user):
-                    await send_to_community(
-                        "New recitation logged",
-                        f"{public_name(user)} completed {recitation.english_name} ×{data.count}",
-                    )
-            except Exception:  # pragma: no cover - push must never break a submit
-                pass
+    @staticmethod
+    async def _store(user: User, item: SubmissionCreate | BulkItem, group_id: uuid.UUID | None,
+                     feed_id: uuid.UUID, week: WeeklySession, today: int,
+                     note: str | None) -> tuple[Submission, str, bool]:
+        recitation = await recitation_repository.get(item.recitation_id)
+        name = recitation.english_name if recitation else "Recitation"
+        # Idempotency: a repeated client_uuid returns the existing log. Checked
+        # before the limits, so a retry never fails on what it already added.
+        if item.client_uuid:
+            existing = await submission_repository.find_by_client_uuid(user.id, item.client_uuid)
+            if existing is not None:
+                return existing, name, False
+        if recitation is None:
+            raise NotFoundError("Recitation not found")
+        if item.count > settings.SUBMISSION_MAX_COUNT:
+            raise ValidationAppError(
+                f"One log can be at most {settings.SUBMISSION_MAX_COUNT:,}.", code="log_too_large")
+        left = max(0, settings.SUBMISSION_MAX_PER_DAY - today)
+        if item.count > left:
+            raise ValidationAppError(
+                f"You can log up to {settings.SUBMISSION_MAX_PER_DAY:,} a day. "
+                f"You have {left:,} left today.", code="daily_limit")
 
-        return await self._result(user, week.id, submission)
+        submission = Submission(
+            group_id=group_id, week_id=week.id, user_id=user.id,
+            recitation_id=item.recitation_id, count=item.count, note=note,
+            client_uuid=item.client_uuid, created_by=user.id,
+        )
+        if await submission_repository.create_unique(submission) is None:
+            raise ConflictError("Duplicate submission")
+        await activity_repository.create(ActivityItem(
+            group_id=feed_id, actor_id=user.id, type="submission.created",
+            text=f"{public_name(user)} completed {name} ×{item.count}",
+            payload={"recitation_id": str(item.recitation_id), "count": item.count},
+            created_by=user.id,
+        ))
+        return submission, name, True
+
+    @staticmethod
+    async def _announce(user: User, title: str, text: str) -> None:
+        """Tell the community (sent after the log is saved)."""
+        try:
+            if await community_push_allowed(user):
+                await send_to_community(title, text, kind=ACTIVITY_TOPIC)
+        except Exception:  # pragma: no cover - a push must never break a log
+            logger.exception("community push failed")
 
     @staticmethod
     async def _source_group(user: User, group_id, global_id):
@@ -141,39 +173,28 @@ class SubmissionService:
 
     @staticmethod
     async def _invalidate(user_id) -> None:
-        from app.services.board_service import invalidate_boards_for
-        await cache.delete_prefix("dashboard:")
-        await cache.delete_prefix("leaderboard:")
-        await cache.delete_prefix(stats_cache_key(user_id))
-        await invalidate_boards_for(user_id)
+        """Clear the cached boards and stats once the change is saved (sooner,
+        someone could cache the old numbers again)."""
+        from app.services.board_service import board_prefixes_for
+        prefixes = ["dashboard:", stats_cache_key(user_id),
+                    *await board_prefixes_for(user_id)]
+
+        async def clear() -> None:
+            await cache.delete_prefixes(prefixes)
+
+        await after_commit(clear)
 
     async def submit_bulk(self, user: User, data: BulkSubmissionCreate) -> Totals:
-        last: SubmissionResult | None = None
-        total_count = 0
-        for item in data.items:
-            last = await self.submit(user, SubmissionCreate(
-                group_id=data.group_id, recitation_id=item.recitation_id,
-                count=item.count, client_uuid=item.client_uuid,
-            ), notify=False, refresh_streak=False)
-            total_count += item.count
-        assert last is not None
-        # Streak once for the whole batch; the totals then carry it.
-        streak = await streak_service.refresh(user)
-        last.totals.streak = streak.current
-
-        # One summary push for the whole batch.
-        try:
-            n = len(data.items)
-            if await community_push_allowed(user):
-                await send_to_community(
-                    "New recitations logged",
-                    f"{public_name(user)} logged {n} "
-                    f"{'recitation' if n == 1 else 'recitations'} (×{total_count}).",
-                )
-        except Exception:  # pragma: no cover
-            pass
-
-        return last.totals
+        _, stored = await self._save(user, data.group_id, data.items)
+        added = [s.count for s, _, new in stored if new]
+        if added:
+            # One summary push for the whole batch.
+            n = len(added)
+            await self._announce(
+                user, "New recitations logged",
+                f"{public_name(user)} logged {n} "
+                f"{'recitation' if n == 1 else 'recitations'} (×{sum(added)}).")
+        return await self._totals(user, stored[-1][0].week_id)
 
     async def recent_for_user(
         self, user: User, limit: int = 20

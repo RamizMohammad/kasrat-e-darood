@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
@@ -30,6 +31,7 @@ class UserOut(PublicUserOut):
     """A user as they see themselves, or as a super admin sees them."""
     email: str | None = None
     best_streak: int = 0
+    created_at: datetime | None = None      # "Member since" on the Me tab
     preferences: Preferences = Field(default_factory=Preferences)
 
     @field_validator("preferences", mode="before")

@@ -59,6 +59,12 @@ async def broadcast_islamic_quote() -> str:
     return "quote sent"
 
 
+async def nudge_streaks() -> str:
+    """In the evening: remind people whose streak ends tonight."""
+    from app.services.streak_service import streak_service
+    return f"nudged {await streak_service.nudge_at_risk()} people"
+
+
 # ------------------------------------------------------------ the schedule --
 
 @dataclass(frozen=True)
@@ -78,6 +84,12 @@ def daily_at(hour: int, minute: int, tz=None) -> Callable[[datetime], datetime]:
             t = t + timedelta(days=1)   # same wall-clock time tomorrow
         return t.astimezone(timezone.utc)
     return nxt
+
+
+def daily_at_hours(hours: tuple[int, ...], tz=None) -> Callable[[datetime], datetime]:
+    """On the hour, at each of these hours of the day in ``tz``."""
+    each = [daily_at(h, 0, tz) for h in hours]
+    return lambda now: min(nxt(now) for nxt in each)
 
 
 def every_minutes(step: int) -> Callable[[datetime], datetime]:
@@ -102,8 +114,9 @@ def every_hours(step: int) -> Callable[[datetime], datetime]:
 
 JOBS: tuple[Job, ...] = (
     Job("purge_expired_tokens", 834250201, purge_expired_tokens, daily_at(3, 17)),
-    Job("broadcast_islamic_quote", 834250202, broadcast_islamic_quote, every_hours(4)),
+    Job("broadcast_islamic_quote", 834250202, broadcast_islamic_quote, daily_at_hours((8, 13, 18), clock.tz())),
     Job("update_streaks", 834250203, update_streaks, daily_at(0, 5, clock.tz())),
+    Job("nudge_streaks", 834250205, nudge_streaks, daily_at(20, 30, clock.tz())),
     Job("close_week_if_due", 834250204, close_week_if_due, every_minutes(5)),
 )
 

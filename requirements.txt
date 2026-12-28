@@ -1,7 +1,11 @@
 # --- Web framework ---
-fastapi==0.115.6
+# Newer FastAPI ends "yield" dependencies AFTER the response unless they say
+# scope="function". Depends(use_db, scope="function") relies on that: without
+# it a phone could hear "saved" before (or without) the commit. Keep it.
+fastapi==0.169.1
+starlette==1.11.2
 uvicorn[standard]==0.34.0
-pydantic==2.10.4
+pydantic==2.14.4
 pydantic-settings==2.7.1
 # --- Database ---
 sqlalchemy[asyncio]==2.0.36
@@ -10,15 +14,12 @@ alembic==1.14.0
 # --- Cache ---
 redis==5.2.1
 # --- Auth ---
-PyJWT==2.10.1
+PyJWT==2.15.1
+cryptography==51.0.1
 firebase-admin==6.6.0
 # --- Google Sign-In (verify Google ID tokens) ---
 google-auth==2.38.0
-requests==2.32.3
+requests==2.34.2
 # --- Logging / utils ---
 loguru==0.7.3
-python-multipart==0.0.20
-# --- Testing ---
-pytest==8.3.4
-pytest-asyncio==0.25.2
-httpx==0.28.1
+python-multipart==0.0.37

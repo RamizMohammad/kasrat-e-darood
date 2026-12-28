@@ -14,7 +14,7 @@ Swagger UI: http://localhost:8000/docs
 ## Quick start (local)
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # Python 3.11+
 cp .env.example .env          # set DATABASE_URL
 uvicorn app.main:app --reload # applies migrations on startup
 python -m scripts_seed        # seed the global recitation library
@@ -136,7 +136,7 @@ personal notices (requests, decisions, role changes). A group's weekly goal
 pushes "goal reached" once per week. Paged lists return `X-Next-Cursor`.
 **Scheduled jobs** (in-process, `app/tasks/scheduler.py`): nightly cleanup of
 expired tokens/codes, streak reset at 00:05 IST for users who missed a day,
-the week close check every 5 minutes, and a quote push every 4 hours. No
+the week close check every 5 minutes, and a quote push three times a day, a streak nudge in the evening. No
 Celery worker or beat.
 **Scaffolded for extension:**
 statistics/achievements/goals/notifications/announcements modules — add a

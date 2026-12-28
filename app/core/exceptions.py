@@ -59,7 +59,7 @@ class TooManyError(AppError):
 
 
 class ValidationAppError(AppError):
-    status_code = status.HTTP_422_UNPROCESSABLE_ENTITY
+    status_code = 422
     code = "validation_error"
 
 
@@ -87,7 +87,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             msg = str(err.get("msg", "invalid"))
             parts.append(f"{where}: {msg}" if where else msg)
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             content=_envelope("validation_error", "; ".join(parts) or "Invalid request"),
         )
 

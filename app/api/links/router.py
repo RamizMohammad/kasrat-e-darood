@@ -19,7 +19,7 @@ from app.database.postgres import use_db
 from app.services.group_service import invite_link
 from app.services.join_service import join_service
 
-router = APIRouter(include_in_schema=False, dependencies=[Depends(use_db)])
+router = APIRouter(include_in_schema=False, dependencies=[Depends(use_db, scope="function")])
 
 _CODE_RE = re.compile(r"^[A-Za-z0-9]{4,12}$")
 

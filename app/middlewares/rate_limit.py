@@ -72,7 +72,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     window = 60
 
     async def dispatch(self, request: Request, call_next) -> Response:
-        path = request.url.path
+        path = request.scope["path"]     # what routing uses; url.path depends on the Host header
         if path in _EXEMPT:
             return await call_next(request)
         bucket, limit = limit_for(path)
