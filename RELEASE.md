@@ -10,14 +10,15 @@ needs the new server.
 - [ ] `./ops/backup.sh` just ran, and `./ops/restore_test.sh` restored it.
 - [ ] `.env` on the server: `APP_ENV=production`, `DEBUG=false`,
       `FIREBASE_CREDENTIALS_FILE=conf/firebase.json`, no `ANDROID_CERT_SHA256` line.
-- [ ] `conf/firebase.json` is on the server and readable by the container (uid 10001).
+- [ ] `conf/firebase.json` (or the path in `FIREBASE_KEY_PATH`) is on the server, is a **file** and
+      not a folder, says `"type": "service_account"`, and is readable by the container (uid 10001).
 
 **Deploy**
 ```bash
 docker tag kasrat-backend:latest kasrat-backend:previous    # the way back
 git pull
 docker compose up -d --build
-docker compose logs -f --tail=50 api                        # "Noor API is up"
+docker compose logs -f --tail=50 api                        # "Firebase Admin initialized", "Noor API is up"
 ```
 nginx, when `conf/kasrat-darood.conf` changed: copy it, `nginx -t`, reload.
 

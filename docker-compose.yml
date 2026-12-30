@@ -18,8 +18,17 @@ services:
     command: sh -c 'alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8010 --no-server-header --no-access-log'
     expose: ["8010"]
     # The Firebase key is mounted, not copied into the image (.dockerignore).
+    # Written the long way on purpose: with the short "a:b" form Docker makes an
+    # empty FOLDER called firebase.json when the file is missing. This way the
+    # container doesn't start and says which path is missing.
+    # FIREBASE_KEY_PATH in .env: where the key is on this server, when not in ./conf.
     volumes:
-      - ./conf/firebase.json:/code/conf/firebase.json:ro
+      - type: bind
+        source: ${FIREBASE_KEY_PATH:-./firebase.json}
+        target: /code/conf/firebase.json
+        read_only: true
+        bind:
+          create_host_path: false
     networks: [proxy_network]
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8010/health"]
