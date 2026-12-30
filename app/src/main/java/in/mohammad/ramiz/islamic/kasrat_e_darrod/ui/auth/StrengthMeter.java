@@ -30,17 +30,16 @@ final class StrengthMeter {
             int score = PasswordStrength.longEnough(pw) ? PasswordStrength.score(pw) : 0;
             int text, color;
             switch (score) {
-                case 3: text = R.string.pw_strength_3; color = R.color.sage; break;
-                case 2: text = R.string.pw_strength_2; color = R.color.amber; break;
-                case 1: text = R.string.pw_strength_1; color = R.color.brick; break;
-                default: text = R.string.pw_strength_0; color = R.color.brick; break;
+                case 3: text = R.string.pw_strength_3; color = R.color.d_accent; break;
+                case 2: text = R.string.pw_strength_2; color = R.color.d_flame; break;
+                case 1: text = R.string.pw_strength_1; color = R.color.d_error; break;
+                default: text = R.string.pw_strength_0; color = R.color.d_error; break;
             }
             int c = ContextCompat.getColor(input.getContext(), color);
             bar.setProgressCompat(Math.max(score, 1), true);
             bar.setIndicatorColor(c);
-            bar.setTrackColor(ContextCompat.getColor(input.getContext(), R.color.hairline));
+            bar.setTrackColor(ContextCompat.getColor(input.getContext(), R.color.d_line));
             label.setText(text);
-            label.setTextColor(c);
         }));
     }
 }

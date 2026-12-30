@@ -1,19 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Board row (Stitch ranks_teal): rank (Fraunces label-sm, warm grey) · 32dp avatar · name
-     (body-md) … movement ("↑2", teal) · total (Fraunces body-md). BoardAdapter gives list rows
-     their card segment (top / middle / bottom); RankRows gives the pinned copy its teal-soft plate. -->
+<!-- One person on a board: place, picture, name, moved up or down, total. RankRows fills it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rank_row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/k_page_margin"
     android:background="@drawable/bg_k_row_mid"
     android:gravity="center_vertical"
-    android:minHeight="60dp"
+    android:minHeight="64dp"
     android:orientation="horizontal"
     android:paddingHorizontal="16dp"
-    android:paddingVertical="14dp">
+    android:paddingVertical="10dp">
 
     <TextView
         android:id="@+id/rank_number"
@@ -27,8 +24,8 @@
 
     <FrameLayout
         android:id="@+id/rank_avatar_frame"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_marginStart="12dp"
         android:background="@drawable/bg_k_avatar_disc"
         android:padding="1dp">
@@ -48,7 +45,7 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.K.BodyMd"
+        android:textAppearance="@style/TextAppearance.D.BodyStrong"
         android:textColor="@color/text_primary"
         tools:text="Khadija" />
 
@@ -80,6 +77,6 @@
         android:layout_marginStart="10dp"
         android:textAppearance="@style/TextAppearance.K.SerifLabel"
         android:textColor="@color/text_primary"
-        android:textSize="15sp"
+        android:textSize="16sp"
         tools:text="29,410" />
 </LinearLayout>

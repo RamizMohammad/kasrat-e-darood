@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A day of the week on Me: gold when you recited, a ring when not. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true"><shape android:shape="oval"><solid android:color="@color/d_gold" /></shape></item>
+    <item><shape android:shape="oval"><solid android:color="@color/d_ground" /><stroke android:width="2dp" android:color="@color/d_bead_off" /></shape></item>
+</selector>

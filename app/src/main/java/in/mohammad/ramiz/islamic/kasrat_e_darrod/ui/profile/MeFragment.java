@@ -1,15 +1,13 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.profile;
 
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch;
-
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -27,343 +25,297 @@ import androidx.fragment.app.Fragment;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.time.format.TextStyle;
 import java.time.temporal.TemporalAdjusters;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.avatar.AvatarStudioActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AuraAvatarView;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KHeatmapView;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.notifications.NotificationsActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.ChoiceSheet;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SettingRows;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.help.HelpActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.library.ChooseDaroodActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.settings.Languages;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.settings.SettingsActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Numbers;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Phase 7a · Me (Stitch me_teal). The numbers come from one call, GET /statistics/me, so
- * they always agree; "Member since" from GET /auth/me and the Circles count from
- * GET /groups/mine. The last answers are kept on the phone, so the tab opens with your
- * numbers at once and refreshes behind them; a log or undo elsewhere marks them stale.
- * Tapping the avatar opens the avatar studio.
+ * Me: my name and picture, days in a row with this week, three numbers, and the way to
+ * everything that isn't a tab. The saved copy shows at once; counts still waiting on this
+ * phone are added, as on Home.
  */
 public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
 
     static final String PREFS = "kasrat_me";
-    private static final String KEY_STATS = "stats", KEY_SINCE = "since", KEY_CIRCLES = "circles";
+    private static final String SINCE = "since:";
 
-    private View root;
+    @Nullable private View root;
     private SwipeRefreshLayout refresh;
     @Nullable private dto.MyStats stats;
-    private int loadedAtVersion = -1;
+    private int loading;
 
-    private final ActivityResultLauncher<Intent> avatarStudio = registerForActivityResult(
+    private final ActivityResultLauncher<Intent> studio = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() != android.app.Activity.RESULT_OK || result.getData() == null) return;
-                String spec = result.getData().getStringExtra(AvatarStudioActivity.EXTRA_SPEC);
-                if (spec != null) saveAvatar(spec);
+                String spec = result.getResultCode() != Activity.RESULT_OK || result.getData() == null ? null
+                        : result.getData().getStringExtra(AvatarStudioActivity.EXTRA_SPEC);
+                if (spec != null) EditMe.picture(requireContext(), spec, ok -> {
+                    if (root == null) return;
+                    if (ok) identity();
+                    else Snackbar.make(root, R.string.onb_avatar_failed, Snackbar.LENGTH_LONG)
+                            .setAnchorView(requireActivity().findViewById(R.id.bottom_bar)).show();
+                });
             });
 
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_me, container, false);
-    }
+    public MeFragment() { super(R.layout.fragment_me); }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         root = view;
         EdgeInsets.padTop(view.findViewById(R.id.me_hero));
         refresh = view.findViewById(R.id.me_refresh);
-        refresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.amber));
-        refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(requireContext(), R.color.surface_lowest));
-        refresh.setOnRefreshListener(this::load);
-        view.findViewById(R.id.me_retry).setOnClickListener(v -> load());
-        view.findViewById(R.id.me_avatar).setOnClickListener(v -> openAvatarStudio());
+        refresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.d_accent));
+        refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(requireContext(), R.color.d_fill));
+        refresh.setOnRefreshListener(() -> load(true));
+        view.findViewById(R.id.me_retry).setOnClickListener(v -> load(true));
+        view.findViewById(R.id.me_hero).setOnClickListener(v -> editMe());
         if (getActivity() instanceof MainActivity) onNavSpace(((MainActivity) getActivity()).navSpace());
-
-        bindIdentity();
-        bindMenu();
-        bindHeatListener();
-        bindCircles(prefs().getInt(KEY_CIRCLES + ":" + uid(), -1));
-        dto.MyStats cached = readCache();
-        if (cached != null) bind(cached);
-        else bindWeek(null);
+        week(null);
         if (savedInstanceState == null) Motion.enterStack(view.findViewById(R.id.me_column));
     }
 
     @Override
     public void onNavSpace(int px) {
-        View scroll = root == null ? null : root.findViewById(R.id.me_scroll);
-        if (scroll == null) return;
-        scroll.setPadding(scroll.getPaddingLeft(), scroll.getPaddingTop(), scroll.getPaddingRight(),
-                px + (int) (16 * getResources().getDisplayMetrics().density));
+        if (root != null) root.findViewById(R.id.me_scroll).setPadding(0, 0, 0, px);
+    }
+
+    @Override
+    public void onDestroyView() {
+        root = null;
+        super.onDestroyView();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        bindIdentity();
-        // Reload when anything was logged or undone since we last loaded.
-        if (loadedAtVersion != Totals.version()) load();
+        identity();
+        menu();                                      // the reminder's time and the language may have changed
+        load(false);
     }
 
     // ── Loading ─────────────────────────────────────────────────────────────
 
-    private void load() {
-        int version = Totals.version();
-        ApiClient.get(requireContext()).myStats().enqueue(new Callback<dto.MyStats>() {
+    private void load(boolean force) {
+        Context app = requireContext().getApplicationContext();
+        loading = 2;
+        Cached.load(getViewLifecycleOwner(), app, Prefetch.MY_STATS, dto.MyStats.class, Cached.FRESH_SHORT, force,
+                () -> ApiClient.get(app).myStats(), new Cached.Result<dto.MyStats>() {
+                    @Override
+                    public void onData(@NonNull dto.MyStats data, boolean fromCache) {
+                        stats = data;
+                        numbers();
+                    }
+
+                    @Override
+                    public void onError(boolean hadCache, boolean offline) {
+                        if (root != null && stats == null) Motion.show(root.findViewById(R.id.me_error));
+                    }
+
+                    @Override public void onDone() { done(); }
+                });
+        Cached.load(getViewLifecycleOwner(), app, Prefetch.MY_GROUPS, new TypeToken<List<dto.MyGroup>>() { }.getType(),
+                Cached.FRESH_SHORT, force, () -> ApiClient.get(app).myGroups(), new Cached.Result<List<dto.MyGroup>>() {
+                    @Override
+                    public void onData(@NonNull List<dto.MyGroup> data, boolean fromCache) {
+                        int n = 0;
+                        for (dto.MyGroup g : data) if (!g.isGlobal) n++;
+                        put(R.id.me_circles, Numbers.format(n));
+                    }
+
+                    @Override public void onDone() { done(); }
+                });
+        since(app);
+    }
+
+    private void done() {
+        if (--loading <= 0 && root != null) refresh.setRefreshing(false);
+    }
+
+    /** When the account was made: asked once, it never changes. */
+    private void since(@NonNull Context app) {
+        String user = new TokenStore(app).userId();
+        if (user == null || prefs(app).contains(SINCE + user)) return;
+        ApiClient.get(app).me().enqueue(new Callback<dto.UserDto>() {
             @Override
-            public void onResponse(@NonNull Call<dto.MyStats> call, @NonNull Response<dto.MyStats> r) {
-                if (!isAdded()) return;
-                refresh.setRefreshing(false);
-                if (r.isSuccessful() && r.body() != null) {
-                    loadedAtVersion = version;
-                    root.findViewById(R.id.me_error).setVisibility(View.GONE);
-                    writeCache(r.body());
-                    bind(r.body());
-                } else if (stats == null) {
-                    root.findViewById(R.id.me_error).setVisibility(View.VISIBLE);
-                }
+            public void onResponse(@NonNull Call<dto.UserDto> c, @NonNull Response<dto.UserDto> r) {
+                if (r.body() == null || r.body().createdAt == null) return;
+                prefs(app).edit().putString(SINCE + user, r.body().createdAt).apply();
+                if (root != null) identity();
             }
 
             @Override
-            public void onFailure(@NonNull Call<dto.MyStats> call, @NonNull Throwable t) {
-                if (!isAdded()) return;
-                refresh.setRefreshing(false);
-                if (stats == null) root.findViewById(R.id.me_error).setVisibility(View.VISIBLE);
-            }
-        });
-        ApiClient.get(requireContext()).myGroups().enqueue(new Callback<List<dto.MyGroup>>() {
-            @Override
-            public void onResponse(@NonNull Call<List<dto.MyGroup>> call, @NonNull Response<List<dto.MyGroup>> r) {
-                if (!isAdded() || !r.isSuccessful() || r.body() == null) return;
-                ApiCache.put(requireContext(), Prefetch.MY_GROUPS, r.body());
-                int n = 0;
-                for (dto.MyGroup g : r.body()) if (!g.isGlobal) n++;
-                prefs().edit().putInt(KEY_CIRCLES + ":" + uid(), n).apply();
-                bindCircles(n);
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<List<dto.MyGroup>> call, @NonNull Throwable t) { }
-        });
-        if (prefs().getString(KEY_SINCE + ":" + uid(), null) == null) {
-            ApiClient.get(requireContext()).me().enqueue(new Callback<dto.UserDto>() {
-                @Override
-                public void onResponse(@NonNull Call<dto.UserDto> call, @NonNull Response<dto.UserDto> r) {
-                    if (!isAdded() || !r.isSuccessful() || r.body() == null || r.body().createdAt == null) return;
-                    prefs().edit().putString(KEY_SINCE + ":" + uid(), r.body().createdAt).apply();
-                    bindIdentity();
-                }
-
-                @Override
-                public void onFailure(@NonNull Call<dto.UserDto> call, @NonNull Throwable t) { }
-            });
-        }
-    }
-
-    // ── Binding ─────────────────────────────────────────────────────────────
-
-    private void bind(@NonNull dto.MyStats s) {
-        stats = s;
-        TextView streak = root.findViewById(R.id.me_streak);
-        streak.setText(getResources().getQuantityString(R.plurals.me_k_days, s.currentStreak, s.currentStreak));
-        TextView label = root.findViewById(R.id.me_streak_label);
-        label.setText(s.currentStreak > 0 ? R.string.me_k_active_streak : R.string.me_k_log_to_start);
-        ((TextView) root.findViewById(R.id.me_lifetime)).setText(Numbers.format(s.lifetime));
-        ((TextView) root.findViewById(R.id.me_week_total)).setText(Numbers.format(s.week));
-        ((TextView) root.findViewById(R.id.me_best)).setText(Numbers.format(Math.max(s.bestStreak, s.currentStreak)));
-        bindWeek(s.days);
-        KHeatmapView heat = root.findViewById(R.id.me_heatmap);
-        heat.setDays(s.days);
-        ((TextView) root.findViewById(R.id.me_heat_total)).setText(
-                getString(R.string.me_k_heat_total, Numbers.format(heat.total())));
-        ((TextView) root.findViewById(R.id.me_heat_readout)).setText(
-                getString(R.string.me_k_heat_readout, Numbers.format(heat.activeDays())));
-    }
-
-    /** Tap a day on the heat map: "Wed, 3 Dec · 120 darood". */
-    private void bindHeatListener() {
-        KHeatmapView heat = root.findViewById(R.id.me_heatmap);
-        heat.setListener((day, total) -> {
-            in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics.tick(requireContext());
-            Locale loc = getResources().getConfiguration().getLocales().get(0);
-            String when = day.format(DateTimeFormatter.ofPattern("EEE, d MMM", loc));
-            ((TextView) root.findViewById(R.id.me_heat_readout)).setText(
-                    getString(R.string.me_k_heat_day, when, Numbers.format(total)));
+            public void onFailure(@NonNull Call<dto.UserDto> c, @NonNull Throwable t) { }
         });
     }
 
-    private void bindCircles(int n) {
-        ((TextView) root.findViewById(R.id.me_circles)).setText(n < 0 ? "—" : Numbers.format(n));
+    // ── What is on the screen ───────────────────────────────────────────────
+
+    private void put(int id, @NonNull String text) {
+        if (root != null) ((TextView) root.findViewById(id)).setText(text);
     }
 
-    /** M T W T F S S: teal where you logged, today ringed, the rest ivory. */
-    private void bindWeek(@Nullable List<dto.DayTotal> days) {
-        LinearLayout week = root.findViewById(R.id.me_week);
-        week.removeAllViews();
-        Set<LocalDate> logged = new HashSet<>();
-        if (days != null) {
-            for (dto.DayTotal d : days) {
+    private void numbers() {
+        dto.MyStats s = stats;
+        if (root == null || s == null) return;
+        root.findViewById(R.id.me_error).setVisibility(View.GONE);
+        OfflineStore.Waiting waiting = OfflineStore.get(requireContext()).waiting();
+        boolean today = s.today > 0 || waiting.today() > 0;
+        // The server doesn't know yet about a day that is only on this phone.
+        int row = s.today == 0 && waiting.today() > 0 ? s.currentStreak + 1 : s.currentStreak;
+        put(R.id.me_streak, Numbers.format(row));
+        put(R.id.me_streak_label, getResources().getQuantityString(R.plurals.m_in_a_row, row));
+        int best = Math.max(s.bestStreak, row);
+        put(R.id.me_best, best == 0 ? getString(R.string.me_k_log_to_start)
+                : getString(R.string.m_best, getResources().getQuantityString(R.plurals.me_k_days, best, best)));
+        put(R.id.me_week_total, Numbers.format(s.week + waiting.total));
+        put(R.id.me_lifetime, Numbers.format(s.lifetime + waiting.total));
+        Set<LocalDate> days = new HashSet<>();
+        if (s.days != null) {
+            for (dto.DayTotal d : s.days) {
                 try {
-                    if (d.total > 0) logged.add(LocalDate.parse(d.date));
+                    if (d.total > 0) days.add(LocalDate.parse(d.date));
                 } catch (RuntimeException ignored) { }
             }
         }
-        LocalDate today = LocalDate.now();
-        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        if (today) days.add(LocalDate.now());
+        week(days);
+    }
+
+    /** Monday to Sunday: gold with a tick where you recited. */
+    private void week(@Nullable Set<LocalDate> done) {
+        if (root == null) return;
+        LinearLayout box = root.findViewById(R.id.me_week);
+        box.removeAllViews();
+        Context ctx = requireContext();
+        LocalDate today = LocalDate.now(), monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         Locale loc = getResources().getConfiguration().getLocales().get(0);
-        int teal = ContextCompat.getColor(requireContext(), R.color.nz_sun);
-        int grey = ContextCompat.getColor(requireContext(), R.color.text_muted);
-        float d = getResources().getDisplayMetrics().density;
+        float dp = getResources().getDisplayMetrics().density;
         for (int i = 0; i < 7; i++) {
             LocalDate day = monday.plusDays(i);
-            boolean isToday = day.equals(today), done = logged.contains(day);
-            LinearLayout col = new LinearLayout(requireContext());
+            boolean isToday = day.equals(today), did = done != null && done.contains(day);
+            LinearLayout col = new LinearLayout(ctx);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setGravity(Gravity.CENTER_HORIZONTAL);
-            View dot = new View(requireContext());
-            dot.setBackgroundResource(isToday ? (done ? R.drawable.bg_k_wdot_today : R.drawable.bg_k_wdot_today_empty)
-                    : done ? R.drawable.bg_k_wdot_done : R.drawable.bg_k_wdot_empty);
-            col.addView(dot, new LinearLayout.LayoutParams((int) (28 * d), (int) (28 * d)));
-            TextView t = new TextView(requireContext());
-            t.setTextAppearance(R.style.TextAppearance_K_LabelSm);
-            t.setTextColor(isToday ? teal : grey);
-            String full = day.getDayOfWeek().getDisplayName(TextStyle.FULL, loc);
+            ImageView dot = new ImageView(ctx);
+            dot.setBackgroundResource(R.drawable.bg_d_day);
+            dot.setSelected(did);
+            int pad = Math.round(8 * dp);
+            dot.setPadding(pad, pad, pad, pad);
+            if (did) {
+                dot.setImageResource(R.drawable.ic_d_check);
+                dot.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.d_on_gold)));
+            }
+            int size = Math.round(36 * dp);
+            col.addView(dot, new LinearLayout.LayoutParams(size, size));
+            TextView t = new TextView(ctx);
+            t.setTextAppearance(R.style.TextAppearance_D_Nav);
+            t.setTextColor(ContextCompat.getColor(ctx, isToday ? R.color.d_text : R.color.d_text2));
             t.setText(day.getDayOfWeek().getDisplayName(TextStyle.NARROW, loc));
-            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            tl.topMargin = (int) (4 * d);
-            col.addView(t, tl);
-            col.setContentDescription(getString(isToday ? (done ? R.string.me_k_day_today_done : R.string.me_k_day_today)
-                    : done ? R.string.me_k_day_done : day.isAfter(today) ? R.string.me_k_day_upcoming : R.string.me_k_day_missed, full));
-            week.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            t.setPadding(0, Math.round(6 * dp), 0, 0);
+            col.addView(t);
+            String full = day.getDayOfWeek().getDisplayName(TextStyle.FULL, loc);
+            col.setContentDescription(getString(isToday ? (did ? R.string.me_k_day_today_done : R.string.me_k_day_today)
+                    : did ? R.string.me_k_day_done : day.isAfter(today) ? R.string.me_k_day_upcoming : R.string.me_k_day_missed, full));
+            box.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         }
     }
 
-    private void bindIdentity() {
+    private void identity() {
         if (root == null) return;
         TokenStore store = new TokenStore(requireContext());
-        String name = store.userName();
-        ((TextView) root.findViewById(R.id.me_name)).setText(
-                TextUtils.isEmpty(name) ? getString(R.string.home_friend) : name);
+        String name = TextUtils.isEmpty(store.userName()) ? getString(R.string.home_friend) : store.userName();
+        put(R.id.me_name, name);
+        root.findViewById(R.id.me_hero).setContentDescription(getString(R.string.m_change_cd, name));
         ((AuraAvatarView) root.findViewById(R.id.me_avatar))
                 .setAvatar(store.avatar() != null ? store.avatar() : store.photoUrl());
         TextView since = root.findViewById(R.id.me_since);
-        String iso = prefs().getString(KEY_SINCE + ":" + uid(), null);
-        String text = null;
-        if (iso != null) {
+        String iso = prefs(requireContext()).getString(SINCE + store.userId(), null);
+        since.setVisibility(View.GONE);
+        if (iso == null) return;
+        try {
+            Locale loc = getResources().getConfiguration().getLocales().get(0);
+            since.setText(getString(R.string.me_k_since,
+                    OffsetDateTime.parse(iso).format(DateTimeFormatter.ofPattern("MMMM yyyy", loc))));
+            since.setVisibility(View.VISIBLE);
+        } catch (RuntimeException ignored) { }
+    }
+
+    private void menu() {
+        if (root == null) return;
+        LinearLayout box = root.findViewById(R.id.me_menu);
+        box.removeAllViews();
+        Context ctx = requireContext();
+        AppPrefs prefs = new AppPrefs(ctx);
+        String reminder = getString(R.string.set_k_off);
+        if (prefs.reminderOn()) {
             try {
-                Locale loc = getResources().getConfiguration().getLocales().get(0);
-                text = getString(R.string.me_k_since, OffsetDateTime.parse(iso)
-                        .format(DateTimeFormatter.ofPattern("MMM yyyy", loc)));
+                reminder = LocalTime.parse(prefs.reminderTime()).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
             } catch (RuntimeException ignored) { }
         }
-        java.util.Date now = new java.util.Date();
-        String hijri = in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Dates.hijriMonthName(now) + " "
-                + getString(R.string.home_hijri_year, in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Dates.hijriYear(now));
-        text = text == null ? hijri : getString(R.string.me_k_identity, hijri, text);
-        since.setText(text);
-        since.setVisibility(View.VISIBLE);
-        since.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).openTab(MainActivity.TAB_CALENDAR);
-        });
+        line(box, R.drawable.ic_d_history, R.string.d_tile_history, null, () -> new Intent(ctx, HistoryActivity.class));
+        line(box, R.drawable.ic_d_report, R.string.m_report, null, () -> new Intent(ctx, WeekReportActivity.class));
+        line(box, R.drawable.ic_d_heart, R.string.m_favourites, null, () -> ChooseDaroodActivity.open(ctx));
+        line(box, R.drawable.ic_d_bell, R.string.d_tile_reminders, reminder, () -> SettingsActivity.reminders(ctx));
+        SettingRows.line(box, R.drawable.ic_d_globe, getString(R.string.set_k_language), null,
+                getString(Languages.name(ctx)), v -> Languages.pick(ctx));
+        line(box, R.drawable.ic_d_settings, R.string.m_settings, null, () -> new Intent(ctx, SettingsActivity.class));
+        line(box, R.drawable.ic_d_help, R.string.m_help, null, () -> new Intent(ctx, HelpActivity.class));
     }
 
-    // ── Menu ────────────────────────────────────────────────────────────────
-
-    private void bindMenu() {
-        LinearLayout menu = root.findViewById(R.id.me_menu);
-        menu.removeAllViews();
-        addRow(menu, R.drawable.ic_ph_clock_counter_clockwise, R.string.me_k_history,
-                v -> startActivity(new Intent(requireContext(), SubmissionsActivity.class)));
-        addRow(menu, R.drawable.ic_ph_chart_line_up, R.string.me_k_reports,
-                v -> startActivity(new Intent(requireContext(), WeekReportActivity.class)));
-        addRow(menu, R.drawable.ic_ph_bell, R.string.me_k_notifications,
-                v -> startActivity(new Intent(requireContext(), NotificationsActivity.class)));
-        addRow(menu, R.drawable.ic_ph_gear, R.string.me_k_settings,
-                v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
+    private void line(@NonNull LinearLayout box, @DrawableRes int icon, @StringRes int label, @Nullable String value,
+                      @NonNull Supplier<Intent> to) {
+        SettingRows.line(box, icon, getString(label), null, value, v -> startActivity(to.get()));
     }
 
-    private void addRow(@NonNull LinearLayout parent, @DrawableRes int icon, @StringRes int label,
-                        @NonNull View.OnClickListener click) {
-        View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_k_icon_row, parent, false);
-        ((ImageView) row.findViewById(R.id.row_icon)).setImageResource(icon);
-        ((TextView) row.findViewById(R.id.row_label)).setText(label);
-        row.setOnClickListener(click);
-        parent.addView(row);
+    private void editMe() {
+        Context ctx = requireContext();
+        Haptics.tick(ctx);
+        ChoiceSheet.with(ctx).title(R.string.m_change)
+                .option(R.drawable.ic_d_user, getString(R.string.m_picture), null, false, () -> studio.launch(
+                        AvatarStudioActivity.intent(ctx, new TokenStore(ctx).avatar(), false)))
+                .option(R.drawable.ic_d_pencil, getString(R.string.m_name), null, false,
+                        () -> EditMe.name(requireActivity(), this::identity))
+                .show();
     }
-
-    private void openAvatarStudio() {
-        avatarStudio.launch(AvatarStudioActivity.intent(requireContext(),
-                new TokenStore(requireContext()).avatar(), false));
-    }
-
-    private void saveAvatar(@NonNull String spec) {
-        Context app = requireContext().getApplicationContext();
-        ApiClient.get(app).updateMe(dto.UserUpdateRequest.avatar(spec)).enqueue(new Callback<dto.UserDto>() {
-            @Override
-            public void onResponse(@NonNull Call<dto.UserDto> call, @NonNull Response<dto.UserDto> r) {
-                if (r.isSuccessful()) {
-                    new TokenStore(app).setAvatar(spec);
-                    if (isAdded()) bindIdentity();
-                } else if (isAdded()) {
-                    snack(R.string.onb_avatar_failed);
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<dto.UserDto> call, @NonNull Throwable t) {
-                if (isAdded()) snack(R.string.onb_avatar_failed);
-            }
-        });
-    }
-
-    private void snack(@StringRes int text) {
-        Snackbar s = Snackbar.make(root, text, Snackbar.LENGTH_LONG);
-        View bar = requireActivity().findViewById(R.id.bottom_bar);
-        if (bar != null) s.setAnchorView(bar);
-        s.show();
-    }
-
-    // ── Saved copy ──────────────────────────────────────────────────────────
 
     @NonNull
-    private SharedPreferences prefs() {
-        return requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
-
-    @Nullable
-    private String uid() {
-        return new TokenStore(requireContext()).userId();
-    }
-
-    @Nullable
-    private dto.MyStats readCache() {
-        return ApiCache.get(requireContext(), Prefetch.MY_STATS, dto.MyStats.class);
-    }
-
-    private void writeCache(@NonNull dto.MyStats s) {
-        ApiCache.put(requireContext(), Prefetch.MY_STATS, s);
+    private static SharedPreferences prefs(@NonNull Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 }

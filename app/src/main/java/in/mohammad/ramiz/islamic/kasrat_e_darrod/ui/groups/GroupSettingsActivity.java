@@ -21,7 +21,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -30,12 +29,14 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 
 import java.util.List;
-import java.util.Locale;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupColourPicker;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupLook;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.HiddenPeople;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
@@ -44,6 +45,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AuraAvatarView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.ChoiceSheet;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupAvatarView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KasratDialog;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.PersonSheet;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.PopMenu;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Numbers;
@@ -180,7 +182,7 @@ public class GroupSettingsActivity extends BaseActivity {
         View emblem = row(card, R.string.circle_emblem, true, null, null, v -> editEmblem());
         GroupAvatarView av = emblem.findViewById(R.id.row_emblem);
         av.setVisibility(View.VISIBLE);
-        av.setGroup(g.avatar, g.id, g.isGlobal);
+        av.setGroup(g.avatar, g.id, g.name);
         row(card, R.string.circles_name_label, true, null, g.name, v -> editText(true));
         boolean hasDesc = g.description != null && !g.description.isEmpty();
         View desc = row(card, R.string.circles_desc_label, true, null,
@@ -219,15 +221,14 @@ public class GroupSettingsActivity extends BaseActivity {
         if (group == null) return;
         BottomSheetDialog d = new BottomSheetDialog(this);
         View v = LayoutInflater.from(this).inflate(R.layout.sheet_k_emblem, null, false);
-        GroupAvatarPicker picker = v.findViewById(R.id.emblem_picker);
-        GroupAvatarView.Spec start = GroupAvatarView.Spec.of(group.avatar, group.id);
-        picker.setSpec(start);
+        GroupColourPicker picker = v.findViewById(R.id.emblem_picker);
+        int start = GroupLook.colour(group.avatar, group.id);
+        picker.pick(start);
         v.findViewById(R.id.emblem_save).setOnClickListener(x -> {
-            String a = picker.spec().encode();
             d.dismiss();
-            if (a.equals(start.encode())) return;
+            if (picker.picked() == start) return;
             JsonObject p = new JsonObject();
-            p.addProperty("avatar", a);
+            p.addProperty("avatar", GroupLook.code(picker.picked()));
             patch(p);
         });
         d.setContentView(v);
@@ -548,10 +549,11 @@ public class GroupSettingsActivity extends BaseActivity {
     private void addMember(@NonNull LinearLayout card, @NonNull dto.Member m, int index) {
         if (m.user == null) return;
         View row = LayoutInflater.from(this).inflate(R.layout.item_k_member_row, card, false);
+        boolean hidden = HiddenPeople.has(this, m.user.id);
         ((AuraAvatarView) row.findViewById(R.id.mem_avatar))
-                .setAvatar(m.user.avatar != null ? m.user.avatar : m.user.photoUrl);
+                .setAvatar(hidden ? null : m.user.avatar != null ? m.user.avatar : m.user.photoUrl);
         boolean self = m.user.id != null && m.user.id.equals(me);
-        String name = m.user.displayName != null ? m.user.displayName : getString(R.string.ranks_hidden_name);
+        String name = !hidden && m.user.displayName != null ? m.user.displayName : getString(R.string.ranks_hidden_name);
         ((TextView) row.findViewById(R.id.mem_name)).setText(self ? getString(R.string.circle_member_you, name) : name);
         TextView role = row.findViewById(R.id.mem_role);
         boolean pending = "pending".equals(m.status);
@@ -559,7 +561,7 @@ public class GroupSettingsActivity extends BaseActivity {
         boolean quiet = !pending && rank(m.role) == 3;
         role.setTextColor(ContextCompat.getColor(this, quiet ? R.color.text_muted : R.color.amber));
         View more = row.findViewById(R.id.mem_more);
-        boolean can = canAct(m) && !self;
+        boolean can = !self && (canAct(m) || !hidden);
         more.setVisibility(can ? View.VISIBLE : View.INVISIBLE);
         if (can) more.setOnClickListener(v -> memberMenu(v, m, name));
         card.addView(row, index);
@@ -577,6 +579,10 @@ public class GroupSettingsActivity extends BaseActivity {
     private void memberMenu(@NonNull View anchor, @NonNull dto.Member m, @NonNull String name) {
         if (group == null || m.user == null || m.user.id == null) return;
         String uid = m.user.id;
+        if (!canAct(m)) {
+            PersonSheet.show(this, uid, name, this::redrawMembers);
+            return;
+        }
         PopMenu menu = PopMenu.at(anchor);
         if ("pending".equals(m.status)) {
             menu.item(R.drawable.ic_ph_check_circle, R.string.circle_member_approve, () -> act(ApiClient.get(this).approveMember(groupId, uid)));
@@ -588,6 +594,10 @@ public class GroupSettingsActivity extends BaseActivity {
         if (!"moderator".equals(m.role)) menu.item(R.drawable.ic_ph_certificate, R.string.circle_make_moderator, () -> setRole(uid, "moderator"));
         if (!"member".equals(m.role)) menu.item(R.drawable.ic_ph_user, R.string.circle_make_member, () -> setRole(uid, "member"));
         if (group.isOwner()) menu.item(R.drawable.ic_ph_crown, R.string.circle_make_owner, () -> confirmOwner(uid, name));
+        if (!HiddenPeople.has(this, uid)) {
+            menu.item(R.drawable.ic_d_eye_off, R.string.pe_hide, () -> PersonSheet.hide(this, uid, this::redrawMembers));
+            menu.item(R.drawable.ic_d_flag, R.string.pe_report, () -> startActivity(ReportActivity.intent(this, "user", uid, name)));
+        }
         menu.danger(R.drawable.ic_ph_sign_out, R.string.circle_member_remove, () -> confirmRemove(uid, name));
         menu.show();
     }
@@ -726,6 +736,8 @@ public class GroupSettingsActivity extends BaseActivity {
     private void bindDanger(@NonNull dto.GroupDetail g) {
         LinearLayout danger = findViewById(R.id.gs_danger);
         danger.removeAllViews();
+        if (!g.isOwner()) row(danger, R.string.rp_title, false, null, null,
+                v -> startActivity(ReportActivity.intent(this, "group", g.id, g.name)));
         dangerRow(danger, R.string.circle_leave, R.drawable.ic_ph_sign_out, v -> {
             if (g.isOwner()) KasratDialog.with(this).icon(R.drawable.ic_ph_crown)
                     .title(R.string.circle_owner_leave_title).body(R.string.groups_err_owner_leave)
@@ -810,9 +822,7 @@ public class GroupSettingsActivity extends BaseActivity {
     /** Close this and the circle's home, and land on Circles. */
     private void backToCircles() {
         Haptics.click(this);
-        startActivity(new Intent(this, MainActivity.class)
-                .putExtra(MainActivity.EXTRA_TAB, MainActivity.TAB_GROUPS)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        startActivity(MainActivity.tab(this, MainActivity.TAB_GROUPS));
         finish();
     }
 }

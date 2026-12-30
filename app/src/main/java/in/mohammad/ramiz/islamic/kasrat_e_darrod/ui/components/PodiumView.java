@@ -55,6 +55,7 @@ public class PodiumView extends LinearLayout {
             dto.BoardEntry e = i < top.size() ? top.get(i) : null;
             places[i].bind(e);
             if (e != null) {
+                PersonSheet.attach(places[i].column, e.user, e.isMe, () -> bind(top));
                 key.append(e.rank).append(RankRows.name(getContext(), e)).append('|');
                 if (cd.length() > 0) cd.append(". ");
                 cd.append(getContext().getString(R.string.ranks_podium_cd,

@@ -20,13 +20,12 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.security.Integrity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.Router;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KasratDialog;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SplashSkyView;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SplashLogoView;
 
 /**
- * Launcher. The Android 12+ system splash shows the mark on the night colour
- * (Theme.Kasrat.Starting); this activity picks up from there with the animated scene
- * (SplashSkyView: the tasbih counted bead by bead around the mosque, Bismillah, the
- * durood), checks the device and warms the cache meanwhile, then routes on. A tap skips.
+ * Launcher. The Android 12+ system splash shows the mark on teal (Theme.Kasrat.Starting);
+ * this activity picks up from there (SplashLogoView: the tasbih arriving bead by bead
+ * around the mosque; then the name, the tagline and the durood), checks the device and warms the cache meanwhile, then routes on. A tap skips.
  */
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends AppCompatActivity {
@@ -44,7 +43,7 @@ public class SplashActivity extends AppCompatActivity {
         // Hand over from the system splash straight away, with no fade: same colour, same mark.
         splash.setOnExitAnimationListener(v -> v.remove());
 
-        getWindow().setBackgroundDrawable(new ColorDrawable(SplashSkyView.NIGHT));
+        getWindow().setBackgroundDrawable(new ColorDrawable(SplashLogoView.GROUND));
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
                 .setAppearanceLightStatusBars(false);
@@ -53,9 +52,9 @@ public class SplashActivity extends AppCompatActivity {
         setContentView(R.layout.activity_splash);
         placeWords();
 
-        SplashSkyView sky = findViewById(R.id.splash_sky);
+        SplashLogoView logo = findViewById(R.id.splash_logo);
         findViewById(R.id.splash_root).setOnClickListener(x -> {
-            if (!blocked) sky.finishNow();
+            if (!blocked) logo.finishNow();
         });
 
         Integrity.Status status = Integrity.check(this);
@@ -98,48 +97,47 @@ public class SplashActivity extends AppCompatActivity {
         }
 
         if (opens) {                       // a link or a notification: skip the scene
-            sky.post(this::go);
+            logo.post(this::go);
             return;
         }
-        sky.post(() -> {
-            sky.play(this::go);
+        logo.post(() -> {
+            logo.play(this::go);
             revealWords();
         });
     }
 
-    /** Bismillah under the status bar; the words just below the tasbih's tassel. */
+    /** The name and tagline just below the tassel; the durood near the bottom. */
     private void placeWords() {
         View root = findViewById(R.id.splash_root);
-        View bismillah = findViewById(R.id.splash_bismillah);
         View words = findViewById(R.id.splash_words);
-        SplashSkyView sky = findViewById(R.id.splash_sky);
+        View durood = findViewById(R.id.splash_durood);
+        SplashLogoView logo = findViewById(R.id.splash_logo);
         float dp = getResources().getDisplayMetrics().density;
+        int space = durood.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
-            bismillah.setTranslationY(top + 40 * dp);
+            int bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            durood.setPadding(durood.getPaddingLeft(), 0, durood.getPaddingRight(), space + bottom);
             return insets;
         });
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            float k = sky.finalScale();
-            float tassel = sky.getHeight() * SplashSkyView.MARK_Y + 226 * k;   // bottom of the tassel
+            float tassel = logo.getHeight() * SplashLogoView.MARK_Y + 226 * logo.finalScale();
             words.setTranslationY(tassel + 28 * dp);
         });
     }
 
-    /** Bismillah first, then the durood, the name and the tagline, each rising a little. */
+    /** The name, the tagline, then the durood, each rising a little. */
     private void revealWords() {
         float dp = getResources().getDisplayMetrics().density;
-        int[] ids = {R.id.splash_bismillah, R.id.splash_durood, R.id.splash_title, R.id.splash_tagline};
-        long[] at = {450, 1050, 1350, 1550};
+        int[] ids = {R.id.splash_title, R.id.splash_tagline, R.id.splash_durood};
+        long[] at = {1200, 1320, 1480};
         for (int i = 0; i < ids.length; i++) {
             View v = findViewById(ids[i]);
             if (!android.animation.ValueAnimator.areAnimatorsEnabled()) {
                 v.setAlpha(1f);
                 continue;
             }
-            float base = v.getTranslationY();
-            v.setTranslationY(base + 14 * dp);
-            v.animate().alpha(1f).translationY(base).setStartDelay(at[i]).setDuration(600)
+            v.setTranslationY(14 * dp);
+            v.animate().alpha(1f).translationY(0f).setStartDelay(at[i]).setDuration(500)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
         }
     }

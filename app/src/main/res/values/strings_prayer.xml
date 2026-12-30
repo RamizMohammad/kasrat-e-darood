@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer times, Qibla, Ramadan, my city, the widget. Plain words only. -->
+<resources>
+    <string name="p_left_hm">%1$d h %2$d min</string>
+    <string name="p_left_m">%1$d min</string>
+    <string name="p_in">in %1$s</string>
+    <string name="p_next">Next prayer</string>
+    <string name="p_next_in">Next prayer in %1$s</string>
+    <string name="p_iftar">Iftar</string>
+    <string name="p_iftar_in">Iftar in %1$s</string>
+    <string name="p_sehri_ends">Sehri ends</string>
+    <string name="p_sehri_in">Sehri ends in %1$s</string>
+    <string name="p_today">Today</string>
+    <string name="p_tomorrow">Tomorrow</string>
+    <string name="p_reminder">Reminder</string>
+    <string name="p_on">On</string>
+    <string name="p_off">Off</string>
+    <string name="p_bell_cd">Reminder for %1$s: %2$s</string>
+    <string name="p_bell_done">We will remind you 15 minutes after %1$s.</string>
+    <string name="p_sunrise">The time for Fajr ends at sunrise, %1$s.</string>
+    <string name="p_your_place">Your location</string>
+    <string name="p_city_cd">%1$s. Tap to change the city.</string>
+    <string name="p_find_direction">Find the direction</string>
+    <string name="p_loading">Getting prayer times…</string>
+    <string name="p_failed_title">No prayer times yet</string>
+    <string name="p_failed_body">Connect to the internet once. After that they work without it for the whole month.</string>
+    <string name="p_ask_title">Find your prayer times</string>
+    <string name="p_ask_body">Your location is used for prayer times and the Qibla direction, nothing else.</string>
+    <string name="p_use_location">Use my location</string>
+    <string name="p_choose_city">Choose my city myself</string>
+    <string name="p_ramadan">Ramadan</string>
+    <string name="p_city_title">My city</string>
+    <string name="p_city_search">Search your city</string>
+    <string name="p_city_big">Big cities</string>
+    <string name="p_city_none">City not found</string>
+    <string name="p_city_none_sub">Try another spelling, or the nearest bigger city.</string>
+    <string name="p_no_fix">We could not find where you are. Turn on Location on your phone, or choose your city below.</string>
+    <string name="p_finding">Finding your city…</string>
+    <string name="p_geonames">City list: GeoNames, CC BY 4.0</string>
+    <string name="q_little_right">Turn a little right</string>
+    <string name="q_little_left">Turn a little left</string>
+    <string name="q_right">Turn right</string>
+    <string name="q_left">Turn left</string>
+    <string name="q_around">Turn around</string>
+    <string name="q_facing">You are facing the Qibla</string>
+    <string name="q_stop">Stop when the arrow points straight up.</string>
+    <string name="q_there">This is the direction to pray.</string>
+    <string name="q_hold">Hold your phone flat in your hand, like a plate.</string>
+    <string name="q_calibrate">The compass is not sure. Move the phone in the shape of an 8.</string>
+    <string name="q_no_compass">This phone has no compass</string>
+    <string name="q_from_north">The Qibla is towards the %1$s, %2$d° from north.</string>
+    <string name="q_need_city">Where are you?</string>
+    <string name="q_need_city_sub">Choose your city once. Then the arrow can show the Qibla.</string>
+    <string name="r_at">at %1$s</string>
+    <string name="r_sehri_was">Sehri ended %1$s</string>
+    <string name="r_iftar_is">Iftar %1$s</string>
+    <string name="r_sehri_sub">Remind me %1$d min before</string>
+    <string name="r_iftar_sub">Remind me at Maghrib</string>
+    <string name="r_day_of">Day %1$d of %2$d</string>
+    <string name="r_last_ten">Last ten nights from %1$s</string>
+    <string name="r_tonight">Tonight is night %1$d</string>
+    <string name="r_target">My darood target in Ramadan</string>
+    <string name="r_target_day">%1$s a day</string>
+    <string name="r_target_same">Same as other days</string>
+    <string name="r_moon">Did Ramadan start on another day here?</string>
+    <string name="r_moon_before">Will Ramadan start on another day here?</string>
+    <string name="r_earlier">A day earlier</string>
+    <string name="r_same">Same day</string>
+    <string name="r_later">A day later</string>
+    <string name="r_starts">Ramadan starts in</string>
+    <string name="r_starts_on">on %1$s</string>
+    <string name="r_over">Iftar is done</string>
+    <string name="r_over_sub">Eid is tomorrow, if the moon is seen tonight.</string>
+    <string name="r_note">These times are calculated. If your masjid gives another time, follow your masjid.</string>
+    <string name="r_need_city">Choose your city to see sehri and iftar times.</string>
+    <string name="r_need_net">Connect to the internet once to get sehri and iftar times.</string>
+    <string name="r_first_later">Sehri and iftar times for the first day show here a few weeks before.</string>
+    <string name="r_before_title">When should we remind you?</string>
+    <string name="r_before_sub">How long before sehri ends</string>
+    <string name="r_minutes">%1$d minutes</string>
+    <string name="r_exact_title">Should sehri and iftar reminders be on time?</string>
+    <string name="r_exact_body">Your phone can bring reminders some minutes late. To get them on the minute, allow alarms and reminders on the next screen.</string>
+    <string name="r_exact_yes">Allow</string>
+    <string name="r_exact_no">Not now</string>
+    <string name="r_settings">Ramadan: sehri, iftar and target</string>
+    <string name="p_note_channel">Sehri and iftar</string>
+    <string name="p_note_sehri_title">Sehri ends at %1$s</string>
+    <string name="p_note_sehri_body">You have %1$s left.</string>
+    <string name="p_note_iftar_title">It is time for iftar</string>
+    <string name="p_note_iftar_body">Maghrib began at %1$s. If your masjid gives another time, follow your masjid.</string>
+    <string name="p_widget_name">Darood today</string>
+    <string name="p_widget_about">Your darood today, days in a row and the next prayer. Tap to count.</string>
+    <string name="p_widget_today">Darood today</string>
+    <string name="p_widget_sign_in">Open the app to sign in</string>
+    <string name="p_widget_city">See prayer times</string>
+    <string name="p_widget_cd">%1$s darood today, your target is %2$s. Tap to count.</string>
+    <string name="p_widget_add">Put my count on the Home screen</string>
+    <string name="p_widget_how">Touch and hold an empty place on your Home screen, then choose Widgets.</string>
+    <string name="c_moon">Is the date different where you live?</string>
+    <string name="c_moon_sub">Dates follow the Saudi calendar. In India and Pakistan the moon is often seen a day later.</string>
+    <string name="p_widget_sample" translatable="false">640</string>
+    <string name="p_widget_sample_target" translatable="false">of 1,000</string>
+    <string name="p_widget_sample_time" translatable="false">3:06 PM</string>
+    <plurals name="p_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <plurals name="r_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <plurals name="p_ramadan_soon">
+        <item quantity="one">Starts in %1$s day</item>
+        <item quantity="other">Starts in %1$s days</item>
+    </plurals>
+    <string-array name="q_directions">
+        <item>north</item>
+        <item>north-east</item>
+        <item>east</item>
+        <item>south-east</item>
+        <item>south</item>
+        <item>south-west</item>
+        <item>west</item>
+        <item>north-west</item>
+    </string-array>
+</resources>

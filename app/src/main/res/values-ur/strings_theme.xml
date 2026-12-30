@@ -21,13 +21,13 @@
     <string name="home_section_deck_sub">سب سے زیادہ پڑھے گئے، ایک ٹیپ میں درج کریں</string>
     <string name="home_deck_add">لاگ میں شامل کریں</string>
     <string name="home_deck_view_all">سب دیکھیں</string>
-    <string name="home_section_circles">مشترکہ حلقے</string>
-    <string name="home_section_circles_sub">آپ کے حلقوں میں مشترکہ برکت</string>
+    <string name="home_section_circles">مشترکہ گروپ</string>
+    <string name="home_section_circles_sub">آپ کے گروپوں میں مشترکہ برکت</string>
     <string name="home_circles_manage">انتظام</string>
     <string name="home_circle_reached">%1$d%% مکمل</string>
     <string name="home_quick_tap">فوری ٹیپ</string>
-    <string name="group_private_tag">نجی حلقہ</string>
-    <string name="group_public_tag">عوامی حلقہ</string>
+    <string name="group_private_tag">نجی گروپ</string>
+    <string name="group_public_tag">عوامی گروپ</string>
     <string name="tasbih_current_round">موجودہ دور</string>
     <string name="tasbih_tap_hint">گننے کے لیے کہیں بھی ٹیپ کریں</string>
     <string name="group_log_to_group">گروپ میں درود درج کریں</string>
@@ -41,5 +41,5 @@
     <string name="group_code_label">کوڈ: %1$s</string>
     <string name="tasbih_reset_lap">دور ری سیٹ</string>
     <string name="action_share">شیئر</string>
-    <string name="group_share_text">کثرتِ درود پر میرے حلقے \"%1$s\" میں شامل ہوں۔ کوڈ: %2$s\n%3$s</string>
+    <string name="group_share_text">کثرتِ درود پر میرے گروپ \"%1$s\" میں شامل ہوں۔ کوڈ: %2$s\n%3$s</string>
 </resources>

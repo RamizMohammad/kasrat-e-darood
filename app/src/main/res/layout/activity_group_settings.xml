@@ -158,7 +158,8 @@
                 <TextView
                     android:id="@+id/gs_regenerate"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:background="@drawable/bg_k_ivory_pill"
                     android:drawablePadding="6dp"
                     android:foreground="?attr/selectableItemBackground"
@@ -208,7 +209,6 @@
                     android:layout_weight="1"
                     android:accessibilityHeading="true"
                     android:text="@string/circle_section_members"
-                    android:textAllCaps="true"
                     android:textAppearance="@style/TextAppearance.K.Eyebrow"
                     android:textColor="@color/text_secondary" />
 
@@ -282,7 +282,8 @@
                 <TextView
                     android:id="@+id/gs_note_save"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_gravity="end"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_k_pill_paper"

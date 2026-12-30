@@ -60,8 +60,11 @@ public class LoginActivity extends BaseActivity {
         in.mohammad.ramiz.islamic.kasrat_e_darrod.security.ScreenGuard.protect(this);
         b = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        EdgeInsets.padSystemBars(b.column, true);
+        EdgeInsets.padTop(b.loginHero);
+        EdgeInsets.padBottom(b.column, true);
         EdgeInsets.padTop(b.progress);
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupLook.lightBars(this, false);
+        b.loginBeads.setCount(20, 33, false);
         if (savedInstanceState == null) Motion.enterStack(b.column);
 
         googleClient = GoogleSignIn.getClient(this, new GoogleSignInOptions.Builder(

@@ -1,0 +1,33 @@
+<en-US>
+• New, simpler look with bigger words and buttons
+• Choose larger text in Settings
+• Count without internet; we send it later
+• Every prayer has its own reminder
+• Ramadan: sehri and iftar reminders
+• Shared khatm: fill one target together, even with people who don't have the app
+• Find groups to join
+• Your count on the Home screen
+• Help shows you where everything is
+</en-US>
+<hi-IN>
+• नया, आसान रूप, बड़े अक्षर और बड़े बटन
+• सेटिंग्स में अक्षर और बड़े करें
+• बिना इंटरनेट के गिनें, हम बाद में भेज देंगे
+• हर नमाज़ का अपना रिमाइंडर
+• रमज़ान: सहरी और इफ़्तार के रिमाइंडर
+• साझा ख़त्म: एक लक्ष्य मिलकर पूरा करें, उनके साथ भी जिनके पास ऐप नहीं
+• जुड़ने के लिए ग्रुप ढूँढें
+• होम स्क्रीन पर आपकी गिनती
+• मदद बताती है कि क्या कहाँ है
+</hi-IN>
+<ur>
+• نیا، آسان انداز، بڑے الفاظ اور بڑے بٹن
+• سیٹنگز میں الفاظ اور بڑے کریں
+• بغیر انٹرنیٹ کے گنیں، ہم بعد میں بھیج دیں گے
+• ہر نماز کی اپنی یاد دہانی
+• رمضان: سحری اور افطار کی یاد دہانیاں
+• مشترکہ ختم: ایک ہدف مل کر پورا کریں، ان کے ساتھ بھی جن کے پاس ایپ نہیں
+• شامل ہونے کے لیے گروپ تلاش کریں
+• ہوم اسکرین پر آپ کی گنتی
+• مدد بتاتی ہے کہ کیا کہاں ہے
+</ur>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Saved: what was added, where today stands, and a way back if it was a mistake. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/d_teal"
+    android:orientation="vertical">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/saved_column"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="48dp"
+            android:paddingBottom="16dp">
+
+            <ImageView
+                android:id="@+id/saved_tick"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:background="@drawable/bg_d_gold_disc"
+                android:importantForAccessibility="no"
+                android:padding="21dp"
+                android:src="@drawable/ic_d_check"
+                app:tint="@color/d_on_gold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:accessibilityHeading="true"
+                android:text="@string/d_saved_title"
+                android:textAppearance="@style/TextAppearance.D.Display"
+                android:textColor="@color/d_on_teal" />
+
+            <TextView
+                android:id="@+id/saved_count"
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical|start"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.D.Huge"
+                android:textColor="@color/d_on_teal"
+                app:autoSizeMaxTextSize="88sp"
+                app:autoSizeMinTextSize="36sp"
+                app:autoSizeTextType="uniform"
+                tools:text="21" />
+
+            <TextView
+                android:id="@+id/saved_unit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/d_saved_unit"
+                android:textAppearance="@style/TextAppearance.D.Section"
+                android:textColor="@color/d_on_teal2" />
+
+            <TextView
+                android:id="@+id/saved_today"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:textAppearance="@style/TextAppearance.D.Section"
+                android:textColor="@color/d_on_teal"
+                tools:text="661 of 1,000 today" />
+
+            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRowView
+                android:id="@+id/saved_beads"
+                android:layout_width="match_parent"
+                android:layout_height="20dp"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:id="@+id/saved_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                android:textColor="@color/d_on_teal"
+                android:visibility="gone" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/saved_done"
+        style="@style/Widget.D.Button.White"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:text="@string/d_done" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/saved_undo"
+        style="@style/Widget.D.Button.Clear"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="12dp"
+        android:text="@string/d_undo" />
+</LinearLayout>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A shared khatm in a list. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/kr_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_d_row"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="10dp">
+    <TextView
+        android:id="@+id/kr_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textDirection="firstStrong"
+        android:textAppearance="@style/TextAppearance.D.Section"
+        tools:text="For Nana jaan" />
+    <TextView
+        android:id="@+id/kr_meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.D.Small"
+        android:textColor="@color/d_text2"
+        tools:text="62,400 of 1,00,000 · 7 days left" />
+    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRowView
+        android:id="@+id/kr_beads"
+        android:layout_width="match_parent"
+        android:layout_height="20dp"
+        android:layout_marginTop="4dp" />
+</LinearLayout>

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A shared khatm: how far it is, count for it, send its link, who recited. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/d_ground"
+    android:orientation="vertical">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/khatm_refresh"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/khatm_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false">
+                <LinearLayout
+                    android:id="@+id/khatm_column"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingBottom="24dp">
+                    <LinearLayout
+                        android:id="@+id/khatm_hero"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingBottom="22dp">
+                        <FrameLayout
+                            android:id="@+id/bar"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingHorizontal="8dp"
+                            android:paddingTop="8dp">
+                            <TextView
+                                android:id="@+id/btn_back"
+                                style="@style/D.Back"
+                                android:textColor="@color/d_on_teal"
+                                app:drawableTint="@color/d_on_teal" />
+                            <ImageView
+                                android:id="@+id/khatm_more"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:layout_gravity="end"
+                                android:visibility="invisible"
+                                android:background="@drawable/bg_d_row"
+                                android:clickable="true"
+                                android:contentDescription="@string/k_more"
+                                android:focusable="true"
+                                android:padding="12dp"
+                                android:src="@drawable/ic_d_more"
+                                app:tint="@color/d_on_teal" />
+                        </FrameLayout>
+                        <LinearLayout
+                            android:id="@+id/khatm_head"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="20dp"
+                            android:visibility="invisible">
+                            <TextView
+                                android:id="@+id/khatm_by"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.D.Small"
+                                android:textColor="@color/d_on_teal2"
+                                tools:text="Shared khatm by Ramiz" />
+                            <TextView
+                                android:id="@+id/khatm_title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:textDirection="firstStrong"
+                                android:textAppearance="@style/TextAppearance.D.Display"
+                                android:textColor="@color/d_on_teal"
+                                tools:text="For Nana jaan" />
+                            <TextView
+                                android:id="@+id/khatm_rec"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                                android:textColor="@color/d_on_teal2"
+                                tools:text="Darood-e-Ibrahimi" />
+                            <TextView
+                                android:id="@+id/khatm_note"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:textDirection="firstStrong"
+                                android:visibility="gone"
+                                android:textAppearance="@style/TextAppearance.D.Body"
+                                android:textColor="@color/d_on_teal" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:orientation="horizontal">
+                                <TextView
+                                    android:id="@+id/khatm_total"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFeatureSettings="tnum"
+                                    android:lineHeight="54sp"
+                                    android:textSize="46sp"
+                                    android:textAppearance="@style/TextAppearance.D.Display"
+                                    android:textColor="@color/d_on_teal"
+                                    tools:text="62,400" />
+                                <TextView
+                                    android:id="@+id/khatm_of"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:layout_weight="1"
+                                    android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                                    android:textColor="@color/d_on_teal2"
+                                    tools:text="of 1,00,000" />
+                            </LinearLayout>
+                            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRowView
+                                android:id="@+id/khatm_beads"
+                                android:layout_width="match_parent"
+                                android:layout_height="20dp"
+                                android:layout_marginTop="4dp" />
+                            <TextView
+                                android:id="@+id/khatm_when"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:textAppearance="@style/TextAppearance.D.Small"
+                                android:textColor="@color/d_on_teal2"
+                                tools:text="23 people. Ends Wednesday, 6 January." />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/khatm_notice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:layout_marginTop="12dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:background="@drawable/bg_d_notice"
+                        android:padding="16dp"
+                        android:visibility="gone"
+                        android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                        android:textColor="@color/d_on_notice" />
+                    <LinearLayout
+                        android:id="@+id/khatm_body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/khatm_count"
+                            style="@style/Widget.D.Button"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/k_count"
+                            android:layout_marginHorizontal="12dp"
+                            android:layout_marginTop="14dp"
+                            app:icon="@drawable/ic_d_tasbih"
+                            app:iconGravity="textStart" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="12dp"
+                            android:layout_marginTop="8dp"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/khatm_add"
+                                style="@style/Widget.D.Button.Soft"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:text="@string/k_add" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/khatm_send"
+                                style="@style/Widget.D.Button.Soft"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:text="@string/k_send"
+                                app:icon="@drawable/ic_d_send"
+                                app:iconGravity="textStart"
+                                app:iconPadding="8dp"
+                                app:iconSize="20dp" />
+                        </LinearLayout>
+                        <TextView
+                            android:id="@+id/khatm_mine"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginTop="18dp"
+                            android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                            tools:text="You added 2,100" />
+                        <TextView
+                            android:id="@+id/khatm_who_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginTop="22dp"
+                            android:accessibilityHeading="true"
+                            android:text="@string/k_who"
+                            android:textAppearance="@style/TextAppearance.D.Section" />
+                        <LinearLayout
+                            android:id="@+id/khatm_who"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                        <TextView
+                            android:id="@+id/khatm_seen"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginTop="14dp"
+                            android:text="@string/k_seen"
+                            android:textAppearance="@style/TextAppearance.D.Small"
+                            android:textColor="@color/d_text2" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/khatm_state"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="16dp"
+                        android:paddingTop="28dp"
+                        android:visibility="gone">
+                        <TextView
+                            android:id="@+id/khatm_state_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="@string/k_missing"
+                            android:textAppearance="@style/TextAppearance.D.Section" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/khatm_retry"
+                            style="@style/Widget.D.Button.Soft"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/action_try_again"
+                            android:layout_marginTop="16dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </FrameLayout>
+</LinearLayout>

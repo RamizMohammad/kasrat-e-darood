@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- P5: Groups (My groups, create, group home, board, settings, group ranks). -->
 <resources>
-    <string name="groups_title">آپ کے حلقے</string>
+    <string name="groups_title">آپ کے گروپ</string>
     <string name="groups_fab">نیا</string>
     <string name="groups_create">گروپ بنائیں</string>
     <string name="groups_join_code">کوڈ سے شامل ہوں</string>
@@ -51,7 +51,7 @@
     <string name="groups_err_too_many">آپ زیادہ سے زیادہ 10 گروپس کے مالک ہو سکتے ہیں۔</string>
     <string name="groups_err_full">یہ گروپ بھر گیا ہے</string>
     <string name="groups_err_already">آپ پہلے سے اس گروپ میں ہیں۔</string>
-    <string name="groups_err_owner_leave">آپ اس حلقے کے مالک ہیں۔ کسی رکن کے ساتھ والا مینو کھولیں اور \"مالک بنائیں\" چنیں، پھر آپ چھوڑ سکتے ہیں۔</string>
+    <string name="groups_err_owner_leave">آپ اس گروپ کے مالک ہیں۔ کسی رکن کے ساتھ والا مینو کھولیں اور \"مالک بنائیں\" چنیں، پھر آپ چھوڑ سکتے ہیں۔</string>
     <string name="groups_err_name_mismatch">یہ گروپ کا نام نہیں ہے۔</string>
     <string name="groups_err_rate">بہت بار کوشش ہوئی۔ تھوڑا رک کر دوبارہ کوشش کریں۔</string>
     <string name="groups_goal_label">اس ہفتے کا ہدف</string>
@@ -60,8 +60,8 @@
     <string name="groups_goal_cd">اس ہفتے کے %2$s ہدف میں سے %1$s</string>
     <string name="groups_goal_cd_reached">ہدف پورا: %2$s میں سے %1$s</string>
     <string name="groups_card_goal">ہدف کا %1$d%%</string>
-    <string name="groups_tab_board">بورڈ</string>
-    <string name="groups_tab_activity">سرگرمی</string>
+    <string name="groups_tab_board">کس نے پڑھا</string>
+    <string name="groups_tab_activity">خبریں</string>
     <string name="groups_tab_about">تعارف</string>
     <string name="groups_board_label_week">اس ہفتے مل کر</string>
     <string name="groups_board_label_all">اب تک مل کر</string>
@@ -134,7 +134,7 @@
     <string name="groups_rank_cd">درجہ %1$d، %2$s، %3$s، اس ہفتے %4$s</string>
     <string name="groups_rank_cd_avg">درجہ %1$d، %2$s، %3$s، فی رکن %4$s</string>
     <plurals name="groups_members">
-        <item quantity="one">%1$s رکن</item>
-        <item quantity="other">%1$s اراکین</item>
+        <item quantity="one">%1$s فرد</item>
+        <item quantity="other">%1$s لوگ</item>
     </plurals>
 </resources>

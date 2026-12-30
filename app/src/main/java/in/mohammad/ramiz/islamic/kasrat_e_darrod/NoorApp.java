@@ -26,5 +26,9 @@ public class NoorApp extends Application {
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.UserPrefs.upgrade(this);
         // Restore the recitation cart saved before the app was last closed.
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Cart.get().attach(this);
+        // Counts kept on this phone: load them and send what still waits.
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore.get(this).attach();
+        // The Home screen widget keeps up with every count.
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.widget.TodayWidget.watch(this);
     }
 }

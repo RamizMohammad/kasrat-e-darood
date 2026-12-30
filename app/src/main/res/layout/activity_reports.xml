@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Super admins: what people reported, and what to do about it. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/d_ground"
+    android:orientation="vertical">
+    <FrameLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="88dp"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/ad_title"
+            android:textAppearance="@style/TextAppearance.D.ButtonSmall" />
+        <TextView
+            android:id="@+id/btn_back"
+            style="@style/D.Back" />
+    </FrameLayout>
+    <TextView
+        android:id="@+id/ad_state"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:padding="16dp"
+        android:text="@string/ad_loading"
+        android:textAppearance="@style/TextAppearance.D.Body"
+        android:textColor="@color/d_text2" />
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/ad_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+        <LinearLayout
+            android:id="@+id/ad_rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

@@ -4,8 +4,8 @@
     <string name="ranks_title_k">Ranks</string>
     <string name="ranks_tab_week">This week</string>
     <string name="ranks_tab_all">All time</string>
-    <string name="ranks_prefix_global">The ummah recited</string>
-    <string name="ranks_prefix_group">Your circle recited</string>
+    <string name="ranks_prefix_global">Together we recited</string>
+    <string name="ranks_prefix_group">Your group recited</string>
     <string name="ranks_suffix_week">darood this week</string>
     <string name="ranks_suffix_all">darood all time</string>
     <string name="ranks_closes_k">Week closes %1$s · %2$s</string>

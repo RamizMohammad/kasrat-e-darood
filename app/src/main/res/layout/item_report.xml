@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One reported group or khatm. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_d_fill_20"
+    android:orientation="vertical"
+    android:padding="16dp">
+    <TextView
+        android:id="@+id/ar_kind"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.D.Small"
+        android:textColor="@color/d_text2"
+        tools:text="Group · 3 people · hidden now" />
+    <TextView
+        android:id="@+id/ar_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textDirection="firstStrong"
+        android:textAppearance="@style/TextAppearance.D.Section"
+        tools:text="Darood Nights" />
+    <TextView
+        android:id="@+id/ar_about"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textDirection="firstStrong"
+        android:visibility="gone"
+        android:textAppearance="@style/TextAppearance.D.Body" />
+    <TextView
+        android:id="@+id/ar_reasons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textAppearance="@style/TextAppearance.D.BodyStrong"
+        tools:text="Rude or hurtful words: 2" />
+    <TextView
+        android:id="@+id/ar_words"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textDirection="firstStrong"
+        android:visibility="gone"
+        android:textAppearance="@style/TextAppearance.D.Body"
+        android:textColor="@color/d_text2" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/ar_decide"
+        style="@style/Widget.D.Button.Small"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="@string/ad_decide" />
+</LinearLayout>

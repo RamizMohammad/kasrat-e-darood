@@ -1,18 +1,13 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.groups;
 
 import android.content.Context;
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.TextView;
 
-import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiErrors;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KasratDialog;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Numbers;
 import retrofit2.Response;
 
@@ -69,11 +64,5 @@ public final class Groups {
         if (f.status == 429) return ctx.getString(R.string.groups_err_rate);
         if (f.message != null && !f.message.isEmpty()) return f.message;
         return ctx.getString(R.string.error_load_failed);
-    }
-
-    /** Join with code / Scan QR before P6. */
-    public static void comingSoon(@NonNull Context ctx) {
-        KasratDialog.with(ctx).icon(R.drawable.ic_groups).title(R.string.groups_soon_join_title)
-                .body(R.string.groups_soon_join_body).primary(R.string.ok_got_it, KasratDialog::dismiss).show();
     }
 }

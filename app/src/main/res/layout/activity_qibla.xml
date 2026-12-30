@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Qibla: one instruction in large words, and an arrow to bring straight up. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/d_tb_ground"
+    android:orientation="vertical">
+    <FrameLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="88dp"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/d_tile_qibla"
+            android:textAppearance="@style/TextAppearance.D.ButtonSmall"
+            android:textColor="@color/d_on_teal" />
+        <TextView
+            android:id="@+id/btn_back"
+            style="@style/D.Back"
+            android:textColor="@color/d_on_teal"
+            app:drawableTint="@color/d_on_teal" />
+    </FrameLayout>
+    <TextView
+        android:id="@+id/qibla_do"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:paddingHorizontal="16dp"
+        android:textAppearance="@style/TextAppearance.D.Display"
+        android:textColor="@color/d_on_teal"
+        tools:text="Turn a little right" />
+    <TextView
+        android:id="@+id/qibla_sub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:paddingHorizontal="20dp"
+        android:text="@string/q_stop"
+        android:textAppearance="@style/TextAppearance.D.Section"
+        android:textColor="@color/d_on_teal2" />
+    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.QiblaArrowView
+        android:id="@+id/qibla_arrow"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_margin="20dp"
+        android:layout_weight="1" />
+    <LinearLayout
+        android:id="@+id/qibla_tip_box"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_d_panel_20"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="18dp">
+        <ImageView
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_d_phone"
+            app:tint="@color/d_gold" />
+        <TextView
+            android:id="@+id/qibla_tip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:text="@string/q_hold"
+            android:textAppearance="@style/TextAppearance.D.BodyStrong"
+            android:textColor="@color/d_on_teal" />
+    </LinearLayout>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/qibla_city"
+        style="@style/Widget.D.Button.White"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/p_choose_city"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone" />
+</LinearLayout>

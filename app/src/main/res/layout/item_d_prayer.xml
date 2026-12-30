@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One prayer (or sehri, iftar): its name, its time, and a button that says whether a reminder is on. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/prayer_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="62dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="10dp"
+    android:paddingBottom="4dp">
+    <LinearLayout
+        android:id="@+id/prayer_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/prayer_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.D.Section"
+            tools:text="Fajr" />
+        <TextView
+            android:id="@+id/prayer_sub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:textAppearance="@style/TextAppearance.D.Small"
+            android:textColor="@color/d_text2" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/prayer_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:fontFeatureSettings="tnum"
+        android:textAppearance="@style/TextAppearance.D.Section"
+        tools:text="5:46 AM" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/prayer_bell"
+        style="@style/Widget.D.Button.Small"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:minWidth="80dp"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:text="@string/p_off"
+        app:icon="@drawable/ic_d_bell"
+        app:iconGravity="textStart"
+        app:iconPadding="6dp"
+        app:iconSize="18dp" />
+</LinearLayout>

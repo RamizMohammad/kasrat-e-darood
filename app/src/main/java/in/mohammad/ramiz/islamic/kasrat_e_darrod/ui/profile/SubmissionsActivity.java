@@ -1,6 +1,7 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.profile;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
@@ -54,14 +55,20 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Phase 7a · History (Stitch history_teal). One month at a time (‹ November 2026 ›) with its
- * total and active days; each day's logs in one hairline card, newest first. Pages of 100
- * (GET /submissions/me, X-Next-Cursor) load until the chosen month is complete.
- * A log can be undone for 5 minutes; its capsule counts down and goes when the window closes
- * (the server checks the window too). The time line names the prayer it followed, from the
- * prayer times Home saved ("After Fajr").
+ * Every count, one month at a time, newest first. Pages of 100 (X-Next-Cursor) load until the
+ * month is complete. A count can be taken back for 5 minutes; its button counts down (the server
+ * checks too). The time also says which prayer it was after.
  */
 public class SubmissionsActivity extends BaseActivity {
+
+    private static final String DAY = "day";
+
+    /** {@code day}: opens at that day (null = this month, newest first). */
+    @NonNull
+    public static Intent intent(@NonNull Context ctx, @Nullable LocalDate day) {
+        Intent i = new Intent(ctx, SubmissionsActivity.class);
+        return day == null ? i : i.putExtra(DAY, day.toString());
+    }
 
     private static final int PAGE = 100;
     private static final long UNDO_WINDOW_MS = 5 * 60_000L;
@@ -79,6 +86,7 @@ public class SubmissionsActivity extends BaseActivity {
     private String lang;
     private YearMonth month = YearMonth.now();
     @Nullable private LocalTime[] prayerTimes;
+    @Nullable private LocalDate goTo;                       // the day tapped in My history, until it is shown
     private final Set<String> closed = new HashSet<>();   // the server said "too late"
     private final Handler ticker = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
@@ -92,7 +100,7 @@ public class SubmissionsActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_submissions);
-        EdgeInsets.padTop(findViewById(R.id.subs_header));
+        EdgeInsets.padSystemBars(findViewById(R.id.root), false);
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         lang = new AppPrefs(this).lang();
         prayerTimes = savedPrayerTimes(this);
@@ -100,15 +108,17 @@ public class SubmissionsActivity extends BaseActivity {
             try {
                 month = YearMonth.parse(savedInstanceState.getString("month", month.toString()));
             } catch (RuntimeException ignored) { }
+        } else if (getIntent().getStringExtra(DAY) != null) {
+            goTo = LocalDate.parse(getIntent().getStringExtra(DAY));
+            month = YearMonth.from(goTo);
         }
 
         list = findViewById(R.id.subs_list);
         list.setLayoutManager(new LinearLayoutManager(this));
         list.setAdapter(adapter);
-        EdgeInsets.padBottom(list, false);
         refresh = findViewById(R.id.subs_refresh);
-        refresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.amber));
-        refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(this, R.color.surface_lowest));
+        refresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.d_accent));
+        refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(this, R.color.d_fill));
         refresh.setOnRefreshListener(this::reload);
         skeleton = findViewById(R.id.subs_skeleton);
         state = findViewById(R.id.subs_state);
@@ -156,9 +166,6 @@ public class SubmissionsActivity extends BaseActivity {
         Locale loc = getResources().getConfiguration().getLocales().get(0);
         ((TextView) findViewById(R.id.subs_month)).setText(month.format(DateTimeFormatter.ofPattern("LLLL yyyy", loc)));
         boolean current = month.equals(YearMonth.now());
-        ((TextView) findViewById(R.id.subs_summary_label)).setText(current
-                ? getString(R.string.history_this_month)
-                : month.format(DateTimeFormatter.ofPattern("LLLL", loc)));
         View next = findViewById(R.id.subs_next);
         next.setEnabled(!current);
         next.setAlpha(current ? 0.4f : 1f);
@@ -247,7 +254,7 @@ public class SubmissionsActivity extends BaseActivity {
             Skeleton.shimmer(skeleton);
             state.setVisibility(View.GONE);
             adapter.rebuild();
-            ((TextView) findViewById(R.id.subs_summary)).setText("—");
+            ((TextView) findViewById(R.id.subs_summary)).setText("–");
             return;
         }
         boolean wasLoading = skeleton.getVisibility() == View.VISIBLE;
@@ -261,8 +268,8 @@ public class SubmissionsActivity extends BaseActivity {
             ZonedDateTime t = when(s.createdAt);
             if (t != null) days.add(t.toLocalDate());
         }
-        ((TextView) findViewById(R.id.subs_summary)).setText(getString(R.string.history_summary, Numbers.format(total),
-                getResources().getQuantityString(R.plurals.me_k_active_days, days.size(), days.size())));
+        ((TextView) findViewById(R.id.subs_summary)).setText(getString(R.string.h_month_total, Numbers.format(total),
+                getResources().getQuantityString(R.plurals.me_k_days, days.size(), days.size())));
         if (failed && inMonth().isEmpty()) {
             showState(R.string.subs_error_title, R.string.subs_error_hint, R.string.action_try_again, v -> {
                 failed = false;
@@ -287,6 +294,11 @@ public class SubmissionsActivity extends BaseActivity {
         }
         ticker.removeCallbacks(tick);
         ticker.post(tick);
+        if (goTo != null && !failed) {
+            int at = adapter.positionOf(goTo);
+            goTo = null;
+            if (at > 0) ((LinearLayoutManager) list.getLayoutManager()).scrollToPositionWithOffset(at, 0);
+        }
     }
 
     @NonNull
@@ -392,13 +404,13 @@ public class SubmissionsActivity extends BaseActivity {
         return out;
     }
 
-    /** "After Maghrib" for a time between Maghrib and Isha; "Before Fajr" in the small hours. */
+    /** "9:12 PM, after Maghrib" for a time between Maghrib and Isha; "Before Fajr" in the small hours. */
     @Nullable
-    private String prayerLabel(@NonNull LocalTime t) {
+    private String prayerLabel(@NonNull String clock, @NonNull LocalTime t) {
         if (prayerTimes == null) return null;
-        if (t.isBefore(prayerTimes[0])) return getString(R.string.history_before, getString(PRAYERS[0]));
+        if (t.isBefore(prayerTimes[0])) return getString(R.string.h_before, clock, getString(PRAYERS[0]));
         for (int i = 4; i >= 0; i--) {
-            if (!t.isBefore(prayerTimes[i])) return getString(R.string.history_after, getString(PRAYERS[i]));
+            if (!t.isBefore(prayerTimes[i])) return getString(R.string.h_after, clock, getString(PRAYERS[i]));
         }
         return null;
     }
@@ -481,6 +493,8 @@ public class SubmissionsActivity extends BaseActivity {
             return any;
         }
 
+        int positionOf(@NonNull LocalDate day) { return rows.indexOf(day); }
+
         @Override
         public int getItemViewType(int position) {
             return rows.get(position) instanceof LocalDate ? HEADER : ROW;
@@ -504,24 +518,21 @@ public class SubmissionsActivity extends BaseActivity {
                 LocalDate day = (LocalDate) rows.get(position);
                 int headers = 0;
                 for (int i = 0; i < position; i++) if (rows.get(i) instanceof LocalDate) headers++;
-                v.setPadding(v.getPaddingLeft(), position == 0 ? dp(8) : dp(24), v.getPaddingRight(), v.getPaddingBottom());
+                v.setPadding(v.getPaddingLeft(), position == 0 ? dp(12) : dp(22), v.getPaddingRight(), v.getPaddingBottom());
                 ((TextView) v.findViewById(R.id.day_label)).setText(dayLabel(day));
-                ((TextView) v.findViewById(R.id.day_total)).setText(getString(R.string.history_day_total,
-                        Numbers.format(dayTotals.get(headers))));
+                ((TextView) v.findViewById(R.id.day_total)).setText(Numbers.format(dayTotals.get(headers)));
                 return;
             }
             Entry e = (Entry) rows.get(position);
             dto.MySubmissionDto s = e.s;
-            v.setBackgroundResource(e.of == 1 ? R.drawable.bg_k_row_single
-                    : e.index == 0 ? R.drawable.bg_k_row_top
-                    : e.index == e.of - 1 ? R.drawable.bg_k_row_bottom : R.drawable.bg_k_row_mid);
+            v.findViewById(R.id.sub_line).setVisibility(e.index == e.of - 1 ? View.INVISIBLE : View.VISIBLE);
             ((TextView) v.findViewById(R.id.sub_name)).setText(name(s));
             ZonedDateTime t = when(s.createdAt);
             String time = "";
             if (t != null) {
                 time = t.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
-                String p = prayerLabel(t.toLocalTime());
-                if (p != null) time += " · " + p;
+                String p = prayerLabel(time, t.toLocalTime());
+                if (p != null) time = p;
             }
             ((TextView) v.findViewById(R.id.sub_time)).setText(time);
             ((TextView) v.findViewById(R.id.sub_count)).setText(Numbers.format(s.count));
@@ -539,7 +550,7 @@ public class SubmissionsActivity extends BaseActivity {
         }
 
         private void bindUndo(@NonNull View v, @NonNull dto.MySubmissionDto s) {
-            View undo = v.findViewById(R.id.sub_undo);
+            MaterialButton undo = v.findViewById(R.id.sub_undo);
             long left = undoLeft(s);
             if (left <= 0) {
                 undo.setVisibility(View.GONE);
@@ -548,7 +559,7 @@ public class SubmissionsActivity extends BaseActivity {
             long secs = (left + 999) / 1000;
             undo.setVisibility(View.VISIBLE);
             undo.setEnabled(true);
-            ((TextView) v.findViewById(R.id.sub_undo_label)).setText(getString(R.string.subs_undo_countdown,
+            undo.setText(getString(R.string.h_take_back_in,
                     String.format(Locale.US, "%d:%02d", secs / 60, secs % 60)));
             undo.setContentDescription(getString(R.string.subs_undo_cd, name(s), secs));
             undo.setOnClickListener(x -> undo(s, undo));

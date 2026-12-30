@@ -48,8 +48,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_back"
                         style="@style/Widget.Kasrat.IconButton.Outlined"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_gravity="start|center_vertical"
                         android:contentDescription="@string/action_back"
                         android:minWidth="40dp"
@@ -70,8 +70,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/detail_heart"
                         style="@style/Widget.Kasrat.IconButton.Outlined"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_gravity="end|center_vertical"
                         android:contentDescription="@string/recite_fav_add"
                         android:minWidth="40dp"
@@ -245,7 +245,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minHeight="36dp"
-            android:text="@string/detail_add_log"
+            android:text="@string/detail_add_count"
             android:textColor="@color/text_primary" />
     </LinearLayout>
 </LinearLayout>

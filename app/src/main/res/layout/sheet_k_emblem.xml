@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Circle settings → Emblem: the same builder as New circle, then Save. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Group details → Colour. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/k_sheet_margin"
     android:paddingTop="12dp"
-    android:paddingBottom="32dp">
-
+    android:paddingBottom="24dp">
     <View
         android:layout_width="40dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bg_k_sheet_handle" />
-
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="@string/circle_emblem"
-        android:textAppearance="@style/TextAppearance.K.HeadlineLgMobile"
-        android:textColor="@color/text_primary" />
-
-    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.groups.GroupAvatarPicker
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="20dp"
+        android:text="@string/g_colour"
+        android:textAppearance="@style/TextAppearance.D.Title" />
+    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupColourPicker
         android:id="@+id/emblem_picker"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp" />
-
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="16dp" />
     <com.google.android.material.button.MaterialButton
         android:id="@+id/emblem_save"
-        style="@style/Widget.K.Button.Hero"
+        style="@style/Widget.D.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="@string/action_save" />
+        android:text="@string/action_save"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="24dp" />
 </LinearLayout>

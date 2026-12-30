@@ -69,6 +69,10 @@ public interface ApiService {
     @POST("api/v1/submissions/bulk")
     Call<dto.Totals> submitBulk(@Body dto.BulkSubmitRequest body);
 
+    /** Counts kept on the phone, up to 200; every one gets its own answer. */
+    @POST("api/v1/submissions/sync")
+    Call<dto.SyncResult> syncLogs(@Body dto.SyncRequest body, @retrofit2.http.Tag AuthInterceptor.Owner owner);
+
     @GET("api/v1/submissions/me")
     Call<List<dto.MySubmissionDto>> mySubmissions();
 
@@ -88,6 +92,10 @@ public interface ApiService {
     /** Everything the Me tab shows: heat map, per-recitation totals, streaks. */
     @GET("api/v1/statistics/me")
     Call<dto.MyStats> myStats();
+
+    /** Body {"version": 1}: agreed to that version of the rules. */
+    @POST("api/v1/users/me/rules")
+    Call<dto.OkResponse> agreeToRules(@Body com.google.gson.JsonObject body);
 
     /** Partial settings change: {"preferences": {only the fields that changed}}. */
     @PATCH("api/v1/users/me")
@@ -153,6 +161,63 @@ public interface ApiService {
 
     @POST("api/v1/groups/{id}/join")
     Call<dto.JoinResult> joinPublicGroup(@Path("id") String id);
+
+    /** Public groups. Headers: X-Next-Cursor, X-Hidden-Count (how many this person hid). */
+    @GET("api/v1/groups/discover")
+    Call<List<dto.GroupDetail>> findGroups(@Query("q") String q, @Query("sort") String sort,
+                                           @Query("cursor") String cursor, @Query("limit") int limit);
+
+    // --- Shared khatm ---
+
+    /** Started or joined by me, or in one of my groups. */
+    @GET("api/v1/khatms/mine")
+    Call<List<dto.Khatm>> myKhatms();
+
+    @GET("api/v1/groups/{id}/khatms")
+    Call<List<dto.Khatm>> groupKhatms(@Path("id") String id);
+
+    /** Body: title, recitation_id, target, ends_on, guests, group_id?. */
+    @POST("api/v1/khatms")
+    Call<dto.KhatmDetail> startKhatm(@Body com.google.gson.JsonObject body);
+
+    /** 404 = no such khatm, 410 = deleted. */
+    @GET("api/v1/khatms/{code}")
+    Call<dto.KhatmDetail> khatm(@Path("code") String code);
+
+    /** Its owner only: title, target, ends_on, guests, closed. */
+    @PATCH("api/v1/khatms/{code}")
+    Call<dto.KhatmDetail> updateKhatm(@Path("code") String code, @Body com.google.gson.JsonObject body);
+
+    @DELETE("api/v1/khatms/{code}")
+    Call<dto.OkResponse> deleteKhatm(@Path("code") String code);
+
+    @DELETE("api/v1/khatms/{code}/entries/{entry}")
+    Call<dto.KhatmDetail> removeFromKhatm(@Path("code") String code, @Path("entry") String entryId);
+
+    // --- Report and hide ---
+
+    @POST("api/v1/reports")
+    Call<dto.OkResponse> report(@Body dto.ReportRequest body);
+
+    @POST("api/v1/hides")
+    Call<dto.OkResponse> hide(@Body dto.HideRequest body);
+
+    /** kind: "user", "group" or "khatm". */
+    @GET("api/v1/hides")
+    Call<dto.HiddenIds> hidden(@Query("kind") String kind);
+
+    /** Bring back everything of this kind that I hid. */
+    @DELETE("api/v1/hides")
+    Call<dto.OkResponse> showAgain(@Query("kind") String kind);
+
+    /** Super admins only. */
+    @GET("api/v1/admin/reports")
+    Call<List<dto.ReportedItem>> openReports();
+
+    /** Body {"decision": "keep" | "hide" | "remove"}. */
+    @POST("api/v1/admin/reports/{kind}/{id}")
+    Call<dto.OkResponse> decideReport(@Path("kind") String kind, @Path("id") String id,
+                                      @Body com.google.gson.JsonObject body);
 
     /**
      * Preview a circle from its 6-character invite code: GroupDetail with the

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Start a khatm: for whom, what, how many, by when. Also used to change one. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/d_ground"
+    android:orientation="vertical">
+    <FrameLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
+        <TextView
+            android:id="@+id/start_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="88dp"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/k_start"
+            android:textAppearance="@style/TextAppearance.D.ButtonSmall" />
+        <TextView
+            android:id="@+id/btn_back"
+            style="@style/D.Back" />
+    </FrameLayout>
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/start_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+        <LinearLayout
+            android:id="@+id/start_column"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:labelFor="@id/start_name"
+                android:text="@string/k_for"
+                android:textAppearance="@style/TextAppearance.D.Label" />
+            <EditText
+                android:id="@+id/start_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_d_field"
+                android:hint="@string/k_for_hint"
+                android:importantForAutofill="no"
+                android:minHeight="58dp"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="12dp"
+                android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                android:textColorHint="@color/d_text2"
+                android:imeOptions="actionDone"
+                android:inputType="textCapSentences"
+                android:maxLength="60"
+                android:maxLines="1" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="22dp"
+                android:text="@string/d_what"
+                android:textAppearance="@style/TextAppearance.D.Label" />
+            <LinearLayout
+                android:id="@+id/start_what"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_d_fill_20"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="68dp"
+                android:orientation="horizontal"
+                android:paddingStart="18dp"
+                android:paddingEnd="10dp">
+                <TextView
+                    android:id="@+id/start_rec"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:paddingVertical="8dp"
+                    android:textAppearance="@style/TextAppearance.D.Section"
+                    tools:text="Darood-e-Ibrahimi" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/start_change"
+                    style="@style/Widget.D.Button.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/d_change" />
+            </LinearLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="22dp"
+                android:text="@string/k_how_many"
+                android:textAppearance="@style/TextAppearance.D.Label" />
+            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SegmentRow
+                android:id="@+id/start_target"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="22dp"
+                android:text="@string/k_finish"
+                android:textAppearance="@style/TextAppearance.D.Label" />
+            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SegmentRow
+                android:id="@+id/start_days"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp" />
+            <TextView
+                android:id="@+id/start_day"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="8dp"
+                android:textAppearance="@style/TextAppearance.D.Small"
+                android:textColor="@color/d_text2"
+                tools:text="Wednesday, 6 January" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/start_guests"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="18dp"
+                android:checked="true"
+                android:minHeight="56dp"
+                android:text="@string/k_guests"
+                android:textAppearance="@style/TextAppearance.D.BodyStrong" />
+            <TextView
+                android:id="@+id/start_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="10dp"
+                android:text="@string/k_start_note"
+                android:textAppearance="@style/TextAppearance.D.Small"
+                android:textColor="@color/d_text2" />
+            <TextView
+                android:id="@+id/start_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone"
+                android:textAppearance="@style/TextAppearance.D.Label"
+                android:textColor="@color/d_error" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/start_go"
+        style="@style/Widget.D.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/k_start_this"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp" />
+</LinearLayout>

@@ -10,7 +10,7 @@
     <string name="reminder_blocked">اس ایپ کی اطلاعات بند ہیں، اس لیے یاد دہانیاں نہیں دکھائی دیں گی۔</string>
     <string name="reminder_allow">آن کریں</string>
     <string name="circle_make_owner">مالک بنائیں</string>
-    <string name="circle_make_owner_body">%1$s اس حلقے کے مالک ہوں گے اور آپ ایڈمن بن جائیں گے۔ اسے صرف نیا مالک ہی واپس دے سکتا ہے۔</string>
+    <string name="circle_make_owner_body">%1$s اس گروپ کے مالک ہوں گے اور آپ ایڈمن بن جائیں گے۔ اسے صرف نیا مالک ہی واپس دے سکتا ہے۔</string>
     <string name="circle_owner_leave_title">پہلے نیا مالک چنیں</string>
     <string name="circle_members_more">مزید اراکین دکھائیں</string>
 </resources>

@@ -22,9 +22,9 @@
     <string name="me_menu_avatar">अवतार</string>
     <string name="me_menu_settings">सेटिंग्स</string>
     <string name="me_menu_about">ऐप के बारे में</string>
-    <string name="me_menu_logout">लॉग आउट</string>
-    <string name="me_logout_title">लॉग आउट करें?</string>
-    <string name="me_logout_body">आपकी गिनती सर्वर पर सुरक्षित रहेगी। आपको फिर से साइन इन करना होगा।</string>
+    <string name="me_menu_logout">साइन आउट</string>
+    <string name="me_logout_title">साइन आउट करें?</string>
+    <string name="me_logout_body">आपके दरूद महफ़ूज़ रहेंगे। देखने के लिए फिर से साइन इन करें।</string>
     <string name="subs_title">आपकी प्रविष्टियाँ</string>
     <string name="subs_today">आज</string>
     <string name="subs_yesterday">कल</string>
@@ -35,7 +35,7 @@
     <string name="subs_undo_too_late">इसे वापस लेने का समय निकल गया।</string>
     <string name="subs_undo_failed">वापस नहीं हो सका। फिर कोशिश करें।</string>
     <string name="subs_empty_title">अभी कोई प्रविष्टि नहीं</string>
-    <string name="subs_empty_hint">आप जो भी दर्ज करेंगे, यहाँ दिखेगा।</string>
+    <string name="subs_empty_hint">आप जो भी पढ़ेंगे, यहाँ दिखेगा।</string>
     <string name="subs_error_title">आपकी प्रविष्टियाँ लोड नहीं हो सकीं</string>
     <string name="subs_error_hint">कनेक्शन जाँचें और फिर कोशिश करें।</string>
     <string name="week_title">हफ़्ते की रिपोर्ट</string>
@@ -95,7 +95,7 @@
     <string name="about_developer">डेवलपर</string>
     <string name="about_website">वेबसाइट</string>
     <string name="about_no_app">इस फ़ोन पर इसे खोलने वाला कोई ऐप नहीं।</string>
-    <string name="about_privacy">हम आपका ईमेल, नाम, अवतार और आपकी दर्ज की गई गिनती रखते हैं। कुछ भी बेचा या साझा नहीं किया जाता। आप कभी भी सेटिंग्स से लीडरबोर्ड पर खुद को छिपा सकते हैं या खाता हटा सकते हैं।</string>
+    <string name="about_privacy">हम आपका नाम, ईमेल, तस्वीर और गिने हुए दरूद रखते हैं। हम इनमें से कुछ नहीं बेचते। सेटिंग्स में आप अपना नाम छुपा सकते हैं या अकाउंट हटा सकते हैं।</string>
     <string name="about_credits">नमाज़ के समय AlAdhan से। हिजरी तारीखें उम्म अल-क़ुरा कैलेंडर से।</string>
     <plurals name="me_streak">
         <item quantity="one">%d दिन का सिलसिला</item>

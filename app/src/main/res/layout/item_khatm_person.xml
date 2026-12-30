@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Someone who recited; the person who started the khatm can take a name out. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="60dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="4dp">
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/kp_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textDirection="firstStrong"
+            android:textAppearance="@style/TextAppearance.D.Section"
+            tools:text="Bilal chacha" />
+        <TextView
+            android:id="@+id/kp_sub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:text="@string/k_on_web"
+            android:textAppearance="@style/TextAppearance.D.Small"
+            android:textColor="@color/d_text2" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/kp_total"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="12dp"
+        android:fontFeatureSettings="tnum"
+        android:textAppearance="@style/TextAppearance.D.Section"
+        tools:text="3,300" />
+    <ImageView
+        android:id="@+id/kp_more"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_d_row"
+        android:clickable="true"
+        android:contentDescription="@string/g_more"
+        android:focusable="true"
+        android:visibility="gone"
+        android:padding="12dp"
+        android:src="@drawable/ic_d_more"
+        app:tint="@color/d_text2" />
+</LinearLayout>

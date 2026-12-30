@@ -44,7 +44,7 @@ public class KDayBarsView extends View {
         INK = androidx.core.content.ContextCompat.getColor(c, R.color.text_primary);
         dp = getResources().getDisplayMetrics().density;
         label.setTextAlign(Paint.Align.CENTER);
-        label.setTextSize(12 * getResources().getDisplayMetrics().scaledDensity);
+        label.setTextSize(14 * Math.min(getResources().getDisplayMetrics().scaledDensity, 1.3f * getResources().getDisplayMetrics().density));
         try {
             Typeface t = ResourcesCompat.getFont(c, R.font.jakarta);
             if (t != null) label.setTypeface(t);

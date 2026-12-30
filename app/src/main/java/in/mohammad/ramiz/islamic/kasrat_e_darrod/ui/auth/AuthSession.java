@@ -18,7 +18,7 @@ final class AuthSession {
 
     private AuthSession() { }
 
-    /** Save the tokens + profile, then continue (onboarding for new devices, else home). */
+    /** Save the tokens + profile, then continue to wherever this account should be now (ui/base/Router). */
     static void complete(@NonNull Activity activity, @NonNull dto.LoginResponse body) {
         TokenStore store = new TokenStore(activity);
         dto.UserDto u = body.user;
@@ -26,8 +26,10 @@ final class AuthSession {
                 u != null ? u.id : null, u != null ? u.displayName : null, u != null ? u.email : null);
         store.setPhotoUrl(u != null ? u.photoUrl : null);
         store.setAvatar(u != null ? u.avatar : null);
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Rules.take(activity, u);
         if (u != null && u.preferences != null) {
             new in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs(activity).saveServerPrefs(u.preferences);
+            in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrefsSync.take(activity, u.preferences);
             in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.NoorMessagingService.syncTopics(activity);
         }
         in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders.sync(activity);

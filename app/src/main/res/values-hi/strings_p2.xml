@@ -21,7 +21,7 @@
     <string name="stat_streak">लगातार दिन</string>
     <string name="quick_logged">+%1$s %2$s दर्ज हुआ</string>
     <string name="quick_log_cd">%2$s के %1$d दर्ज करें। खोलने के लिए दबाकर रखें।</string>
-    <string name="group_global_name">ग्लोबल सर्कल</string>
+    <string name="group_global_name">ग्लोबल ग्रुप</string>
     <string name="group_public">सार्वजनिक</string>
     <string name="group_meta_week">इस हफ़्ते</string>
     <string name="group_meta_week_rank">इस हफ़्ते · आप #%d</string>

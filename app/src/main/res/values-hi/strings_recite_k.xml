@@ -12,8 +12,8 @@
     <string name="cart_bar_log">दर्ज करें</string>
     <string name="cart_ready">दर्ज करने के लिए तैयार</string>
     <plurals name="cart_counts_toward">
-        <item quantity="one">आपके सर्कल में गिना जाएगा</item>
-        <item quantity="other">आपके सभी %d सर्कल में गिना जाएगा</item>
+        <item quantity="one">आपके ग्रुप में गिना जाएगा</item>
+        <item quantity="other">आपके सभी %d ग्रुप में गिना जाएगा</item>
     </plurals>
     <string name="cart_log_n">%s दुरूद दर्ज करें</string>
     <string name="cart_undo_note">आप 5 मिनट के अंदर वापस ले सकते हैं</string>
@@ -27,7 +27,7 @@
     <string name="list_and">%1$s और %2$s</string>
     <string name="cart_done_k">हो गया</string>
     <string name="detail_stat_total">आपका कुल</string>
-    <string name="detail_stat_recent">पिछले 100 लॉग</string>
+    <string name="detail_stat_recent">आपकी पिछली 100 गिनतियों में</string>
     <string name="detail_stat_week">इस हफ़्ते</string>
     <string name="detail_stat_best">सबसे अच्छा दिन</string>
     <string name="detail_source">स्रोत</string>

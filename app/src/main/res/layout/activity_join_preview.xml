@@ -1,174 +1,181 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phase 6 · Circle invite (Stitch join_circle_preview_teal): back · "CIRCLE INVITE", a card with
-     the 80dp emblem, name, "14 members · Private", member faces (+N), this week vs the goal,
-     "Started Mar 2026", then "Join circle" and "Your logs will count here from today". -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- A group seen from outside: its colour and name, who is in it, this week, and Join. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
-    android:orientation="vertical"
-    android:paddingHorizontal="@dimen/k_page_margin"
-    android:paddingTop="32dp"
-    android:paddingBottom="32dp">
-
-    <FrameLayout
+    android:background="@color/d_ground"
+    android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/preview_hero"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_back"
-            style="@style/Widget.Kasrat.IconButton.Outlined"
-            android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="26dp">
+        <FrameLayout
+            android:id="@+id/bar"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/action_back"
-            android:elevation="3dp"
-            app:icon="@drawable/ic_ph_arrow_left"
-            app:iconTint="@color/text_primary" />
-
+            android:paddingHorizontal="8dp"
+            android:paddingTop="8dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginHorizontal="88dp"
+                android:accessibilityHeading="true"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text=""
+                android:textAppearance="@style/TextAppearance.D.ButtonSmall"
+                android:textColor="@color/d_on_teal" />
+            <TextView
+                android:id="@+id/btn_back"
+                style="@style/D.Back"
+                android:textColor="@color/d_on_teal"
+                app:drawableTint="@color/d_on_teal" />
+        </FrameLayout>
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/preview_label"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/circles_invite_eyebrow"
-            android:textAppearance="@style/TextAppearance.K.Eyebrow"
-            android:textColor="@color/text_secondary" />
-    </FrameLayout>
-
-    <FrameLayout
+            android:layout_marginTop="28dp"
+            android:paddingHorizontal="20dp"
+            android:text="@string/g_invited"
+            android:textAppearance="@style/TextAppearance.D.Small"
+            android:textColor="@color/d_on_group2" />
+        <TextView
+            android:id="@+id/preview_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:paddingHorizontal="20dp"
+            android:textDirection="firstStrong"
+            android:textAppearance="@style/TextAppearance.D.Display"
+            android:textColor="@color/d_on_teal"
+            tools:text="Karachi &amp; Lahore Family" />
+        <TextView
+            android:id="@+id/preview_about"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:paddingHorizontal="20dp"
+            android:textDirection="firstStrong"
+            android:visibility="gone"
+            android:textAppearance="@style/TextAppearance.D.Body"
+            android:textColor="@color/d_on_teal" />
+    </LinearLayout>
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/preview_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:paddingVertical="24dp">
-
+        android:clipToPadding="false">
         <LinearLayout
-            style="@style/K.Card"
+            android:id="@+id/preview_column"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="24dp">
-
-            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupAvatarView
-                android:id="@+id/preview_avatar"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:background="@drawable/bg_k_emblem_white"
-                android:elevation="5dp"
-                android:outlineAmbientShadowColor="@color/transparent"
-                android:outlineSpotShadowColor="@color/k_shadow_card" />
-
-            <TextView
-                android:id="@+id/preview_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center"
-                android:textAppearance="@style/TextAppearance.K.HeadlineLgMobile"
-                android:textColor="@color/text_primary"
-                tools:text="Karachi &amp; Lahore Family" />
-
-            <TextView
-                android:id="@+id/preview_meta"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="@style/TextAppearance.K.BodySm"
-                android:textColor="@color/text_muted"
-                tools:text="14 members · Private" />
-
+            android:paddingBottom="24dp">
             <LinearLayout
-                android:id="@+id/preview_faces"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:orientation="horizontal" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/hairline"
-                android:layout_marginTop="20dp"
-                android:background="@color/hairline" />
-
-            <LinearLayout
-                android:id="@+id/preview_week_box"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:orientation="vertical">
-
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="22dp">
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:id="@+id/preview_faces"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="true"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/ranks_tab_week"
-                        android:textAppearance="@style/TextAppearance.K.BodySm"
-                        android:textColor="@color/text_muted" />
-
-                    <TextView
-                        android:id="@+id/preview_week"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.K.SerifLabel"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        tools:text="84,250 of 1,00,000" />
-                </LinearLayout>
-
-                <com.google.android.material.progressindicator.LinearProgressIndicator
-                    android:id="@+id/preview_bar"
-                    android:layout_width="match_parent"
+                    android:layout_marginEnd="12dp"
+                    android:orientation="horizontal" />
+                <TextView
+                    android:id="@+id/preview_meta"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:max="1000" />
+                    android:layout_weight="1"
+                    android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                    tools:text="14 people" />
             </LinearLayout>
-
             <TextView
-                android:id="@+id/preview_started"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:textAppearance="@style/TextAppearance.K.BodySm"
-                android:textColor="@color/text_muted"
-                tools:text="Started Mar 2026" />
+                android:paddingHorizontal="16dp"
+                android:paddingTop="26dp"
+                android:text="@string/g_this_week"
+                android:textAppearance="@style/TextAppearance.D.Small"
+                android:textColor="@color/d_text2" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+                <TextView
+                    android:id="@+id/preview_week"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:textSize="40sp"
+                    android:lineHeight="50sp"
+                    android:textAppearance="@style/TextAppearance.D.Display"
+                    tools:text="84,848" />
+                <TextView
+                    android:id="@+id/preview_of"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:textAppearance="@style/TextAppearance.D.Small"
+                    android:textColor="@color/d_text2"
+                    tools:text="of 1,00,000" />
+            </LinearLayout>
+            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRowView
+                android:id="@+id/preview_bar"
+                android:layout_width="match_parent"
+                android:layout_height="20dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="6dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/preview_report"
+                style="@style/Widget.D.Button.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="24dp"
+                android:text="@string/rp_title"
+                android:textColor="@color/d_text2"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/preview_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone"
+                android:textAppearance="@style/TextAppearance.D.Label"
+                android:textColor="@color/d_error" />
         </LinearLayout>
-    </FrameLayout>
-
-    <TextView
-        android:id="@+id/preview_error"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_error_plate"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="12dp"
-        android:textAppearance="@style/TextAppearance.K.BodySm"
-        android:textColor="@color/brick"
-        android:visibility="gone" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/preview_join"
-        style="@style/Widget.K.Button.Hero"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/circles_join_button" />
-
+    </androidx.core.widget.NestedScrollView>
     <TextView
         android:id="@+id/preview_note"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
         android:gravity="center"
-        android:text="@string/circles_join_note"
-        android:textAppearance="@style/TextAppearance.K.LabelSm"
-        android:textColor="@color/text_secondary" />
+        android:paddingHorizontal="20dp"
+        android:text="@string/g_join_note"
+        android:textAppearance="@style/TextAppearance.D.Small"
+        android:textColor="@color/d_text2" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/preview_join"
+        style="@style/Widget.D.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/g_join_this"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp" />
 </LinearLayout>

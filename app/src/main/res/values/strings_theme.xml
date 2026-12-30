@@ -22,13 +22,13 @@
     <string name="home_section_deck_sub">Your most-recited, one tap to log</string>
     <string name="home_deck_add">Add to log</string>
     <string name="home_deck_view_all">View all</string>
-    <string name="home_section_circles">Communal circles</string>
-    <string name="home_section_circles_sub">Shared blessings across your circles</string>
+    <string name="home_section_circles">Communal groups</string>
+    <string name="home_section_circles_sub">Shared blessings across your groups</string>
     <string name="home_circles_manage">Manage</string>
     <string name="home_circle_reached">%1$d%% reached</string>
     <string name="home_quick_tap">Quick tap</string>
-    <string name="group_private_tag">Private circle</string>
-    <string name="group_public_tag">Public circle</string>
+    <string name="group_private_tag">Private group</string>
+    <string name="group_public_tag">Public group</string>
     <string name="tasbih_current_round">Current round</string>
     <string name="tasbih_tap_hint">Tap anywhere to count</string>
     <string name="group_log_to_group">Log darood to group</string>
@@ -42,5 +42,5 @@
     <string name="group_code_label">Code: %1$s</string>
     <string name="tasbih_reset_lap">Reset lap</string>
     <string name="action_share">Share</string>
-    <string name="group_share_text">Join my circle \"%1$s\" on Kasrat-e-Darood. Code: %2$s\n%3$s</string>
+    <string name="group_share_text">Join my group \"%1$s\" on Kasrat-e-Darood. Code: %2$s\n%3$s</string>
 </resources>

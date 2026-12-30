@@ -59,7 +59,10 @@ public class TokenStore {
         refreshMemo = nn(refresh);
         if (userId != null) UserPrefs.claimSaved(app, userId);
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Cart.get().attach(app);   // this account's cart
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore.get(app).attach();
     }
+
+    public void setUserName(String name) { prefs.edit().putString(KEY_USER_NAME, name).apply(); }
 
     public void setPhotoUrl(String url) {
         prefs.edit().putString(KEY_USER_PHOTO, url).apply();
@@ -91,7 +94,7 @@ public class TokenStore {
 
     /**
      * Sign-out or an ended session: forget the session and what's cached. The
-     * account's own unsent counts and favourites stay in its files (UserPrefs).
+     * account's own unsent counts and favourites stay on the phone (OfflineStore, UserPrefs).
      */
     public void clear() {
         prefs.edit().clear().commit();
@@ -104,6 +107,7 @@ public class TokenStore {
     private void wipeUserData() {
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals.reset();
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Cart.get().detach();
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore.get(app).detach();
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.CircleNames.set(null);
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache.clearAll(app);
         for (String legacy : LEGACY_CACHES) app.deleteSharedPreferences(legacy);

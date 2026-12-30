@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ramadan: what to wait for, sehri and iftar with a reminder each, the days, a target of its own, moon sighting. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/d_ground"
+    android:orientation="vertical">
+    <FrameLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="88dp"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/p_ramadan"
+            android:textAppearance="@style/TextAppearance.D.ButtonSmall" />
+        <TextView
+            android:id="@+id/btn_back"
+            style="@style/D.Back" />
+    </FrameLayout>
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/ramadan_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+        <LinearLayout
+            android:id="@+id/ramadan_column"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_d_teal_28"
+                android:orientation="vertical"
+                android:padding="20dp">
+                <TextView
+                    android:id="@+id/ramadan_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/p_iftar"
+                    android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                    android:textColor="@color/d_on_teal2" />
+                <TextView
+                    android:id="@+id/ramadan_big"
+                    android:layout_width="match_parent"
+                    android:layout_height="62dp"
+                    android:maxLines="1"
+                    app:autoSizeMaxTextSize="50sp"
+                    app:autoSizeMinTextSize="26sp"
+                    app:autoSizeTextType="uniform"
+                    android:gravity="center_vertical|start"
+                    android:textAppearance="@style/TextAppearance.D.Display"
+                    android:textColor="@color/d_on_teal"
+                    tools:text="1 h 24 min" />
+                <TextView
+                    android:id="@+id/ramadan_at"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.D.Section"
+                    android:textColor="@color/d_on_teal"
+                    tools:text="at 6:13 PM" />
+                <LinearLayout
+                    android:id="@+id/ramadan_fast"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRowView
+                        android:id="@+id/ramadan_beads"
+                        android:layout_width="match_parent"
+                        android:layout_height="20dp"
+                        android:layout_marginTop="14dp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:id="@+id/ramadan_from"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.D.Nav"
+                            android:textColor="@color/d_on_teal2"
+                            tools:text="Sehri ended 5:35 AM" />
+                        <TextView
+                            android:id="@+id/ramadan_to"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:textAppearance="@style/TextAppearance.D.Nav"
+                            android:textColor="@color/d_on_teal2"
+                            tools:text="Iftar 6:13 PM" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="18dp"
+                android:paddingEnd="24dp"
+                android:paddingBottom="4dp">
+                <TextView
+                    android:id="@+id/ramadan_which"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/p_today"
+                    android:textAppearance="@style/TextAppearance.D.Small"
+                    android:textColor="@color/d_text2" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/p_reminder"
+                    android:textAppearance="@style/TextAppearance.D.Small"
+                    android:textColor="@color/d_text2" />
+            </LinearLayout>
+            <include
+                android:id="@+id/ramadan_sehri"
+                layout="@layout/item_d_prayer" />
+            <include
+                android:id="@+id/ramadan_iftar"
+                layout="@layout/item_d_prayer" />
+            <TextView
+                android:id="@+id/ramadan_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="6dp"
+                android:text="@string/r_note"
+                android:textAppearance="@style/TextAppearance.D.Small"
+                android:textColor="@color/d_text2" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ramadan_city"
+                style="@style/Widget.D.Button.Soft"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/p_city_title"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="10dp"
+                android:visibility="gone" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="24dp"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/ramadan_day"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:textAppearance="@style/TextAppearance.D.Section"
+                    tools:text="Day 12 of 30" />
+                <TextView
+                    android:id="@+id/ramadan_ten"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.D.Small"
+                    android:textColor="@color/d_streak"
+                    tools:text="Last ten nights from 27 Feb" />
+                <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.RamadanDaysView
+                    android:id="@+id/ramadan_days"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="22dp"
+                android:background="@drawable/bg_d_fill_20"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="18dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="12dp">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/r_target"
+                        android:textAppearance="@style/TextAppearance.D.Small"
+                        android:textColor="@color/d_text2" />
+                    <TextView
+                        android:id="@+id/ramadan_target"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.D.Section"
+                        tools:text="3,000 a day" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/ramadan_change"
+                    style="@style/Widget.D.Button.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/d_change" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/ramadan_moon_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="26dp"
+                android:accessibilityHeading="true"
+                android:text="@string/r_moon"
+                android:textAppearance="@style/TextAppearance.D.Section" />
+            <include
+                android:id="@+id/ramadan_moon"
+                layout="@layout/view_moon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The redesign (Dec 2026): one teal, white ground, gold beads, a tint per Home tile. tb_* = the tasbih screen. -->
+<resources>
+    <color name="d_ground">#FFFFFF</color>
+    <color name="d_text">#000000</color>
+    <color name="d_text2">#4A5553</color>
+    <color name="d_fill">#F1F6F5</color>
+    <color name="d_soft">#E8F3F1</color>
+    <color name="d_on_soft">#0B4A43</color>
+    <color name="d_teal">#0F5E55</color>
+    <color name="d_on_teal">#FFFFFF</color>
+    <color name="d_on_teal2">#CDE7E2</color>
+    <color name="d_accent">#0F5E55</color>
+    <color name="d_gold">#F4C152</color>
+    <color name="d_on_gold">#3F2A00</color>
+    <color name="d_line">#E3EAE8</color>
+    <color name="d_bead_off">#CFE0DD</color>
+    <color name="d_streak">#8A5A00</color>
+    <color name="d_flame">#E39A12</color>
+    <color name="d_notice">#FFF3D6</color>
+    <color name="d_on_notice">#2B1E00</color>
+    <color name="d_notice_icon">#8A5A00</color>
+    <color name="d_dot">#E0662A</color>
+    <color name="d_ripple">#1F0B4A43</color>
+    <color name="d_tb_ground">#0F5E55</color>
+    <color name="d_tb_panel">#0B4A43</color>
+    <color name="d_tb_bead_off">#3E8278</color>
+    <color name="d_tb_cord">#2C7469</color>
+    <color name="d_tb_pick">#FFFFFF</color>
+    <color name="d_tb_on_pick">#0B4A43</color>
+    <color name="d_tile_qibla">#FFF3D6</color>
+    <color name="d_tile_qibla_icon">#6B4700</color>
+    <color name="d_tile_calendar">#FFE3D3</color>
+    <color name="d_tile_calendar_icon">#7A3212</color>
+    <color name="d_tile_darood">#E6F3E0</color>
+    <color name="d_tile_darood_icon">#2D5A1B</color>
+    <color name="d_tile_groups">#DDE9FF</color>
+    <color name="d_tile_groups_icon">#1D3F86</color>
+    <color name="d_tile_history">#F3E3FA</color>
+    <color name="d_tile_history_icon">#5E2680</color>
+    <color name="d_tile_reminders">#E8F3F1</color>
+    <color name="d_tile_reminders_icon">#0B4A43</color>
+    <!-- Words on a white button: white in both themes. -->
+    <color name="d_on_white">#0B4A43</color>
+    <color name="d_off">#DCE5E3</color>
+    <color name="d_widget">#FFFFFF</color>
+    <color name="d_qibla_dot">#7FB0A8</color>
+    <color name="d_saved_bead_off">#3E8278</color>
+    <!-- A group has one of five colours; the same in both themes, with white words on it. -->
+    <color name="d_group_0">#9A3B12</color>
+    <color name="d_group_1">#1D3F86</color>
+    <color name="d_group_2">#0F5E55</color>
+    <color name="d_group_3">#5E2680</color>
+    <color name="d_group_4">#2D5A1B</color>
+    <color name="d_on_group2">#E6FFFFFF</color>
+    <color name="d_group_panel">#38000000</color>
+    <color name="d_group_bead_off">#4DFFFFFF</color>
+    <color name="d_error">#A8322A</color>
+    <color name="d_field_line">#7C8A87</color>
+    <color name="d_cream">#FFF8E8</color>
+    <color name="d_on_cream2">#5C4A20</color>
+    <color name="d_heat_0">#FFFFFF</color>
+    <color name="d_heat_1">#B9D9D3</color>
+    <color name="d_heat_2">#5FA59A</color>
+    <color name="d_heat_3">#0F5E55</color>
+    <color name="d_danger">#A8322A</color>
+</resources>

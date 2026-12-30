@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- P5: Groups (My groups, create, group home, board, settings, group ranks). -->
 <resources>
-    <string name="groups_title">Your circles</string>
+    <string name="groups_title">Your groups</string>
     <string name="groups_fab">New</string>
     <string name="groups_create">Create a group</string>
     <string name="groups_join_code">Join with code</string>
@@ -11,7 +11,7 @@
     <string name="groups_meta_yours">%1$s · Yours</string>
     <string name="groups_row_cd">%1$s, %2$s this week, %3$s</string>
     <string name="groups_empty_title">Recite together</string>
-    <string name="groups_empty_body">Start a circle for your family or masjid, set a weekly goal, and watch it fill.</string>
+    <string name="groups_empty_body">Start a group for your family or masjid, set a weekly goal, and watch it fill.</string>
     <string name="groups_soon_join_title">Joining arrives next</string>
     <string name="groups_soon_join_body">Codes, links and QR codes to join a group come in the next update. For now you can create a group.</string>
     <string name="ok_got_it">Got it</string>
@@ -51,7 +51,7 @@
     <string name="groups_err_too_many">You can own up to 10 groups.</string>
     <string name="groups_err_full">This group is full</string>
     <string name="groups_err_already">You\'re already in this group.</string>
-    <string name="groups_err_owner_leave">You own this circle. Open the menu next to a member, choose \"Make owner\", then you can leave.</string>
+    <string name="groups_err_owner_leave">You own this group. Open the menu next to a member, choose \"Make owner\", then you can leave.</string>
     <string name="groups_err_name_mismatch">That isn\'t the group\'s name.</string>
     <string name="groups_err_rate">Too many tries. Wait a little and try again.</string>
     <string name="groups_goal_label">This week\'s goal</string>
@@ -60,8 +60,8 @@
     <string name="groups_goal_cd">%1$s of this week\'s goal of %2$s</string>
     <string name="groups_goal_cd_reached">Goal reached: %1$s of %2$s</string>
     <string name="groups_card_goal">%1$d%% of goal</string>
-    <string name="groups_tab_board">Board</string>
-    <string name="groups_tab_activity">Activity</string>
+    <string name="groups_tab_board">Who recited</string>
+    <string name="groups_tab_activity">News</string>
     <string name="groups_tab_about">About</string>
     <string name="groups_board_label_week">This week together</string>
     <string name="groups_board_label_all">All time together</string>
@@ -134,7 +134,7 @@
     <string name="groups_rank_cd">Rank %1$d, %2$s, %3$s, %4$s this week</string>
     <string name="groups_rank_cd_avg">Rank %1$d, %2$s, %3$s, %4$s per member</string>
     <plurals name="groups_members">
-        <item quantity="one">%1$s member</item>
-        <item quantity="other">%1$s members</item>
+        <item quantity="one">%1$s person</item>
+        <item quantity="other">%1$s people</item>
     </plurals>
 </resources>

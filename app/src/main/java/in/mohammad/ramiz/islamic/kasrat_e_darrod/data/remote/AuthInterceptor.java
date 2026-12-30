@@ -11,10 +11,13 @@ import okhttp3.Response;
 
 /** Attaches the app JWT bearer token to every outgoing request. */
 public class AuthInterceptor implements Interceptor {
-    /** Whose request this is, so a retry never goes out as someone else. */
-    static final class Owner {
+    /**
+     * Whose request this is, so a retry never goes out as someone else. A call can name its
+     * owner up front (@Tag, see ApiService.syncLogs): it is then never sent for anyone else.
+     */
+    public static final class Owner {
         final String userId;
-        Owner(@NonNull String userId) { this.userId = userId; }
+        public Owner(@NonNull String userId) { this.userId = userId; }
     }
 
     private final TokenStore tokenStore;
@@ -32,6 +35,8 @@ public class AuthInterceptor implements Interceptor {
             return chain.proceed(original);
         }
         String userId = tokenStore.userId();
+        Owner meant = original.tag(Owner.class);
+        if (meant != null && !meant.userId.equals(userId)) throw new IOException("Another account is signed in");
         Request authed = original.newBuilder()
                 .header("Authorization", "Bearer " + token)
                 .tag(Owner.class, userId == null ? null : new Owner(userId))

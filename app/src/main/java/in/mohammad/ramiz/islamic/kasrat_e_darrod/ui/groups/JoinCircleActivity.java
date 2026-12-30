@@ -16,7 +16,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.gson.Gson;
 
 import java.util.Locale;
 
@@ -34,7 +33,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Join a circle (Stitch join_circle_enter_code_teal): six code boxes fed by a hidden field,
+ * Join a group with a code: six code boxes fed by a hidden field,
  * Paste, Continue. Continue looks the code up (GET /invites/{code}) and opens the
  * invite preview; an unknown code says so under the boxes.
  */
@@ -83,7 +82,7 @@ public class JoinCircleActivity extends BaseActivity {
         } else {
             input.post(this::focusInput);
         }
-        if (savedInstanceState == null) Motion.enterStack(findViewById(R.id.root));
+        if (savedInstanceState == null) Motion.enterStack(findViewById(R.id.join_column));
     }
 
     /** Upper-case letters and digits only. */

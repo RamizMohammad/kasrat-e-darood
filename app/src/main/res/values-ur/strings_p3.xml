@@ -22,9 +22,9 @@
     <string name="me_menu_avatar">اوتار</string>
     <string name="me_menu_settings">ترتیبات</string>
     <string name="me_menu_about">ایپ کے بارے میں</string>
-    <string name="me_menu_logout">لاگ آؤٹ</string>
-    <string name="me_logout_title">لاگ آؤٹ کریں؟</string>
-    <string name="me_logout_body">آپ کی گنتی سرور پر محفوظ رہے گی۔ آپ کو دوبارہ سائن اِن کرنا ہوگا۔</string>
+    <string name="me_menu_logout">سائن آؤٹ</string>
+    <string name="me_logout_title">سائن آؤٹ کریں؟</string>
+    <string name="me_logout_body">آپ کے درود محفوظ رہیں گے۔ دیکھنے کے لیے دوبارہ سائن اِن کریں۔</string>
     <string name="subs_title">آپ کی اندراجات</string>
     <string name="subs_today">آج</string>
     <string name="subs_yesterday">کل</string>
@@ -35,7 +35,7 @@
     <string name="subs_undo_too_late">اسے واپس لینے کا وقت گزر گیا۔</string>
     <string name="subs_undo_failed">واپس نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
     <string name="subs_empty_title">ابھی کوئی اندراج نہیں</string>
-    <string name="subs_empty_hint">آپ جو بھی درج کریں گے، یہاں دکھے گا۔</string>
+    <string name="subs_empty_hint">آپ جو بھی پڑھیں گے، یہاں نظر آئے گا۔</string>
     <string name="subs_error_title">آپ کی اندراجات لوڈ نہیں ہو سکیں</string>
     <string name="subs_error_hint">کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="week_title">ہفتہ وار رپورٹ</string>
@@ -95,7 +95,7 @@
     <string name="about_developer">ڈیولپر</string>
     <string name="about_website">ویب سائٹ</string>
     <string name="about_no_app">اس فون پر اسے کھولنے والی کوئی ایپ نہیں۔</string>
-    <string name="about_privacy">ہم آپ کی ای میل، نام، اوتار اور آپ کی درج کردہ گنتی رکھتے ہیں۔ کچھ بھی بیچا یا شیئر نہیں کیا جاتا۔ آپ کسی بھی وقت ترتیبات سے لیڈر بورڈ پر خود کو چھپا سکتے ہیں یا اکاؤنٹ حذف کر سکتے ہیں۔</string>
+    <string name="about_privacy">ہم آپ کا نام، ای میل، تصویر اور گنے ہوئے درود رکھتے ہیں۔ ہم ان میں سے کچھ نہیں بیچتے۔ سیٹنگز میں آپ اپنا نام چھپا سکتے ہیں یا اکاؤنٹ حذف کر سکتے ہیں۔</string>
     <string name="about_credits">نماز کے اوقات AlAdhan سے۔ ہجری تاریخیں اُم القریٰ کیلنڈر سے۔</string>
     <plurals name="me_streak">
         <item quantity="one">%d دن کا سلسلہ</item>

@@ -7,7 +7,6 @@
     android:layout_height="wrap_content"
     android:accessibilityHeading="true"
     android:paddingBottom="16dp"
-    android:textAllCaps="true"
     android:textAppearance="@style/TextAppearance.K.Eyebrow"
     android:textColor="@color/text_secondary"
     tools:text="Today" />

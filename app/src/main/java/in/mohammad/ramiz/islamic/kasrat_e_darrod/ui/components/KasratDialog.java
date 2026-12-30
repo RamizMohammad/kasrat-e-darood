@@ -45,6 +45,7 @@ public final class KasratDialog {
     @DrawableRes private int icon;
     @Nullable private CharSequence title, body, primaryLabel, secondaryLabel;
     @StringRes private int passwordHint;
+    @Nullable private String prefill;
     private boolean danger, cancelable = true, plainField;
     @Nullable private Action primary;
     @Nullable private Runnable secondary, onDismiss;
@@ -80,6 +81,8 @@ public final class KasratDialog {
     }
 
     /** The amber button turns brick red (turning something off, signing out). */
+    /** What is already in the field, ready to be changed. */
+    @NonNull public KasratDialog prefill(@Nullable String text) { prefill = text; return this; }
     @NonNull public KasratDialog danger() { danger = true; return this; }
 
     @NonNull
@@ -130,6 +133,10 @@ public final class KasratDialog {
                 b.field.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                         | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
                 b.field.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+            }
+            if (prefill != null) {
+                b.field.setText(prefill);
+                b.field.setSelection(b.field.length());
             }
             b.field.addTextChangedListener(new android.text.TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int a, int c, int e) { }

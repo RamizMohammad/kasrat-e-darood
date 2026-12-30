@@ -10,7 +10,7 @@
     <string name="reminder_blocked">इस ऐप के नोटिफ़िकेशन बंद हैं, इसलिए रिमाइंडर नहीं दिखेंगे।</string>
     <string name="reminder_allow">चालू करें</string>
     <string name="circle_make_owner">मालिक बनाएं</string>
-    <string name="circle_make_owner_body">%1$s इस सर्कल के मालिक होंगे और आप एडमिन बन जाएंगे। इसे सिर्फ़ नए मालिक ही वापस दे सकते हैं।</string>
+    <string name="circle_make_owner_body">%1$s इस ग्रुप के मालिक होंगे और आप एडमिन बन जाएंगे। इसे सिर्फ़ नए मालिक ही वापस दे सकते हैं।</string>
     <string name="circle_owner_leave_title">पहले नया मालिक चुनें</string>
     <string name="circle_members_more">और सदस्य दिखाएं</string>
 </resources>

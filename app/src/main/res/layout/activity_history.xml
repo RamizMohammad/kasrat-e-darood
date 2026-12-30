@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- My history: the last 7 days, a button to every count, and 12 weeks as dots. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/d_ground"
+    android:orientation="vertical">
+    <FrameLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="88dp"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/d_tile_history"
+            android:textAppearance="@style/TextAppearance.D.ButtonSmall" />
+        <TextView
+            android:id="@+id/btn_back"
+            style="@style/D.Back" />
+    </FrameLayout>
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/hist_refresh"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/hist_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false">
+            <LinearLayout
+                android:id="@+id/hist_column"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="24dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="16dp"
+                    android:text="@string/h_7_days"
+                    android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                    android:textColor="@color/d_text2" />
+                <TextView
+                    android:id="@+id/hist_total"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:paddingHorizontal="16dp"
+                    android:text="–"
+                    android:textAppearance="@style/TextAppearance.D.Count" />
+                <TextView
+                    android:id="@+id/hist_waiting"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/bg_d_notice"
+                    android:padding="16dp"
+                    android:visibility="gone"
+                    android:textAppearance="@style/TextAppearance.D.Small"
+                    android:textColor="@color/d_on_notice" />
+                <LinearLayout
+                    android:id="@+id/hist_days"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/d_divider"
+                    android:orientation="vertical"
+                    android:showDividers="middle" />
+                <LinearLayout
+                    android:id="@+id/hist_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:visibility="gone">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/k_load_failed"
+                        android:textAppearance="@style/TextAppearance.D.Body"
+                        android:textColor="@color/d_text2" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/hist_retry"
+                        style="@style/Widget.D.Button.Soft"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/action_try_again"
+                        android:layout_marginTop="12dp" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/hist_every"
+                    style="@style/Widget.D.Button.Soft"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/h_every"
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_marginTop="8dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_d_fill_28"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="20dp">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="@string/me_k_last_12"
+                        android:textAppearance="@style/TextAppearance.D.Section" />
+                    <TextView
+                        android:id="@+id/hist_dots_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textFontWeight="500"
+                        android:text="@string/h_dots"
+                        android:textAppearance="@style/TextAppearance.D.Small"
+                        android:textColor="@color/d_text2" />
+                    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KHeatmapView
+                        android:id="@+id/hist_dots"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp" />
+                    <TextView
+                        android:id="@+id/hist_dot_day"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone"
+                        android:textAppearance="@style/TextAppearance.D.Label" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</LinearLayout>

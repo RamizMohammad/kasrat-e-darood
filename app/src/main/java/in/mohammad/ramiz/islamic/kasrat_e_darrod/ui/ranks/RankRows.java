@@ -8,8 +8,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.HiddenPeople;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AuraAvatarView;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.PersonSheet;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Numbers;
 
 /** Fills an item_rank_row (list rows and the pinned row share it). */
@@ -22,17 +24,17 @@ public final class RankRows {
         return e.rank == null ? "–" : String.valueOf(e.rank);
     }
 
-    /** The name to show: "A member" for people who hide themselves. */
+    /** The name to show: "A member" for people who hide themselves, or whom I hid. */
     @NonNull
     public static String name(@NonNull Context ctx, @NonNull dto.BoardEntry e) {
-        if (e.user == null || e.user.hidden || e.user.displayName == null) {
+        if (e.user == null || e.user.hidden || e.user.displayName == null || HiddenPeople.has(ctx, e.user.id)) {
             return ctx.getString(R.string.ranks_hidden_name);
         }
         return e.user.displayName;
     }
 
     public static void avatar(@NonNull AuraAvatarView view, @NonNull dto.BoardEntry e) {
-        if (e.user == null || e.user.hidden) {
+        if (e.user == null || e.user.hidden || HiddenPeople.has(view.getContext(), e.user.id)) {
             view.setAvatar(null);                       // neutral avatar
             return;
         }
@@ -88,6 +90,7 @@ public final class RankRows {
             row.setOutlineSpotShadowColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.k_shadow_card));
         } else {
             frame.setBackgroundResource(R.drawable.bg_k_avatar_disc);
+            PersonSheet.attach(row, e.user, e.isMe, () -> bind(row, e, false));
         }
 
         String cd = ctx.getString(R.string.ranks_row_cd, rankText(e), name, Numbers.format(e.total));

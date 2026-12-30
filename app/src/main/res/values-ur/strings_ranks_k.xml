@@ -4,8 +4,8 @@
     <string name="ranks_title_k">درجے</string>
     <string name="ranks_tab_week">اس ہفتے</string>
     <string name="ranks_tab_all">اب تک</string>
-    <string name="ranks_prefix_global">امت نے پڑھے</string>
-    <string name="ranks_prefix_group">آپ کے حلقے نے پڑھے</string>
+    <string name="ranks_prefix_global">ہم سب نے مل کر پڑھے</string>
+    <string name="ranks_prefix_group">آپ کے گروپ نے پڑھے</string>
     <string name="ranks_suffix_week">درود اس ہفتے</string>
     <string name="ranks_suffix_all">درود اب تک</string>
     <string name="ranks_closes_k">ہفتہ بند ہوگا %1$s · %2$s</string>

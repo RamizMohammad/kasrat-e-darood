@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Kasrat-e-Darrod</string>
+    <string name="app_name" translatable="false">Kasrat-e-Darood</string>
     <string name="brand">kasrat-e-darood</string>
     <string name="tagline">Mindful progress for your spiritual journey.</string>
     <string name="greeting">Assalamu Alaikum</string>
@@ -40,8 +40,8 @@
     <string name="error_password_required">Enter your password</string>
     <string name="error_password_short">Password must be at least 8 characters</string>
     <string name="error_name_required">Enter your name</string>
-    <string name="error_network">Couldn\'t reach the server. Check your connection and try again.</string>
-    <string name="error_load_failed">Couldn\'t load this right now. Pull to refresh.</string>
+    <string name="error_network">No internet, or our server is busy. Please try again.</string>
+    <string name="error_load_failed">This did not load. Pull down to try again.</string>
     <string name="empty_feed">No activity yet. Be the first to log a recitation.</string>
     <string name="empty_leaderboard">No rankings yet this week.</string>
 
@@ -105,7 +105,7 @@
     <string name="developer_info">Developer Info</string>
     <string name="developed_by">Developed by</string>
     <string name="contact">Contact</string>
-    <string name="about_app">Kasrat-e-Darood is a calm, shared space to track your recitations, celebrate consistency, and grow together as a community.</string>
+    <string name="about_app">A tasbih, prayer times and the Qibla in one app. Count your darood every day and recite together with your family.</string>
 
     <!-- Account deletion -->
     <string name="delete_account">Delete Account</string>
@@ -132,8 +132,8 @@
     <string name="tab_activity">Activity</string>
     <string name="tab_notifications">Notifications</string>
     <string name="tab_considerations">Considerations</string>
-    <string name="notif_channel_name">Community updates</string>
-    <string name="notif_channel_desc">Submissions, considerations and reminders</string>
+    <string name="notif_channel_name">News from the app</string>
+    <string name="notif_channel_desc">Your groups, your weekly report and reminders</string>
 
     <!-- Add surah (super members / admins) -->
     <string name="add_surah">Add Surah</string>
@@ -162,7 +162,7 @@
     <string name="leaderboard_subtitle">This week\'s top reciters across the community.</string>
     <string name="top_reciters">Top reciters</string>
     <string name="everyone_else">Everyone else</string>
-    <string name="leaderboard">Leaderboard</string>
+    <string name="leaderboard">Who recited most</string>
     <string name="by_category_overline">By category</string>
 
     <!-- Stats: close the week (super member / super admin) -->
@@ -181,7 +181,7 @@
     <string name="choose_week">Choose a week</string>
     <string name="no_archived_weeks">No archived weeks yet.</string>
     <string name="generating_report">Generating report…</string>
-    <string name="report_saved">Report saved to Downloads</string>
-    <string name="report_failed">Couldn\'t create the report.</string>
+    <string name="report_saved">The report is saved in Downloads</string>
+    <string name="report_failed">The report was not made. Please try again.</string>
     <string name="week_label_fmt">Week %1$d</string>
 </resources>

@@ -13,14 +13,12 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.gson.Gson;
 
-import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Locale;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRowView;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupLook;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
@@ -28,7 +26,6 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AuraAvatarView;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupAvatarView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.ranks.RankRows;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Numbers;
@@ -37,9 +34,9 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Circle invite (Stitch join_circle_preview_teal): what the code leads to, then "Join circle"
- * (POST /invites/{code}/join). Joined → the circle's home; "requested" (a circle that
- * approves each member) → the button says the request is sent.
+ * A group seen from outside, from its code or from Find groups, then "Join this group".
+ * Joined → the group's page; "requested" (a group that approves each person) → the button
+ * says the request is sent.
  */
 public class JoinPreviewActivity extends BaseActivity {
 
@@ -53,7 +50,7 @@ public class JoinPreviewActivity extends BaseActivity {
                 .putExtra(EXTRA_GROUP, GSON.toJson(g));
     }
 
-    /** A public circle opened by id (no code): Join calls POST /groups/{id}/join. */
+    /** A public group opened by id (no code): Join calls POST /groups/{id}/join. */
     @NonNull
     public static Intent intentPublic(@NonNull Context ctx, @NonNull dto.GroupDetail g) {
         return new Intent(ctx, JoinPreviewActivity.class).putExtra(EXTRA_GROUP, GSON.toJson(g));
@@ -69,7 +66,9 @@ public class JoinPreviewActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_join_preview);
-        EdgeInsets.padSystemBars(findViewById(R.id.root), false);
+        EdgeInsets.padTop(findViewById(R.id.preview_hero));
+        EdgeInsets.padBottom(findViewById(R.id.root), false);
+        GroupLook.lightBars(this, false);
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         code = getIntent().getStringExtra(EXTRA_CODE);
         try {
@@ -85,31 +84,34 @@ public class JoinPreviewActivity extends BaseActivity {
         error = findViewById(R.id.preview_error);
         join.setOnClickListener(v -> join());
         bind(group);
-        if (savedInstanceState == null) Motion.enterStack(findViewById(R.id.root));
+        if (savedInstanceState == null) Motion.enterStack(findViewById(R.id.preview_column));
     }
 
     private void bind(@NonNull dto.GroupDetail g) {
-        ((GroupAvatarView) findViewById(R.id.preview_avatar)).setGroup(g.avatar, g.id, g.isGlobal);
+        GroupLook.hero(findViewById(R.id.preview_hero), GroupLook.ground(this, GroupLook.colour(g.avatar, g.id)));
+        ((TextView) findViewById(R.id.preview_label)).setText(code != null ? R.string.g_invited : R.string.g_public_group);
         ((TextView) findViewById(R.id.preview_name)).setText(g.name);
-        ((TextView) findViewById(R.id.preview_meta)).setText(getString(R.string.circles_members_privacy,
-                Groups.members(this, g.memberCount), getString(Groups.privacyLabel(g.privacy))));
+        TextView about = findViewById(R.id.preview_about);
+        about.setText(g.description);
+        about.setVisibility(g.description == null || g.description.isEmpty() ? View.GONE : View.VISIBLE);
+        ((TextView) findViewById(R.id.preview_meta)).setText(Groups.members(this, g.memberCount));
+        View report = findViewById(R.id.preview_report);
+        report.setVisibility(g.isPublic() ? View.VISIBLE : View.GONE);
+        report.setOnClickListener(v -> {
+            startActivity(ReportActivity.intent(this, "group", g.id, g.name));
+            finish();
+        });
         bindFaces(g.top, g.memberCount);
 
         boolean hasGoal = g.weeklyGoal != null && g.weeklyGoal > 0;
-        TextView week = findViewById(R.id.preview_week);
-        LinearProgressIndicator bar = findViewById(R.id.preview_bar);
+        ((TextView) findViewById(R.id.preview_week)).setText(Numbers.format(g.weekTotal));
+        BeadRowView bar = findViewById(R.id.preview_bar);
+        bar.setVisibility(hasGoal ? View.VISIBLE : View.GONE);
+        findViewById(R.id.preview_of).setVisibility(hasGoal ? View.VISIBLE : View.GONE);
         if (hasGoal) {
-            week.setText(getString(R.string.circles_of_goal, Numbers.format(g.weekTotal), Numbers.format(g.weeklyGoal)));
-            bar.setVisibility(View.VISIBLE);
-            bar.setProgressCompat((int) Math.min(1000, g.weekTotal * 1000 / g.weeklyGoal), Motion.enabled());
-        } else {
-            week.setText(Numbers.format(g.weekTotal));
-            bar.setVisibility(View.GONE);
+            ((TextView) findViewById(R.id.preview_of)).setText(getString(R.string.g_of_goal, Numbers.format(g.weeklyGoal)));
+            bar.setProgress(g.weekTotal, g.weeklyGoal);
         }
-        TextView started = findViewById(R.id.preview_started);
-        String when = monthYear(g.createdAt);
-        started.setVisibility(when == null ? View.GONE : View.VISIBLE);
-        if (when != null) started.setText(getString(R.string.circles_started, when));
 
         if (g.isMember() || "member".equals(g.viewerStatus)) {
             join.setText(R.string.circles_open);
@@ -166,15 +168,6 @@ public class JoinPreviewActivity extends BaseActivity {
         return ring;
     }
 
-    private static String monthYear(String iso) {
-        if (iso == null) return null;
-        try {
-            return OffsetDateTime.parse(iso).format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault()));
-        } catch (RuntimeException e) {
-            return null;
-        }
-    }
-
     private void join() {
         if (busy) return;
         busy = true;
@@ -198,7 +191,7 @@ public class JoinPreviewActivity extends BaseActivity {
                     else openCircle();
                 } else {
                     join.setEnabled(true);
-                    join.setText(R.string.circles_join_button);
+                    join.setText(R.string.g_join_this);
                     showError(Groups.error(JoinPreviewActivity.this, r));
                 }
             }
@@ -208,7 +201,7 @@ public class JoinPreviewActivity extends BaseActivity {
                 if (isFinishing()) return;
                 busy = false;
                 join.setEnabled(true);
-                join.setText(R.string.circles_join_button);
+                join.setText(R.string.g_join_this);
                 showError(getString(R.string.error_network));
             }
         });

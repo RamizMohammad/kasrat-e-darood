@@ -50,6 +50,13 @@
 # no longer keeps the constructor by itself.
 -keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
 
+# Room and WorkManager create these by class name and call their constructors
+# (the same AGP 9 point as above).
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * extends androidx.work.ListenableWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }
+-keep class * extends androidx.work.InputMerger { <init>(); }
+-keep class * implements androidx.startup.Initializer { <init>(); }
+
 # --- Release hardening -----------------------------------------------------
 # Strip debug/info/verbose/warn logging from release builds (nothing about the
 # user or the network ends up in logcat). Log.e stays for crash reports.

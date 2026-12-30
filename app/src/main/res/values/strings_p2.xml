@@ -21,7 +21,7 @@
     <string name="stat_streak">Day streak</string>
     <string name="quick_logged">Logged +%1$s %2$s</string>
     <string name="quick_log_cd">Log %1$d %2$s. Long-press to open.</string>
-    <string name="group_global_name">Global circle</string>
+    <string name="group_global_name">Global group</string>
     <string name="group_public">Public</string>
     <string name="group_meta_week">This week</string>
     <string name="group_meta_week_rank">THIS WEEK · YOU #%d</string>

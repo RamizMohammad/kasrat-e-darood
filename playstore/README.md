@@ -26,3 +26,6 @@ Brand green #006C49 · gold #FFC727 · fonts: Playfair Display, Plus Jakarta San
   They are 562 px wide; retake at full resolution for sharper store images.
 
 Before publishing: screens 1, 2, 5, 6 and 8 show the account name and avatar.
+
+**3.2.0 has a new look: all eight screenshots and the feature graphic show the old app.** Take new
+ones (Home, Tasbih, Prayer, Qibla, a group, a shared khatm, Ramadan, My history) with a test account.

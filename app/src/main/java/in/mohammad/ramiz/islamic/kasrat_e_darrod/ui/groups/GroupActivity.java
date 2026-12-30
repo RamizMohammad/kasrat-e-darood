@@ -1,14 +1,16 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.groups;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRowView;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupLook;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.Skeleton;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached;
 
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
@@ -29,14 +31,16 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
+import com.google.gson.reflect.TypeToken;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -44,18 +48,16 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.HiddenPeople;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiErrors;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AuraAvatarView;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupAvatarView;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KTickBarView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.ranks.BoardAdapter;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.ranks.BoardPane;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.ranks.RankRows;
@@ -66,14 +68,10 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Phase 6b · Circle home (Stitch circle_home_board_teal / circle_home_activity_teal).
- *
- * The hero (emblem, name, "14 members · Private", the invite-code capsule and the weekly
- * goal card) scrolls away under a fixed top bar that then shows a small emblem + name; the
- * Board · Activity · About tabs stay pinned. Board is the shared BoardPane (podium + rows,
- * GET /groups/{id}/board). Activity is a day-grouped timeline. About lists the circle's
- * rules and last week's top reciters.
- * Not a member → JoinPreviewActivity. Banned, deleted or not found → a plain status.
+ * A group: its colour, name, week and khatms, then Who recited · News · About. The top scrolls
+ * away and leaves the name on the bar; the tabs stay. Who recited is the shared BoardPane, News a
+ * timeline by day, About the group's rules and last week's top people.
+ * Not in it → JoinPreviewActivity. Banned, deleted or not found → a plain status.
  */
 public class GroupActivity extends BaseActivity {
 
@@ -107,7 +105,8 @@ public class GroupActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_group);
-        EdgeInsets.padSystemBars(findViewById(R.id.root), false);
+        EdgeInsets.padTop(findViewById(R.id.group_topbar));
+        EdgeInsets.padBottom(findViewById(R.id.root), false);
         groupId = getIntent().getStringExtra(EXTRA_ID);
         if (groupId == null) {
             finish();
@@ -125,13 +124,15 @@ public class GroupActivity extends BaseActivity {
             if (group != null) startActivity(GroupSettingsActivity.intent(this, groupId));
         });
 
-        // The small emblem + name fades in as the hero's name scrolls under the top bar.
+        // The name fades in on the top bar as the large one scrolls under it.
         appbar = findViewById(R.id.group_appbar);
         mini = findViewById(R.id.group_mini);
-        View hero = findViewById(R.id.group_hero);
+        View hero = findViewById(R.id.group_name);
+        ((BeadRowView) findViewById(R.id.group_goal_bar)).setColors(ContextCompat.getColor(this, R.color.d_gold),
+                ContextCompat.getColor(this, R.color.d_group_bead_off));
         float fade = 40 * getResources().getDisplayMetrics().density;
         appbar.addOnOffsetChangedListener((bar, offset) -> {
-            float gone = -offset - (hero.getHeight() - fade * 3);
+            float gone = -offset - hero.getHeight() + fade / 2;
             mini.setAlpha(Math.max(0f, Math.min(1f, gone / fade)));
         });
 
@@ -170,7 +171,9 @@ public class GroupActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        khatmsAsked = false;
         load();                                  // settings may have changed it
+        if (group != null) loadKhatms(group);
         if (boardStarted) board.resume();
     }
 
@@ -181,12 +184,47 @@ public class GroupActivity extends BaseActivity {
     }
 
     private void openRecite() {
-        startActivity(new Intent(this, MainActivity.class)
-                .putExtra(MainActivity.EXTRA_TAB, MainActivity.TAB_RECITE)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        startActivity(MainActivity.tab(this, MainActivity.TAB_TASBIH));
     }
 
-    // ── Loading the circle ──────────────────────────────────────────────────
+    // ── Colour and khatms ───────────────────────────────────────────────────
+
+    /** The top takes the group's colour; without a group on screen it is plain. */
+    private void paintTop(@Nullable dto.GroupDetail g) {
+        TextView back = findViewById(R.id.btn_back);
+        int words = ContextCompat.getColor(this, g == null ? R.color.d_text : R.color.d_on_teal);
+        back.setTextColor(words);
+        TextViewCompat.setCompoundDrawableTintList(back, ColorStateList.valueOf(words));
+        View bar = findViewById(R.id.group_topbar);
+        if (g == null) {
+            bar.setBackgroundColor(ContextCompat.getColor(this, R.color.d_ground));
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!Fx.isDark(this));
+            return;
+        }
+        int c = GroupLook.ground(this, GroupLook.colour(g.avatar, g.id));
+        bar.setBackgroundColor(c);
+        GroupLook.hero(findViewById(R.id.group_hero_card), c);
+        GroupLook.lightBars(this, false);
+    }
+
+    private boolean khatmsAsked;
+
+    /** The khatms started in this group, under its week. */
+    private void loadKhatms(@NonNull dto.GroupDetail g) {
+        if (khatmsAsked || g.isGlobal) return;
+        khatmsAsked = true;
+        Cached.load(this, this, "khatms:" + groupId, new TypeToken<List<dto.Khatm>>() { }.getType(), Cached.FRESH_SHORT,
+                () -> ApiClient.get(this).groupKhatms(groupId), new Cached.Result<List<dto.Khatm>>() {
+                    @Override
+                    public void onData(@NonNull List<dto.Khatm> data, boolean fromCache) {
+                        LinearLayout box = findViewById(R.id.group_khatms);
+                        box.removeAllViews();
+                        for (dto.Khatm k : data) if (k.isOpen()) Khatms.row(box, k);
+                    }
+                });
+    }
+
+    // ── Loading the group ───────────────────────────────────────────────────
 
     private String cacheKey() { return "group:" + groupId; }
 
@@ -256,6 +294,7 @@ public class GroupActivity extends BaseActivity {
     private void showStatus(@DrawableRes int icon, @StringRes int title, @StringRes int body, boolean retry) {
         View s = findViewById(R.id.group_status);
         only(s);
+        paintTop(null);
         findViewById(R.id.group_settings_btn).setVisibility(View.INVISIBLE);
         ((ImageView) s.findViewById(R.id.state_icon)).setImageResource(icon);
         ((TextView) s.findViewById(R.id.state_title)).setText(title);
@@ -274,14 +313,17 @@ public class GroupActivity extends BaseActivity {
     private void showMember(@NonNull dto.GroupDetail g) {
         only(findViewById(R.id.group_member));
         findViewById(R.id.group_settings_btn).setVisibility(View.VISIBLE);
-        ((GroupAvatarView) findViewById(R.id.group_avatar)).setGroup(g.avatar, g.id, g.isGlobal);
-        ((GroupAvatarView) findViewById(R.id.group_mini_avatar)).setGroup(g.avatar, g.id, g.isGlobal);
+        paintTop(g);
         ((TextView) findViewById(R.id.group_name)).setText(g.name);
-        ((TextView) findViewById(R.id.group_mini_name)).setText(g.name);
-        ((TextView) findViewById(R.id.group_meta)).setText(getString(R.string.circles_members_privacy,
-                Groups.members(this, g.memberCount), getString(Groups.privacyLabel(g.privacy))));
-
-        bindCode(g);
+        ((TextView) mini).setText(g.name);
+        ((TextView) findViewById(R.id.group_meta)).setText(Groups.members(this, g.memberCount));
+        View invite = findViewById(R.id.group_invite);
+        invite.setVisibility(g.inviteCode == null || g.inviteCode.isEmpty() || g.isGlobal ? View.GONE : View.VISIBLE);
+        invite.setOnClickListener(v -> startActivity(InviteActivity.intent(this, g, false)));
+        View start = findViewById(R.id.group_khatm_start);
+        start.setVisibility(g.isGlobal ? View.GONE : View.VISIBLE);
+        start.setOnClickListener(v -> startActivity(StartKhatmActivity.intent(this, groupId)));
+        loadKhatms(g);
         if (g.week != null && g.week.closesAt != null) closesAt = g.week.closesAt;
         if (!boardStarted || board.board() == null || !"week".equals(board.board().scope)) weekTotal = g.weekTotal;
         bindGoal();
@@ -294,19 +336,7 @@ public class GroupActivity extends BaseActivity {
         bindAbout(g);
     }
 
-    /** The invite-code capsule (copy · share), when you can see the code. */
-    private void bindCode(@NonNull dto.GroupDetail g) {
-        View row = findViewById(R.id.group_code_row);
-        boolean has = g.inviteCode != null && !g.inviteCode.isEmpty();
-        row.setVisibility(has ? View.VISIBLE : View.GONE);
-        if (!has) return;
-        ((TextView) findViewById(R.id.group_code)).setText(g.inviteCode);
-        findViewById(R.id.group_code).setOnClickListener(v -> copyCode(g.inviteCode));
-        findViewById(R.id.group_copy).setOnClickListener(v -> copyCode(g.inviteCode));
-        findViewById(R.id.group_share).setOnClickListener(v -> shareCode(this, g.name, g.inviteCode));
-    }
-
-    /** Share text with the code and a /j/ link; also used by Circle settings. */
+    /** Share text with the code and a /j/ link. */
     static void shareCode(@NonNull Context ctx, @NonNull String name, @NonNull String code) {
         android.net.Uri api = android.net.Uri.parse(ApiClient.BASE_URL);
         String link = api.getScheme() + "://" + api.getAuthority() + "/j/" + code;
@@ -316,22 +346,18 @@ public class GroupActivity extends BaseActivity {
         ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.action_share)));
     }
 
-    /** "84,250 of 1,00,000 this week · 84%", the ticked bar, "2 days left · closes Friday after Maghrib". */
+    /** "84,250 of 1,00,000 this week", the beads, "2 days left · closes Friday after Maghrib". */
     private void bindGoal() {
         if (group == null) return;
         boolean has = group.weeklyGoal != null && group.weeklyGoal > 0;
         ((TextView) findViewById(R.id.group_goal_total)).setText(Numbers.format(weekTotal));
         TextView of = findViewById(R.id.group_goal_of);
-        TextView pct = findViewById(R.id.group_goal_pct);
-        KTickBarView bar = findViewById(R.id.group_goal_bar);
-        pct.setVisibility(has ? View.VISIBLE : View.GONE);
+        BeadRowView bar = findViewById(R.id.group_goal_bar);
         bar.setVisibility(has ? View.VISIBLE : View.GONE);
         if (has) {
             long goal = group.weeklyGoal;
             of.setText(getString(R.string.circle_goal_of, Numbers.format(goal)));
-            int p = (int) Math.min(100, Math.floor(weekTotal * 100d / goal));
-            pct.setText(String.format(Locale.getDefault(), "%d%%", p));
-            bar.setFraction(weekTotal / (float) goal);
+            bar.setProgress(weekTotal, goal);
         } else {
             of.setText(R.string.circle_goal_this_week);
         }
@@ -375,8 +401,8 @@ public class GroupActivity extends BaseActivity {
     private void showTab(int t, boolean byUser) {
         tab = t;
         int[] ids = {R.id.group_tab_board, R.id.group_tab_activity, R.id.group_tab_about};
-        int on = ContextCompat.getColor(this, R.color.text_primary);
-        int off = ContextCompat.getColor(this, R.color.text_secondary);
+        int on = ContextCompat.getColor(this, R.color.d_text);
+        int off = ContextCompat.getColor(this, R.color.d_text2);
         for (int i = 0; i < ids.length; i++) {
             TextView tv = findViewById(ids[i]);
             tv.setTextColor(i == t ? on : off);
@@ -478,13 +504,6 @@ public class GroupActivity extends BaseActivity {
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
-    }
-
-    private void copyCode(@NonNull String code) {
-        ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText(getString(R.string.groups_invite_code), code));
-        Haptics.click(this);
-        Snackbar.make(findViewById(R.id.root), getString(R.string.groups_code_copied, code), Snackbar.LENGTH_SHORT).show();
     }
 
     @NonNull
@@ -700,11 +719,12 @@ public class GroupActivity extends BaseActivity {
     }
 
     private void bindActivity(@NonNull View v, int type, @NonNull dto.GroupActivity a) {
-        String actor = a.actor != null && a.actor.displayName != null ? a.actor.displayName : getString(R.string.ranks_hidden_name);
+        boolean shown = a.actor != null && !HiddenPeople.has(this, a.actor.id);
+        String actor = shown && a.actor.displayName != null ? a.actor.displayName : getString(R.string.ranks_hidden_name);
         Instant at = instant(a.createdAt);
         JsonObject p = a.payload;
         AuraAvatarView face = v.findViewById(R.id.ev_avatar);
-        if (face != null) face.setAvatar(a.actor == null ? null : a.actor.avatar != null ? a.actor.avatar : a.actor.photoUrl);
+        if (face != null) face.setAvatar(!shown ? null : a.actor.avatar != null ? a.actor.avatar : a.actor.photoUrl);
         TextView text = v.findViewById(R.id.ev_text);
         TextView time = v.findViewById(R.id.ev_time);
 

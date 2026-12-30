@@ -52,7 +52,7 @@ public class LanguageActivity extends BaseActivity {
             finish();
         });
         render();
-        if (savedInstanceState == null) Motion.enterStack(b.root);
+        if (savedInstanceState == null) Motion.enterStack(b.cards);
     }
 
     private void pick(String tag) {

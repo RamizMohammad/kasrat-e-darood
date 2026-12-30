@@ -89,7 +89,9 @@ public class NoorMessagingService extends FirebaseMessagingService {
             body = message.getData().containsKey("body")
                     ? message.getData().get("body") : body;
         }
-        show(title, body, message.getData().get("type"), message.getData().get("group_id"));
+        String type = message.getData().get("type");
+        show(title, body, type, message.getData().get(
+                in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.PendingOpen.idKey(type)));
     }
 
     private void show(String title, String body, String type, String groupId) {

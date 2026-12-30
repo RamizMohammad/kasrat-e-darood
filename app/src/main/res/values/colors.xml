@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Kasrat-e-Darood colour tokens, from the Stitch "Quiet Luxury" teal kit
-    (stitch_kasrat_e_darood_app_design/design_system_board_teal). Warm ivory paper,
-    1px hairlines, deep teal for every action, gold for milestones.
-    Old names are kept so every screen picks the new values up:
-      ink = warm-ivory canvas · paper/surface_raised = pure-white cards ·
-      amber = primary (deep teal) · sage/noor_emerald = teal · brick = muted red ·
-      text is true black: text_primary #000, text_secondary #222, text_muted #3D3D3D.
-    values-night/colors.xml holds the night-* palette (gold accent).
+    Kasrat-e-Darood colours: white ground, black text, one teal for every action, gold for
+    beads and milestones. New screens use the d_* names (colors_design.xml); the older names
+    here point at the same palette so every screen shares one look:
+      ink = the ground · surface_raised = cards · amber = primary (teal) · brick = muted red ·
+      text_primary #000, text_secondary #222, text_muted #3D3D3D.
+    values-night/colors.xml holds the dark theme.
 -->
 <resources>
     <!-- Canvas -->
@@ -19,17 +17,17 @@
     <color name="icon_mark">#0F5E55</color>
 
     <color name="story_night">#0F5E55</color>         <!-- story background 0 (deep plum) -->
-    <color name="story_gold">#C9A24B</color>          <!-- story ring highlight (amber → gold sweep) -->
-    <color name="ink">#FAF7F2</color>                 <!-- level 0: app background -->
+    <color name="story_gold">#E0A526</color>          <!-- story ring highlight (amber → gold sweep) -->
+    <color name="ink">#FFFFFF</color>                 <!-- level 0: app background -->
     <color name="surface_raised">#FFFFFF</color>      <!-- level 1: plates, inputs, sheets, nav -->
-    <color name="surface_high">#EFEAE2</color>        <!-- pressed / highlighted rows -->
-    <color name="hairline">#EFEAE2</color>            <!-- borders + dividers -->
+    <color name="surface_high">#F1F6F5</color>        <!-- pressed / highlighted rows -->
+    <color name="hairline">#E3EAE8</color>            <!-- borders + dividers -->
 
     <!-- Paper (the confession card) -->
     <color name="paper">#FFFFFF</color>
     <color name="paper_ink">#000000</color>           <!-- text on paper -->
     <color name="paper_meta">#3D3D3D</color>        <!-- 65% paper_ink: metadata on paper -->
-    <color name="paper_rule">#EFEAE2</color>        <!-- 15% paper_ink: dividers on paper -->
+    <color name="paper_rule">#E3EAE8</color>        <!-- 15% paper_ink: dividers on paper -->
 
     <!-- Text -->
     <color name="text_primary">#000000</color>
@@ -40,69 +38,69 @@
 
     <!-- Accent + semantics -->
     <color name="amber">#0F5E55</color>
-    <color name="mention_yellow">#C9A24B</color>     <!-- @alias in a confession: bold yellow -->
+    <color name="mention_yellow">#E0A526</color>     <!-- @alias in a confession: bold yellow -->
     <color name="amber_pressed">#0B4A43</color>
     <color name="amber_disabled">#590F5E55</color>    <!-- 35% -->
-    <color name="amber_tint">#E6F3F1</color>        <!-- 8%: active chip background -->
+    <color name="amber_tint">#E8F3F1</color>        <!-- 8%: active chip background -->
     <color name="brick">#9E3B33</color>
     <color name="brick_tint">#FFEDE6</color>        <!-- 12%: error card background -->
     <color name="sage">#0F5E55</color>
-    <color name="sage_tint">#E6F3F1</color>
+    <color name="sage_tint">#E8F3F1</color>
 
     <!-- Misc -->
     <color name="scrim">#661C1A17</color>
     <color name="transparent">#00000000</color>
     <!-- Push templates: muted body text on the compact cards -->
-    <color name="push_muted_night">#E6F3F1</color>
-    <color name="push_muted_paper">#7A716A</color>
+    <color name="push_muted_night">#E8F3F1</color>
+    <color name="push_muted_paper">#5F6B68</color>
     <color name="push_muted_amber">#552000</color>
     <!-- Confession graph (Me page): empty day → most confessions -->
-    <color name="graph_level_0">#EFEAE2</color>
-    <color name="graph_level_1">#E6F3F1</color>
+    <color name="graph_level_0">#E3EAE8</color>
+    <color name="graph_level_1">#E8F3F1</color>
     <color name="graph_level_2">#660F5E55</color>
     <color name="graph_level_3">#B30F5E55</color>
     <color name="graph_level_4">#0F5E55</color>
 
     <!-- Kasrat-only additions -->
     <color name="noor_emerald">#0F5E55</color>        <!-- prayer times, Jumu'ah, "fasting" chip -->
-    <color name="noor_emerald_tint">#E6F3F1</color> <!-- 12%: emerald chip background -->
+    <color name="noor_emerald_tint">#E8F3F1</color> <!-- 12%: emerald chip background -->
     <color name="silver">#990F5E55</color>              <!-- podium rank 2 -->
-    <color name="bronze">#EFEAE2</color>              <!-- podium rank 3 -->
+    <color name="bronze">#E3EAE8</color>              <!-- podium rank 3 -->
     <color name="on_primary">#FFFFFF</color>
     <color name="primary_bright">#0F5E55</color>
     <color name="primary_container">#0F5E55</color>
-    <color name="primary_fixed">#E6F3F1</color>
+    <color name="primary_fixed">#E8F3F1</color>
     <color name="primary_fixed_dim">#660F5E55</color>
     <color name="on_primary_fixed">#003731</color>
     <color name="secondary">#0F5E55</color>
     <color name="on_secondary">#FFFFFF</color>
-    <color name="secondary_container">#E6F3F1</color>
+    <color name="secondary_container">#E8F3F1</color>
     <color name="on_secondary_container">#003731</color>
-    <color name="tertiary">#C9A24B</color>
-    <color name="tertiary_fixed">#FFEFD4</color>
-    <color name="tertiary_fixed_dim">#C9A24B</color>
+    <color name="tertiary">#E0A526</color>
+    <color name="tertiary_fixed">#FFF3D6</color>
+    <color name="tertiary_fixed_dim">#E0A526</color>
     <color name="on_tertiary_fixed">#000000</color>
-    <color name="gold">#C9A24B</color>
+    <color name="gold">#E0A526</color>
     <color name="success">#0F5E55</color>
     <color name="warning">#C2560F</color>
     <color name="surface_lowest">#FFFFFF</color>
-    <color name="surface_container">#FAF7F2</color>
-    <color name="surface_container_high">#EFEAE2</color>
-    <color name="surface_container_highest">#EFEAE2</color>
+    <color name="surface_container">#F1F6F5</color>
+    <color name="surface_container_high">#F1F6F5</color>
+    <color name="surface_container_highest">#E3EAE8</color>
     <color name="tonal">#FFFFFF</color>
-    <color name="tonal_pressed">#EFEAE2</color>
-    <color name="outline">#7A716A</color>
-    <color name="outline_variant">#EFEAE2</color>
-    <color name="podium_first">#FFEFD4</color>
-    <color name="podium_other">#EFEAE2</color>
-    <color name="me_row">#E6F3F1</color>
-    <color name="shadow_warm">#0F3C2814</color>
-    <color name="nav_indicator">#E6F3F1</color>
+    <color name="tonal_pressed">#F1F6F5</color>
+    <color name="outline">#5F6B68</color>
+    <color name="outline_variant">#E3EAE8</color>
+    <color name="podium_first">#FFF3D6</color>
+    <color name="podium_other">#F1F6F5</color>
+    <color name="me_row">#E8F3F1</color>
+    <color name="shadow_warm">#140B4A43</color>
+    <color name="nav_indicator">#E8F3F1</color>
 
     <!-- ── Stitch kit, by its own names (fixed: same in light and night) ──────── -->
-    <color name="k_warm_ivory">#FAF7F2</color>
+    <color name="k_warm_ivory">#FFFFFF</color>
     <color name="k_pure_white">#FFFFFF</color>
-    <color name="k_hairline">#EFEAE2</color>
+    <color name="k_hairline">#E3EAE8</color>
     <color name="k_deep_ink">#000000</color>
     <color name="k_deep_ink_80">#111111</color>
     <color name="k_deep_ink_70">#222222</color>
@@ -110,12 +108,12 @@
     <color name="k_deep_ink_40">#661C1A17</color>
     <color name="k_warm_grey">#3D3D3D</color>
     <color name="k_deep_teal">#0F5E55</color>
-    <color name="k_teal_soft">#E6F3F1</color>
+    <color name="k_teal_soft">#E8F3F1</color>
     <color name="k_teal_40">#660F5E55</color>
     <color name="k_on_teal_soft">#003731</color>
-    <color name="k_gold">#C9A24B</color>
-    <color name="k_gold_50">#80C9A24B</color>
-    <color name="k_gold_soft">#FFEFD4</color>
+    <color name="k_gold">#E0A526</color>
+    <color name="k_gold_50">#80E0A526</color>
+    <color name="k_gold_soft">#FFF3D6</color>
     <color name="k_saffron">#C2560F</color>
     <color name="k_saffron_soft">#FFEDE6</color>
     <color name="k_muted_red">#9E3B33</color>
@@ -124,24 +122,24 @@
     <color name="k_night_hairline">#262626</color>
     <color name="k_night_muted">#9A9A9A</color>
     <!-- Shadows: rgba(60,40,20,.06) cards · rgba(15,94,85,.22) teal buttons -->
-    <color name="k_shadow_card">#0F3C2814</color>
+    <color name="k_shadow_card">#140B4A43</color>
     <color name="k_shadow_teal">#380F5E55</color>
     <!-- deep-ink/80: quote translations, field labels -->
     <color name="text_strong">#111111</color>
 
     <!-- Phase D: colours views used to hard-code, so the dark theme can change them. -->
-    <color name="k_emblem_disc_0">#E6F3F1</color>
-    <color name="k_emblem_disc_1">#FFF7EA</color>
-    <color name="k_emblem_disc_2">#FAF7F2</color>
+    <color name="k_emblem_disc_0">#E8F3F1</color>
+    <color name="k_emblem_disc_1">#FFF3D6</color>
+    <color name="k_emblem_disc_2">#F1F6F5</color>
     <color name="k_emblem_disc_3">#FFFFFF</color>
     <color name="k_emblem_mark">#0F5E55</color>
-    <color name="k_heat_0">#FAF7F2</color>
-    <color name="k_heat_1">#E6F3F1</color>
+    <color name="k_heat_0">#F1F6F5</color>
+    <color name="k_heat_1">#E8F3F1</color>
     <color name="k_heat_2">#8C0F5E55</color>
     <color name="k_heat_3">#0F5E55</color>
-    <color name="k_milestone">#C9A24B</color>
+    <color name="k_milestone">#E0A526</color>
     <color name="k_tick">#CCFFFFFF</color>
-    <color name="k_gold_soft_50">#80FFEFD4</color>
+    <color name="k_gold_soft_50">#80FFF3D6</color>
     <!-- Interaction: ripple tint and the Settings icon tiles (icon colour; tile = 14% of it). -->
     <color name="k_ripple">#290F5E55</color>
     <color name="k_tile_teal">#0F5E55</color>

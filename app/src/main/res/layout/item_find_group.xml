@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A public group. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/fg_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_d_row"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="76dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="10dp">
+    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupAvatarView
+        android:id="@+id/fg_badge"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:importantForAccessibility="no" />
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/fg_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textDirection="firstStrong"
+            android:textAppearance="@style/TextAppearance.D.Section"
+            tools:text="Jama Masjid, Lucknow" />
+        <TextView
+            android:id="@+id/fg_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.D.Small"
+            android:textColor="@color/d_text2"
+            tools:text="212 people" />
+    </LinearLayout>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/fg_join"
+        style="@style/Widget.D.Button.Small"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/g_join"
+        android:textColor="@color/d_on_teal"
+        app:backgroundTint="@color/d_teal" />
+    <ImageView
+        android:id="@+id/fg_more"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_d_row"
+        android:clickable="true"
+        android:contentDescription="@string/g_more"
+        android:focusable="true"
+        android:padding="12dp"
+        android:src="@drawable/ic_d_more"
+        app:tint="@color/d_text2" />
+</LinearLayout>

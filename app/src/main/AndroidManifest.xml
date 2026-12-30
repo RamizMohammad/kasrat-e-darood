@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Sending counts as soon as there is internet, and saying so on Home when there is none. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Haptics: taps, tasbih counts, confirmations. A normal permission, granted at install. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -10,6 +12,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- reminders/: alarms are lost on a restart and have to be set again. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Sehri and iftar on the minute. The person allows it in Android's settings, and is only asked when
+         turning those on; without it they still come, maybe some minutes late. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- security/ScreenGuard: Window.setHideOverlayWindows() throws SecurityException without it,
          which crashed Login for everyone signed out. A normal permission, granted at install. -->
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
@@ -79,7 +84,20 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
+        </receiver>
+        <!-- Home screen widget: today's darood, days in a row, the next prayer. -->
+        <receiver
+            android:name=".widget.TodayWidget"
+            android:exported="false"
+            android:label="@string/p_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_info" />
         </receiver>
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
@@ -93,6 +111,12 @@
             android:name=".ui.settings.DeleteAccountActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.profile.HistoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.help.HelpActivity"
+            android:exported="false" />
         <activity
             android:name=".ui.profile.SubmissionsActivity"
             android:exported="false" />
@@ -121,6 +145,27 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ui.groups.InviteActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.groups.FindGroupsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.groups.StartKhatmActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.groups.KhatmActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.groups.ReportActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.groups.ReportsActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.profile.DeveloperInfoActivity"
             android:exported="false" />
         <activity
@@ -140,8 +185,28 @@
             android:name=".ui.library.RecitationDetailActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.library.TasbihActivity"
+            android:name=".ui.library.ChooseDaroodActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.library.AddCountActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.library.SavedActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.base.HostActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.home.QiblaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.home.RamadanActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.home.CityActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.library.AddRecitationActivity"
             android:exported="false"
@@ -155,7 +220,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Invite links. Verified through https://(host)/.well-known/assetlinks.json;
+            <!-- Group invites (/j/) and shared khatms (/k/). Verified through https://(host)/.well-known/assetlinks.json;
                  the host is the API's (ui/nav/PendingOpen checks it against API_BASE_URL). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -164,6 +229,7 @@
                 <data android:scheme="https" />
                 <data android:host="api.darood.mohammadramiz.in" />
                 <data android:pathPrefix="/j/" />
+                <data android:pathPrefix="/k/" />
             </intent-filter>
         </activity>
 
@@ -172,7 +238,13 @@
             android:name=".ui.entry.LanguageActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.entry.OnboardingActivity"
+            android:name=".ui.entry.WelcomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.entry.RulesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.entry.GoalActivity"
             android:exported="false" />
         <activity
             android:name=".ui.avatar.AvatarStudioActivity"

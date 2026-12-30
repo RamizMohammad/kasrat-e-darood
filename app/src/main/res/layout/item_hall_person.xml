@@ -45,7 +45,7 @@
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.K.SerifLabel"
             android:textColor="@color/text_muted"
-            android:textSize="13sp"
+            android:textSize="14sp"
             tools:text="41,200" />
     </LinearLayout>
 

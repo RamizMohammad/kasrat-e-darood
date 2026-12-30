@@ -9,14 +9,15 @@ import retrofit2.http.Query;
 public interface AlAdhanService {
 
     /**
-     * Prayer times + Hijri/Gregorian date for a gregorian {@code date} (DD-MM-YYYY).
+     * Prayer times for every day of a Gregorian month, the 1st first.
      *
      * @param method calculation method (1 = Karachi, 2 = ISNA, 3 = MWL, 4 = Makkah ...)
      * @param school 0 = Shafi, 1 = Hanafi
      */
-    @GET("v1/timings/{date}")
-    Call<AlAdhanDto.Response> timings(
-            @Path("date") String date,
+    @GET("v1/calendar/{year}/{month}")
+    Call<AlAdhanDto.MonthResponse> month(
+            @Path("year") int year,
+            @Path("month") int month,
             @Query("latitude") double latitude,
             @Query("longitude") double longitude,
             @Query("method") int method,

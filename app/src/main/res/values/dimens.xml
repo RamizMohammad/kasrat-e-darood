@@ -19,7 +19,7 @@
     <dimen name="space_xl">40dp</dimen>
 
     <!-- Radii -->
-    <dimen name="radius_card">28dp</dimen>
+    <dimen name="radius_card">22dp</dimen>
     <dimen name="radius_plate">28dp</dimen>
     <dimen name="radius_input">20dp</dimen>
     <dimen name="radius_sheet">28dp</dimen>
@@ -32,7 +32,7 @@
     <dimen name="tasbih_ring">256dp</dimen>
 
     <!-- Components -->
-    <dimen name="button_height">48dp</dimen>
+    <dimen name="button_height">52dp</dimen>
     <dimen name="icon_size">20dp</dimen>
     <dimen name="icon_size_sm">15dp</dimen>
     <dimen name="touch_target">48dp</dimen>
@@ -73,7 +73,7 @@
     <dimen name="k_sheet_margin">16dp</dimen>
     <dimen name="k_radius_sm">12dp</dimen>
     <dimen name="k_radius_md">20dp</dimen>
-    <dimen name="k_radius_lg">28dp</dimen>
+    <dimen name="k_radius_lg">22dp</dimen>
     <!-- How far a pressed card settles towards the surface (shadow shrinks). -->
     <dimen name="k_press_dz">-7dp</dimen>
     <dimen name="k_icon_button">44dp</dimen>

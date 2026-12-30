@@ -81,6 +81,12 @@ public final class ApiCache {
         return e.savedAt > lastWriteAt && now - e.savedAt < maxAgeMs && now >= e.savedAt;
     }
 
+    /** When the copy was saved (epoch ms), 0 when there is none. */
+    public static long savedAt(@NonNull Context ctx, @NonNull String key) {
+        Saved e = entry(ctx, key);
+        return e == null ? 0 : e.savedAt;
+    }
+
     @Nullable
     private static Saved entry(@NonNull Context ctx, @NonNull String key) {
         String full = scoped(ctx, key);

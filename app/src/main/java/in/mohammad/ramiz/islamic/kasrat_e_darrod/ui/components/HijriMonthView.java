@@ -13,10 +13,9 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.ColorUtils;
+import androidx.core.content.res.ResourcesCompat;
 
 import java.util.Calendar;
-import java.util.List;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.IslamicEvents;
@@ -24,8 +23,8 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Dates;
 
 /**
  * One Hijri month as a week grid: the Hijri day large, the Gregorian day small under it.
- * Today is ringed, the selected day filled green, Fridays tinted, event days carry a dot
- * (gold for Eid and other major days, green for nights and fasts). Tap a day to select it;
+ * The chosen day is filled, today is ringed, days to fast are tinted teal and other special days
+ * and nights gold; "This month" under the grid names them. Tap a day to choose it;
  * swipe sideways for the next or previous month. Weeks start on the user's locale's first
  * day; the grid mirrors in RTL.
  */
@@ -42,7 +41,7 @@ public class HijriMonthView extends View {
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final float dp;
-    private final int cText, cMuted, cGreen, cOnGreen, cSun, cCell, cFriday;
+    private final int cText, cMuted, cGreen, cOnGreen, cOnGreen2, cDay, cFast;
     private final GestureDetector gestures;
 
     private int month, len, firstColumn, firstDow;
@@ -57,23 +56,29 @@ public class HijriMonthView extends View {
     public HijriMonthView(Context c, @Nullable AttributeSet a) {
         super(c, a);
         dp = getResources().getDisplayMetrics().density;
-        float sp = getResources().getDisplayMetrics().scaledDensity;
-        cText = ContextCompat.getColor(c, R.color.text_primary);
-        cMuted = ContextCompat.getColor(c, R.color.text_muted);
-        cGreen = ContextCompat.getColor(c, R.color.nz_green);
-        cOnGreen = ContextCompat.getColor(c, R.color.nz_on_green);
-        cSun = ContextCompat.getColor(c, R.color.nz_sun);
-        cCell = ContextCompat.getColor(c, R.color.nz_cell);
-        cFriday = ColorUtils.setAlphaComponent(cGreen, 22);
+        // Two numbers have to fit in one square, so the largest text stops growing here.
+        float sp = Math.min(getResources().getDisplayMetrics().scaledDensity,
+                1.3f * getResources().getDisplayMetrics().density);
+        cText = ContextCompat.getColor(c, R.color.d_text);
+        cMuted = ContextCompat.getColor(c, R.color.d_text2);
+        cGreen = ContextCompat.getColor(c, R.color.d_teal);
+        cOnGreen = ContextCompat.getColor(c, R.color.d_on_teal);
+        cOnGreen2 = ContextCompat.getColor(c, R.color.d_on_teal2);
+        cDay = ContextCompat.getColor(c, R.color.d_notice);
+        cFast = ContextCompat.getColor(c, R.color.d_soft);
+        Typeface jakarta = ResourcesCompat.getFont(c, R.font.jakarta);
+        Typeface face = jakarta == null ? Typeface.DEFAULT : jakarta;
         text.setTextAlign(Paint.Align.CENTER);
         text.setTextSize(17 * sp);
-        text.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        text.setTypeface(Typeface.create(face, 700, false));
         text.setFontFeatureSettings("tnum");
         small.setTextAlign(Paint.Align.CENTER);
-        small.setTextSize(10.5f * sp);
+        small.setTextSize(12 * sp);
+        small.setTypeface(Typeface.create(face, 600, false));
         small.setFontFeatureSettings("tnum");
         ring.setStyle(Paint.Style.STROKE);
-        ring.setStrokeWidth(1.6f * dp);
+        ring.setStrokeWidth(2 * dp);
+        ring.setColor(ContextCompat.getColor(c, R.color.d_accent));
         firstDow = Calendar.getInstance().getFirstDayOfWeek();
         java.text.DateFormatSymbols sym = java.text.DateFormatSymbols.getInstance();
         String[] shortDays = sym.getShortWeekdays();        // index 1 = Sunday
@@ -153,7 +158,7 @@ public class HijriMonthView extends View {
 
     private float header() { return 26 * dp; }
 
-    private float cellH() { return 54 * dp; }
+    private float cellH() { return 58 * dp * Math.max(1f, Math.min(1.4f, getResources().getConfiguration().fontScale)); }
 
     @Override
     protected void onMeasure(int w, int h) {
@@ -207,8 +212,6 @@ public class HijriMonthView extends View {
         small.setColor(cMuted);
         for (int i = 0; i < 7; i++) {
             int col = rtl ? 6 - i : i;
-            int dow = (firstDow - 1 + i) % 7 + 1;
-            small.setColor(dow == Calendar.FRIDAY ? cGreen : cMuted);
             c.drawText(dayLabels[i], col * cw + cw / 2f, header() - 9 * dp, small);
         }
 
@@ -221,39 +224,32 @@ public class HijriMonthView extends View {
             long day = dayMillis(d);
             g.setTimeInMillis(day);
             boolean isToday = day == today, isSel = day == selected;
-            boolean friday = g.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY;
+            boolean fast = false, special = false;
+            for (IslamicEvents.Event e : IslamicEvents.on(month, d)) {
+                if (e.kind == IslamicEvents.Kind.FAST) fast = true;
+                else special = true;
+            }
             rect.set(x + 2 * dp, y + 2 * dp, x + cw - 2 * dp, y + ch - 2 * dp);
-            float r = 12 * dp;
+            float r = 18 * dp;
 
             if (isSel) {
                 fill.setColor(cGreen);
                 c.drawRoundRect(rect, r, r, fill);
-            } else if (friday) {
-                fill.setColor(cFriday);
+            } else if (special || fast) {
+                fill.setColor(special ? cDay : cFast);
                 c.drawRoundRect(rect, r, r, fill);
             }
             if (isToday && !isSel) {
-                ring.setColor(cGreen);
+                rect.inset(dp, dp);
                 c.drawRoundRect(rect, r, r, ring);
             }
 
             float cx = x + cw / 2f;
             text.setColor(isSel ? cOnGreen : cText);
-            c.drawText(Dates.digits(d), cx, y + ch * 0.46f, text);
-            small.setColor(isSel ? ColorUtils.setAlphaComponent(cOnGreen, 200) : cMuted);
+            c.drawText(Dates.digits(d), cx, y + ch * 0.48f, text);
+            small.setColor(isSel ? cOnGreen2 : cMuted);
             String greg = Dates.digits(g.get(Calendar.DAY_OF_MONTH));
-            if (g.get(Calendar.DAY_OF_MONTH) == 1 || d == 1) {
-                greg = new java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault()).format(g.getTime());
-            }
-            c.drawText(greg, cx, y + ch * 0.72f, small);
-
-            List<IslamicEvents.Event> ev = IslamicEvents.on(month, d);
-            if (!ev.isEmpty()) {
-                boolean major = false;
-                for (IslamicEvents.Event e : ev) if (e.kind == IslamicEvents.Kind.MAJOR) major = true;
-                fill.setColor(isSel ? cOnGreen : major ? cSun : ColorUtils.setAlphaComponent(cGreen, 200));
-                c.drawCircle(cx, y + ch - 8 * dp, 2.6f * dp, fill);
-            }
+            c.drawText(greg, cx, y + ch * 0.76f, small);
         }
     }
 }

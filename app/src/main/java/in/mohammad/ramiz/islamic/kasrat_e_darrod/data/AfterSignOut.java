@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.PushToken;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.widget.TodayWidget;
 
 /** What stops when an account leaves this phone: its pushes and its reminders. Call after TokenStore.clear(). */
 public final class AfterSignOut {
@@ -19,5 +20,6 @@ public final class AfterSignOut {
         new AppPrefs(ctx).clearServerPrefs();
         PushToken.forget(ctx, accessToken);
         Reminders.sync(ctx);
+        TodayWidget.refresh(ctx);
     }
 }

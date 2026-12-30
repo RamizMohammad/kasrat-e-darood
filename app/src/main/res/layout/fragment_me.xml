@@ -1,514 +1,217 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Me: one profile card (avatar, name, Hijri date · member since; streak with the M–S week);
-    Lifetime · This week · Best streak · Circles, one per row; "Last 12 weeks" consistency
-    card with month axis, day rail and tap-a-day readout; History · Reports · Islamic calendar
-    · Notifications · Settings. Pads itself clear of the floating bottom bar.
-    Driven by ui/profile/MeFragment.
--->
-<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Me: my picture and name, days in a row with this week, three numbers, and where everything else is. -->
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/me_refresh"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink">
-
+    android:background="@color/d_ground">
     <androidx.core.widget.NestedScrollView
         android:id="@+id/me_scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false">
-
         <LinearLayout
             android:id="@+id/me_column"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:clipChildren="false"
-            android:clipToPadding="false"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/k_page_margin">
-
-            <!-- Profile + streak -->
+            android:paddingBottom="16dp">
             <LinearLayout
                 android:id="@+id/me_hero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:orientation="vertical"
-                android:paddingTop="16dp">
-
-                <LinearLayout
-                    style="@style/K.Card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <FrameLayout
-                            android:layout_width="60dp"
-                            android:layout_height="60dp"
-                            android:background="@drawable/bg_k_avatar_ring_white"
-                            android:padding="2dp">
-
-                            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AuraAvatarView
-                                android:id="@+id/me_avatar"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:contentDescription="@string/me_k_avatar_cd" />
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/me_name"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:accessibilityHeading="true"
-                                android:ellipsize="end"
-                                android:maxLines="2"
-                                android:textAppearance="@style/TextAppearance.K.HeadlineSm"
-                                android:textColor="@color/text_primary"
-                                android:textDirection="firstStrong"
-                                tools:text="Mohammad Ramiz" />
-
-                            <TextView
-                                android:id="@+id/me_since"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:textAppearance="@style/TextAppearance.K.BodySm"
-                                android:textColor="@color/text_muted"
-                                tools:text="Jumada II 1448 AH · Member since Mar 2025" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/hairline"
-                        android:layout_marginTop="18dp"
-                        android:background="@color/hairline" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_ph_flame"
-                            app:tint="@color/nz_sun" />
-
-                        <TextView
-                            android:id="@+id/me_streak"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:fontFeatureSettings="tnum"
-                            android:text="—"
-                            android:textAppearance="@style/TextAppearance.K.DisplayLgMobile"
-                            android:textColor="@color/text_primary"
-                            tools:text="14 days" />
-
-                        <TextView
-                            android:id="@+id/me_streak_label"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_k_nz_pill_sun_soft"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="5dp"
-                            android:text="@string/me_k_active_streak"
-                            android:textAppearance="@style/TextAppearance.K.LabelSm"
-                            android:textColor="@color/nz_sun" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/me_week"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:orientation="horizontal" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Couldn't load (only when nothing is saved) -->
-            <LinearLayout
-                android:id="@+id/me_error"
-                style="@style/K.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_d_row"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="20dp"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="10dp">
+                <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AuraAvatarView
+                    android:id="@+id/me_avatar"
+                    android:layout_width="68dp"
+                    android:layout_height="68dp"
+                    android:importantForAccessibility="no" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/me_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textDirection="firstStrong"
+                        android:textAppearance="@style/TextAppearance.D.Title"
+                        tools:text="Mohammad Ramiz" />
+                    <TextView
+                        android:id="@+id/me_since"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.D.Small"
+                        android:textColor="@color/d_text2"
+                        tools:text="Member since March 2026" />
+                </LinearLayout>
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginStart="12dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_d_pencil"
+                    app:tint="@color/d_text2" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_d_cream_28"
+                android:orientation="vertical"
+                android:padding="20dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/me_streak"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:text="–"
+                        android:textAppearance="@style/TextAppearance.D.Count" />
+                    <TextView
+                        android:id="@+id/me_streak_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:textAppearance="@style/TextAppearance.D.Section"
+                        tools:text="days in a row" />
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/me_best"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.D.Small"
+                    android:textColor="@color/d_on_cream2"
+                    tools:text="Best so far: 21 days" />
+                <LinearLayout
+                    android:id="@+id/me_week"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/me_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_d_notice"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp"
                 android:visibility="gone">
-
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/me_k_error"
-                    android:textAppearance="@style/TextAppearance.K.BodySm"
-                    android:textColor="@color/text_secondary" />
-
-                <TextView
+                    android:textAppearance="@style/TextAppearance.D.Small"
+                    android:textColor="@color/d_on_notice" />
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/me_retry"
+                    style="@style/Widget.D.Button.Small"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:background="@drawable/bg_k_nz_btn"
-                    android:gravity="center"
-                    android:paddingHorizontal="16dp"
-                    android:text="@string/action_try_again"
-                    android:textAppearance="@style/TextAppearance.K.LabelSm"
-                    android:textColor="@color/text_primary" />
+                    android:text="@string/action_try_again" />
             </LinearLayout>
-
-            <!-- Stats, one per row -->
             <LinearLayout
-                style="@style/K.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center_vertical"
+                android:baselineAligned="false"
                 android:orientation="horizontal"
-                android:paddingHorizontal="20dp"
-                android:paddingVertical="14dp">
-
-                <ImageView
-                    android:id="@+id/me_lifetime_icon"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_k_nz_circle_green_soft"
-                    android:importantForAccessibility="no"
-                    android:padding="10dp"
-                    android:src="@drawable/ic_ph_sparkle"
-                        app:tint="@color/nz_green" />
-
+                android:paddingStart="16dp"
+                android:paddingTop="24dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="12dp">
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
-
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/me_k_lifetime"
-                        android:textAppearance="@style/TextAppearance.K.TitleMd"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/me_k_lifetime_sub"
-                        android:textAppearance="@style/TextAppearance.K.BodySm"
-                        android:textColor="@color/text_muted" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/me_lifetime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:fontFeatureSettings="tnum"
-                    android:text="—"
-                    android:textAppearance="@style/TextAppearance.K.DisplayLgMobile"
-                    android:textColor="@color/text_primary" />
-            </LinearLayout>
-
-            <LinearLayout
-                style="@style/K.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="20dp"
-                android:paddingVertical="14dp">
-
-                <ImageView
-                    android:id="@+id/me_week_icon"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_k_nz_circle_btn"
-                    android:importantForAccessibility="no"
-                    android:padding="10dp"
-                    android:src="@drawable/ic_ph_chart_bar"
-                        app:tint="@color/text_secondary" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/me_k_this_week"
-                        android:textAppearance="@style/TextAppearance.K.TitleMd"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/me_k_week_sub"
-                        android:textAppearance="@style/TextAppearance.K.BodySm"
-                        android:textColor="@color/text_muted" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/me_week_total"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:fontFeatureSettings="tnum"
-                    android:text="—"
-                    android:textAppearance="@style/TextAppearance.K.DisplayLgMobile"
-                    android:textColor="@color/text_primary" />
-            </LinearLayout>
-
-            <LinearLayout
-                style="@style/K.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="20dp"
-                android:paddingVertical="14dp">
-
-                <ImageView
-                    android:id="@+id/me_best_icon"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_k_nz_circle_sun_soft"
-                    android:importantForAccessibility="no"
-                    android:padding="10dp"
-                    android:src="@drawable/ic_ph_crown"
-                        app:tint="@color/nz_sun" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/me_k_best_streak"
-                        android:textAppearance="@style/TextAppearance.K.TitleMd"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/me_k_best_sub"
-                        android:textAppearance="@style/TextAppearance.K.BodySm"
-                        android:textColor="@color/text_muted" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/me_best"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:fontFeatureSettings="tnum"
-                    android:text="—"
-                    android:textAppearance="@style/TextAppearance.K.DisplayLgMobile"
-                    android:textColor="@color/nz_sun" />
-            </LinearLayout>
-
-            <LinearLayout
-                style="@style/K.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="20dp"
-                android:paddingVertical="14dp">
-
-                <ImageView
-                    android:id="@+id/me_circles_icon"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_k_nz_circle_green_soft"
-                    android:importantForAccessibility="no"
-                    android:padding="10dp"
-                    android:src="@drawable/ic_nav_circles" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/me_k_circles"
-                        android:textAppearance="@style/TextAppearance.K.TitleMd"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/me_k_circles_sub"
-                        android:textAppearance="@style/TextAppearance.K.BodySm"
-                        android:textColor="@color/text_muted" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/me_circles"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:fontFeatureSettings="tnum"
-                    android:text="—"
-                    android:textAppearance="@style/TextAppearance.K.DisplayLgMobile"
-                    android:textColor="@color/text_primary" />
-            </LinearLayout>
-
-            <!-- Last 12 weeks -->
-            <LinearLayout
-                style="@style/K.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:letterSpacing="0.08"
-                            android:text="@string/me_k_consistency"
-                            android:textAllCaps="true"
-                            android:textAppearance="@style/TextAppearance.K.LabelSm"
-                            android:textColor="@color/nz_green" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:accessibilityHeading="true"
-                            android:text="@string/me_k_last_12"
-                            android:textAppearance="@style/TextAppearance.K.HeadlineSm"
-                            android:textColor="@color/text_primary" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/me_heat_total"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_k_nz_pill_green"
-                        android:fontFeatureSettings="tnum"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="5dp"
-                        android:textAppearance="@style/TextAppearance.K.LabelSm"
-                        android:textColor="@color/nz_green"
-                        tools:text="27 darood" />
-                </LinearLayout>
-
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_k_nz_panel"
-                    android:padding="12dp">
-
-                    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KHeatmapView
-                        android:id="@+id/me_heatmap"
+                        android:id="@+id/me_week_total"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content" />
-                </FrameLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/me_heat_readout"
-                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:fontFeatureSettings="tnum"
-                        android:textAppearance="@style/TextAppearance.K.BodySm"
-                        android:textColor="@color/text_muted"
-                        tools:text="7 active days · tap a day" />
-
+                        android:text="–"
+                        android:textAppearance="@style/TextAppearance.D.Title" />
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:importantForAccessibility="no"
-                        android:text="@string/me_k_less"
-                        android:textAppearance="@style/TextAppearance.K.LabelSm"
-                        android:textColor="@color/text_muted" />
-
-                    <View android:layout_width="10dp" android:layout_height="10dp" android:layout_marginStart="3dp" android:background="@drawable/bg_k_nz_heat_0" />
-                    <View android:layout_width="10dp" android:layout_height="10dp" android:layout_marginStart="3dp" android:background="@drawable/bg_k_nz_heat_1" />
-                    <View android:layout_width="10dp" android:layout_height="10dp" android:layout_marginStart="3dp" android:background="@drawable/bg_k_nz_heat_2" />
-                    <View android:layout_width="10dp" android:layout_height="10dp" android:layout_marginStart="3dp" android:background="@drawable/bg_k_nz_heat_3" />
-
+                        android:text="@string/g_this_week"
+                        android:textAppearance="@style/TextAppearance.D.Small"
+                        android:textColor="@color/d_text2" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:id="@+id/me_lifetime"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:importantForAccessibility="no"
-                        android:text="@string/me_k_more"
-                        android:textAppearance="@style/TextAppearance.K.LabelSm"
-                        android:textColor="@color/text_muted" />
+                        android:fontFeatureSettings="tnum"
+                        android:text="–"
+                        android:textAppearance="@style/TextAppearance.D.Title" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/m_all_time"
+                        android:textAppearance="@style/TextAppearance.D.Small"
+                        android:textColor="@color/d_text2" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/me_circles"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:text="–"
+                        android:textAppearance="@style/TextAppearance.D.Title" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/tab_groups"
+                        android:textAppearance="@style/TextAppearance.D.Small"
+                        android:textColor="@color/d_text2" />
                 </LinearLayout>
             </LinearLayout>
-
-            <!-- History · Weekly reports · Islamic calendar · Notifications · Settings -->
             <LinearLayout
                 android:id="@+id/me_menu"
-                style="@style/K.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:divider="@drawable/k_divider"
+                android:divider="@drawable/d_divider"
                 android:orientation="vertical"
                 android:showDividers="middle" />
         </LinearLayout>

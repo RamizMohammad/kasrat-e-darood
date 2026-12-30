@@ -10,7 +10,7 @@
     <string name="reminder_blocked">Notifications are off for this app, so reminders can\'t show.</string>
     <string name="reminder_allow">Turn on</string>
     <string name="circle_make_owner">Make owner</string>
-    <string name="circle_make_owner_body">%1$s will own this circle and you\'ll become an admin. Only the new owner can give it back.</string>
+    <string name="circle_make_owner_body">%1$s will own this group and you\'ll become an admin. Only the new owner can give it back.</string>
     <string name="circle_owner_leave_title">Choose a new owner first</string>
     <string name="circle_members_more">Show more members</string>
 </resources>

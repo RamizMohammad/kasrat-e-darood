@@ -9,6 +9,6 @@
     <string name="me_k_heat_readout">%1$s active days · tap a day</string>
     <string name="me_k_heat_day">%1$s · %2$s darood</string>
     <string name="me_k_identity">%1$s · %2$s</string>
-    <string name="me_k_log_to_start">Log today to start</string>
+    <string name="me_k_log_to_start">Recite today to start</string>
     <string name="recite_today">%1$s recited today</string>
 </resources>

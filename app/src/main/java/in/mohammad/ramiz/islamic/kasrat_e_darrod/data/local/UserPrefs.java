@@ -20,6 +20,8 @@ public final class UserPrefs {
     public static final String TASBIH = "kasrat_tasbih";
     public static final String FAVOURITES = "kasrat_favourites";
     public static final String DUAS = "kasrat_duas";
+    /** The recitation being counted and the ones used lately (data/Chosen). */
+    public static final String CHOSEN = "kasrat_chosen";
 
     private static final String[] COUNTS = {CART, HOME_PAD, TASBIH};
     private static final String[] SAVED = {FAVOURITES, DUAS};
@@ -31,6 +33,12 @@ public final class UserPrefs {
     @NonNull
     public static SharedPreferences open(@NonNull Context ctx, @NonNull String name) {
         return file(ctx.getApplicationContext(), name, new TokenStore(ctx).userId());
+    }
+
+    /** One account's file, whoever is signed in now. */
+    @NonNull
+    public static SharedPreferences forUser(@NonNull Context ctx, @NonNull String name, @NonNull String userId) {
+        return file(ctx.getApplicationContext(), name, userId);
     }
 
     @NonNull
@@ -87,5 +95,7 @@ public final class UserPrefs {
         for (String[] group : new String[][]{COUNTS, SAVED}) {
             for (String name : group) app.deleteSharedPreferences(name + "." + userId);
         }
+        app.deleteSharedPreferences(CHOSEN + "." + userId);
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore.get(app).erase(userId);
     }
 }

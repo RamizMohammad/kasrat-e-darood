@@ -6,10 +6,10 @@ import com.google.gson.annotations.SerializedName;
 public final class AlAdhanDto {
     private AlAdhanDto() {}
 
-    public static class Response {
+    public static class MonthResponse {
         public int code;
         public String status;
-        public Data data;
+        public java.util.List<Data> data;
     }
 
     public static class Data {

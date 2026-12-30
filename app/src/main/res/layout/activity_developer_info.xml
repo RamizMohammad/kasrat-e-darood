@@ -1,154 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- P3 · About (screen 33): what the app is, who made it, privacy, version. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- About the app: what it is, who made it, credits. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
+    android:background="@color/d_ground"
     android:orientation="vertical">
-
-    <LinearLayout
-        android:id="@+id/k_header"
+    <FrameLayout
+        android:id="@+id/bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/k_page_margin"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_back"
-                style="@style/Widget.Kasrat.IconButton.Outlined"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/action_back"
-                app:icon="@drawable/ic_ph_arrow_left"
-                app:iconTint="@color/text_primary" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-        </LinearLayout>
-
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
         <TextView
-            android:id="@+id/toolbar_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:accessibilityHeading="true"
-            android:text="@string/about_title"
-            android:textAppearance="@style/TextAppearance.K.HeadlineLgMobile"
-            android:textColor="@color/text_primary" />
-    </LinearLayout>
-
+            android:id="@+id/btn_back"
+            style="@style/D.Back" />
+    </FrameLayout>
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/about_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
         <LinearLayout
             android:id="@+id/about_column"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/margin_screen"
-            android:paddingBottom="@dimen/space_xl">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:background="@drawable/bg_paper_card"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="@dimen/paper_padding">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/share_card_bismillah"
-                    android:textAppearance="@style/TextAppearance.Kasrat.Arabic"
-                    android:textColor="@color/paper_ink" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:text="@string/app_name"
-                    android:textAppearance="@style/TextAppearance.Kasrat.Headline"
-                    android:textColor="@color/paper_ink" />
-
-                <TextView
-                    android:id="@+id/about_version"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textAppearance="@style/TextAppearance.Kasrat.MetaSmall"
-                    android:textColor="@color/paper_meta"
-                    android:textDirection="ltr" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:gravity="center"
-                    android:text="@string/about_app"
-                    android:textAppearance="@style/TextAppearance.Kasrat.Recitation"
-                    android:textColor="@color/paper_meta" />
-            </LinearLayout>
-
+            android:paddingBottom="24dp">
             <TextView
-                style="@style/Kasrat.SectionLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/about_section_made_by" />
-
+                android:accessibilityHeading="true"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="8dp"
+                android:text="@string/brand_title"
+                android:textAppearance="@style/TextAppearance.D.Display" />
+            <TextView
+                android:id="@+id/about_version"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:textAppearance="@style/TextAppearance.D.Small"
+                android:textColor="@color/d_text2" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="12dp"
+                android:text="@string/about_app"
+                android:textAppearance="@style/TextAppearance.D.Body" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="26dp"
+                android:text="@string/about_section_made_by"
+                android:textAppearance="@style/TextAppearance.D.Section" />
             <LinearLayout
                 android:id="@+id/about_people"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_plate"
+                android:divider="@drawable/d_divider"
                 android:orientation="vertical"
-                android:paddingVertical="@dimen/space_xs" />
-
-            <TextView
-                style="@style/Kasrat.SectionLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/about_section_privacy" />
-
+                android:showDividers="middle" />
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_plate"
-                android:padding="@dimen/space_md"
+                android:accessibilityHeading="true"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="26dp"
+                android:text="@string/about_section_privacy"
+                android:textAppearance="@style/TextAppearance.D.Section" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="4dp"
                 android:text="@string/about_privacy"
-                android:textAppearance="@style/TextAppearance.Kasrat.BodyMedium"
-                android:textColor="@color/text_secondary" />
-
-            <TextView
-                style="@style/Kasrat.SectionLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/about_section_credits" />
-
+                android:textAppearance="@style/TextAppearance.D.Body"
+                android:textColor="@color/d_text2" />
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_plate"
-                android:padding="@dimen/space_md"
+                android:accessibilityHeading="true"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="26dp"
+                android:text="@string/about_section_credits"
+                android:textAppearance="@style/TextAppearance.D.Section" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="4dp"
                 android:text="@string/about_credits"
-                android:textAppearance="@style/TextAppearance.Kasrat.BodyMedium"
-                android:textColor="@color/text_secondary" />
+                android:textAppearance="@style/TextAppearance.D.Body"
+                android:textColor="@color/d_text2" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

@@ -1,79 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Phase 6b · Circle home (Stitch circle_home_board_teal / circle_home_activity_teal).
-    Top bar: back · (emblem + name once the hero scrolls away) · dots-three.
-    Hero (scrolls away): 64dp emblem, name, "14 members · Private", the invite-code capsule
-    (copy · share), the weekly goal card. Pinned under it: Board · Activity · About text tabs.
-    Not a member → JoinPreviewActivity. Deleted / banned / not found → a plain status.
-    Driven by ui/groups/GroupActivity.
--->
+<!-- A group: its colour, name, week and khatms scroll away; This week · What happened · About stay. Not a member: JoinPreviewActivity. Deleted, banned, not found: a plain status. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
+    android:background="@color/d_ground"
     android:orientation="vertical">
 
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/group_topbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/k_page_margin"
+        android:paddingHorizontal="8dp"
         android:paddingTop="8dp"
-        android:paddingBottom="12dp">
+        android:paddingBottom="4dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_back"
-            style="@style/Widget.Kasrat.IconButton.Outlined"
+        <TextView
+            android:id="@+id/group_mini"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/action_back"
-            app:icon="@drawable/ic_ph_arrow_left"
-            app:iconTint="@color/text_primary" />
-
-        <LinearLayout
-            android:id="@+id/group_mini"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
-            android:layout_weight="1"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="96dp"
             android:alpha="0"
-            android:gravity="center"
-            android:orientation="horizontal">
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.D.ButtonSmall"
+            android:textColor="@color/d_on_teal"
+            android:textDirection="firstStrong" />
 
-            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupAvatarView
-                android:id="@+id/group_mini_avatar"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:importantForAccessibility="no" />
-
-            <TextView
-                android:id="@+id/group_mini_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.K.TitleMd"
-                android:textColor="@color/text_primary"
-                android:textDirection="firstStrong"
-                tools:text="Karachi &amp; Lahore Family" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/btn_back"
+            style="@style/D.Back" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/group_settings_btn"
-            style="@style/Widget.Kasrat.IconButton.Outlined"
+            style="@style/Widget.D.Button.Small"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/circle_options"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="4dp"
+            android:text="@string/g_details"
+            android:textColor="@color/d_on_teal"
             android:visibility="invisible"
-            app:icon="@drawable/ic_ph_dots_three"
-            app:iconTint="@color/text_primary" />
-    </LinearLayout>
+            app:backgroundTint="@color/d_group_panel" />
+    </FrameLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -91,180 +64,123 @@
                 android:id="@+id/group_appbar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/ink"
+                android:background="@color/d_ground"
                 android:stateListAnimator="@null"
                 app:elevation="0dp"
                 app:liftOnScroll="false">
 
                 <LinearLayout
-                    android:id="@+id/group_hero"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:clipChildren="false"
-                    android:clipToPadding="false"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="@dimen/k_page_margin"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="24dp"
-                    app:layout_scrollFlags="scroll">
-
-                    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupAvatarView
-                        android:id="@+id/group_avatar"
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
-                        android:elevation="6dp"
-                        android:outlineAmbientShadowColor="@color/transparent"
-                        android:outlineSpotShadowColor="@color/k_shadow_card"
-                        android:importantForAccessibility="no" />
-
-                    <TextView
-                        android:id="@+id/group_name"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:accessibilityHeading="true"
-                        android:gravity="center"
-                        android:textAppearance="@style/TextAppearance.K.HeadlineLgMobile"
-                        android:textColor="@color/text_primary"
-                        android:textDirection="firstStrong"
-                        tools:text="Karachi &amp; Lahore Family" />
-
-                    <TextView
-                        android:id="@+id/group_meta"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center"
-                        android:textAppearance="@style/TextAppearance.K.BodySm"
-                        android:textColor="@color/text_secondary"
-                        tools:text="14 members · Private" />
-
-                    <!-- Invite code capsule: CODE | copy · share -->
-                    <LinearLayout
-                        android:id="@+id/group_code_row"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_k_pill_paper"
-                        android:elevation="3dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:outlineAmbientShadowColor="@color/transparent"
-                        android:outlineSpotShadowColor="@color/k_shadow_card"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="8dp"
-                        android:visibility="gone">
-
-                        <TextView
-                            android:id="@+id/group_code"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFeatureSettings="tnum"
-                            android:letterSpacing="0.1"
-                            android:textAppearance="@style/TextAppearance.K.LabelSm"
-                            android:textColor="@color/text_primary"
-                            android:textDirection="ltr"
-                            tools:text="K7Q2XM" />
-
-                        <View
-                            android:layout_width="1dp"
-                            android:layout_height="14dp"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginEnd="4dp"
-                            android:background="@color/hairline" />
-
-                        <ImageButton
-                            android:id="@+id/group_copy"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/circle_copy_code"
-                            android:padding="8dp"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_ph_copy"
-                            app:tint="@color/text_muted" />
-
-                        <ImageButton
-                            android:id="@+id/group_share"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/circle_share_code"
-                            android:padding="8dp"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_ph_share_network"
-                            app:tint="@color/text_muted" />
-                    </LinearLayout>
-
-                    <!-- Weekly goal card -->
-                    <LinearLayout
-                        android:id="@+id/group_goal_card"
-                        style="@style/K.Card"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="24dp"
-                        android:orientation="vertical"
-                        android:padding="20dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:baselineAligned="true"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/group_goal_total"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.K.DisplayLgMobile"
-                                android:textColor="@color/text_primary"
-                                tools:text="84,250" />
-
-                            <TextView
-                                android:id="@+id/group_goal_of"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:layout_weight="1"
-                                android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.K.BodySm"
-                                android:textColor="@color/text_muted"
-                                tools:text="of 1,00,000 this week" />
-
-                            <TextView
-                                android:id="@+id/group_goal_pct"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.K.TitleMd"
-                                android:textColor="@color/amber"
-                                tools:text="84%" />
-                        </LinearLayout>
-
-                        <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KTickBarView
-                            android:id="@+id/group_goal_bar"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp" />
-
-                        <TextView
-                            android:id="@+id/group_goal_left"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            android:textAppearance="@style/TextAppearance.K.LabelSm"
-                            android:textColor="@color/text_muted"
-                            tools:text="2 days left · closes Friday after Maghrib" />
-                    </LinearLayout>
-                </LinearLayout>
+    android:id="@+id/group_hero"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    app:layout_scrollFlags="scroll">
+    <LinearLayout
+        android:id="@+id/group_hero_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="22dp">
+        <TextView
+            android:id="@+id/group_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:textDirection="firstStrong"
+            android:textAppearance="@style/TextAppearance.D.Display"
+            android:textColor="@color/d_on_teal"
+            tools:text="Karachi &amp; Lahore Family" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/group_meta"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.D.Small"
+                android:textColor="@color/d_on_group2"
+                tools:text="14 people" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/group_invite"
+                style="@style/Widget.D.Button.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/g_invite"
+                android:textColor="@color/d_on_teal"
+                app:backgroundTint="@color/d_group_panel"
+                app:icon="@drawable/ic_d_send"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="20dp"
+                app:iconTint="@color/d_on_teal" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/group_goal_total"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:lineHeight="50sp"
+                android:textSize="42sp"
+                android:textAppearance="@style/TextAppearance.D.Display"
+                android:textColor="@color/d_on_teal"
+                tools:text="84,848" />
+            <TextView
+                android:id="@+id/group_goal_of"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.D.Small"
+                android:textColor="@color/d_on_group2"
+                tools:text="of 1,00,000 this week" />
+        </LinearLayout>
+        <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRowView
+            android:id="@+id/group_goal_bar"
+            android:layout_width="match_parent"
+            android:layout_height="20dp"
+            android:layout_marginTop="4dp" />
+        <TextView
+            android:id="@+id/group_goal_left"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textAppearance="@style/TextAppearance.D.Small"
+            android:textColor="@color/d_on_group2"
+            tools:text="2 days left · ends Friday after Maghrib" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/group_khatms"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="6dp" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/group_khatm_start"
+        style="@style/Widget.D.Button.Soft"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="6dp"
+        android:text="@string/k_start_here" />
+</LinearLayout>
 
                 <!-- Board · Activity · About (stays pinned) -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@color/ink"
+                    android:background="@color/d_ground"
                     android:paddingHorizontal="@dimen/k_page_margin">
 
                     <LinearLayout

@@ -1,176 +1,158 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- P3 · Delete account (screen 32): email code, then a brick confirm button. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Deleting the account: a code by email, then the red button. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
+    android:background="@color/d_ground"
     android:orientation="vertical">
-
-    <LinearLayout
-        android:id="@+id/k_header"
+    <FrameLayout
+        android:id="@+id/bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/k_page_margin"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_back"
-                style="@style/Widget.Kasrat.IconButton.Outlined"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/action_back"
-                app:icon="@drawable/ic_ph_arrow_left"
-                app:iconTint="@color/text_primary" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-        </LinearLayout>
-
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
         <TextView
-            android:id="@+id/toolbar_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:accessibilityHeading="true"
-            android:text="@string/delete_title"
-            android:textAppearance="@style/TextAppearance.K.HeadlineLgMobile"
-            android:textColor="@color/text_primary" />
-    </LinearLayout>
-
+            android:id="@+id/btn_back"
+            style="@style/D.Back" />
+    </FrameLayout>
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/delete_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
         <LinearLayout
             android:id="@+id/delete_column"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/margin_screen"
-            android:paddingBottom="@dimen/space_xl">
-
+            android:paddingBottom="24dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="8dp"
+                android:text="@string/de_title"
+                android:textAppearance="@style/TextAppearance.D.Display" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="8dp"
+                android:text="@string/de_body"
+                android:textAppearance="@style/TextAppearance.D.Body"
+                android:textColor="@color/d_text2" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:background="@drawable/bg_error_plate"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="22dp"
+                android:background="@drawable/bg_d_fill_20"
                 android:orientation="vertical"
-                android:padding="@dimen/space_md">
-
-                <ImageView
-                    android:layout_width="@dimen/icon_size"
-                    android:layout_height="@dimen/icon_size"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_trash"
-                    app:tint="@color/brick" />
-
+                android:padding="16dp">
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:text="@string/delete_headline"
-                    android:textAppearance="@style/TextAppearance.Kasrat.HeadlineSmall"
-                    android:textColor="@color/text_primary" />
-
+                    android:text="@string/de_1"
+                    android:textAppearance="@style/TextAppearance.D.Section" />
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_xs"
-                    android:text="@string/delete_body"
-                    android:textAppearance="@style/TextAppearance.Kasrat.BodyMedium"
-                    android:textColor="@color/text_secondary" />
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="12dp"
+                    android:text="@string/de_1_sub"
+                    android:textAppearance="@style/TextAppearance.D.Small"
+                    android:textColor="@color/d_text2" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_send_code"
+                    style="@style/Widget.D.Button.Soft"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/de_send"
+                    app:backgroundTint="@color/d_ground" />
+                <TextView
+                    android:id="@+id/delete_sent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone"
+                    android:text="@string/delete_code_sent"
+                    android:textAppearance="@style/TextAppearance.D.Label"
+                    android:textColor="@color/d_accent" />
             </LinearLayout>
-
-            <TextView
-                style="@style/Kasrat.SectionLabel"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/delete_step_1" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_send_code"
-                style="@style/Widget.Kasrat.Button.Outlined"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/send_deletion_code"
-                app:icon="@drawable/ic_mail"
-                app:iconGravity="textStart" />
-
-            <TextView
-                android:id="@+id/delete_sent"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="@string/delete_code_sent"
-                android:textAppearance="@style/TextAppearance.Kasrat.MetaSmall"
-                android:textColor="@color/sage"
-                android:visibility="gone" />
-
-            <TextView
-                style="@style/Kasrat.SectionLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/delete_step_2" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/input_code_layout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:placeholderText="@string/delete_code_hint">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/input_code"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_d_fill_20"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:imeOptions="actionDone"
-                    android:inputType="number"
-                    android:maxLength="6"
-                    android:textAppearance="@style/TextAppearance.Kasrat.Count"
-                    android:textDirection="ltr" />
-            </com.google.android.material.textfield.TextInputLayout>
-
+                    android:labelFor="@id/input_code"
+                    android:text="@string/de_2"
+                    android:textAppearance="@style/TextAppearance.D.Section" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/input_code_layout"
+                    style="@style/Widget.D.Field"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_code"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autofillHints="smsOTPCode"
+                        android:imeOptions="actionDone"
+                        android:inputType="number"
+                        android:maxLines="1"
+                        android:maxLength="6"
+                        android:textAppearance="@style/TextAppearance.D.Title"
+                        android:textDirection="ltr" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
             <TextView
                 android:id="@+id/delete_error"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:background="@drawable/bg_error_plate"
-                android:padding="@dimen/space_12"
-                android:textAppearance="@style/TextAppearance.Kasrat.BodyMedium"
-                android:textColor="@color/text_primary"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_confirm_delete"
-                style="@style/Widget.Kasrat.Button.Danger"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_lg"
-                android:enabled="false"
-                android:text="@string/confirm_delete"
-                app:iconGravity="textStart" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/link_cancel"
-                style="@style/Widget.Kasrat.Button.Ghost"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="@string/delete_keep" />
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="16dp"
+                android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_d_fill_16"
+                android:padding="16dp"
+                android:visibility="gone"
+                android:textAppearance="@style/TextAppearance.D.Label"
+                android:textColor="@color/d_error" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_confirm_delete"
+        style="@style/Widget.D.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/st_delete"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:enabled="false"
+        app:backgroundTint="@color/sl_d_danger" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/link_cancel"
+        style="@style/Widget.D.Button.Soft"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/de_keep"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="12dp"
+        android:textColor="@color/d_text"
+        app:backgroundTint="@color/transparent" />
 </LinearLayout>

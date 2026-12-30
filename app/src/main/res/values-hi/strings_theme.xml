@@ -21,13 +21,13 @@
     <string name="home_section_deck_sub">सबसे ज़्यादा पढ़े, एक टैप में दर्ज करें</string>
     <string name="home_deck_add">लॉग में जोड़ें</string>
     <string name="home_deck_view_all">सब देखें</string>
-    <string name="home_section_circles">साझा मंडल</string>
-    <string name="home_section_circles_sub">आपके मंडलों में साझा बरकत</string>
+    <string name="home_section_circles">साझा ग्रुप</string>
+    <string name="home_section_circles_sub">आपके ग्रुपों में साझा बरकत</string>
     <string name="home_circles_manage">प्रबंधित करें</string>
     <string name="home_circle_reached">%1$d%% पहुँचे</string>
     <string name="home_quick_tap">क्विक टैप</string>
-    <string name="group_private_tag">निजी मंडल</string>
-    <string name="group_public_tag">सार्वजनिक मंडल</string>
+    <string name="group_private_tag">निजी ग्रुप</string>
+    <string name="group_public_tag">सार्वजनिक ग्रुप</string>
     <string name="tasbih_current_round">मौजूदा दौर</string>
     <string name="tasbih_tap_hint">गिनने के लिए कहीं भी टैप करें</string>
     <string name="group_log_to_group">ग्रुप में दरूद दर्ज करें</string>
@@ -41,5 +41,5 @@
     <string name="group_code_label">कोड: %1$s</string>
     <string name="tasbih_reset_lap">दौर रीसेट</string>
     <string name="action_share">शेयर</string>
-    <string name="group_share_text">कसरत-ए-दरूद पर मेरे मंडल \"%1$s\" से जुड़ें। कोड: %2$s\n%3$s</string>
+    <string name="group_share_text">कसरत-ए-दरूद पर मेरे ग्रुप \"%1$s\" से जुड़ें। कोड: %2$s\n%3$s</string>
 </resources>

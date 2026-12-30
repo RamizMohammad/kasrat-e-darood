@@ -3,7 +3,15 @@
    Auto Backup rules for Android 11 and lower (fullBackupContent).
    The sign-in tokens in noor_auth.xml must never leave the device: restored
    onto another phone they would be a working session for this account.
+  The counts kept on this phone (kasrat_offline.db) stay on it too: an old copy
+   restored later would bring back darood that were already saved. So does the place
+   used for prayer times (kasrat_prayer.xml) and what the widget last showed.
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="noor_auth.xml" />
+    <exclude domain="sharedpref" path="kasrat_prayer.xml" />
+    <exclude domain="sharedpref" path="kasrat_widget.xml" />
+    <exclude domain="database" path="kasrat_offline.db" />
+    <exclude domain="database" path="kasrat_offline.db-wal" />
+    <exclude domain="database" path="kasrat_offline.db-shm" />
 </full-backup-content>

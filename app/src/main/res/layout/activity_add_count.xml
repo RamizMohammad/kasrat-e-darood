@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Add a count recited elsewhere: what, how many, save. Tap the number to type it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/d_ground"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="88dp"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.D.ButtonSmall"
+            android:text="@string/d_add_title" />
+
+        <TextView
+            android:id="@+id/btn_back"
+            style="@style/D.Back" />
+    </FrameLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/add_column"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/d_add_sub"
+                android:textAppearance="@style/TextAppearance.D.Body"
+                android:textColor="@color/d_text2" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="24dp"
+                android:accessibilityHeading="true"
+                android:text="@string/d_what"
+                android:textAppearance="@style/TextAppearance.D.Section" />
+
+            <LinearLayout
+                android:id="@+id/add_what"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_d_fill_20"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="68dp"
+                android:orientation="horizontal"
+                android:paddingStart="18dp"
+                android:paddingEnd="10dp">
+
+                <TextView
+                    android:id="@+id/add_name"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:paddingVertical="8dp"
+                    android:textAppearance="@style/TextAppearance.D.Section"
+                    tools:text="Darood-e-Ibrahimi" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/add_change"
+                    style="@style/Widget.D.Button.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/d_change" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/for_khatm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_d_soft_16_flat"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:visibility="gone">
+                <TextView
+                    android:id="@+id/for_khatm_text"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textAppearance="@style/TextAppearance.D.Label"
+                    android:textColor="@color/d_on_soft"
+                    tools:text="For the khatm: For Nana jaan" />
+                <ImageView
+                    android:id="@+id/for_khatm_stop"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_d_row"
+                    android:clickable="true"
+                    android:contentDescription="@string/k_for_stop"
+                    android:focusable="true"
+                    android:padding="13dp"
+                    android:src="@drawable/ic_d_close"
+                    app:tint="@color/d_on_soft" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="32dp"
+                android:accessibilityHeading="true"
+                android:text="@string/d_how_many"
+                android:textAppearance="@style/TextAppearance.D.Section" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/add_less"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:background="@drawable/bg_d_teal_24"
+                    android:clickable="true"
+                    android:contentDescription="@string/d_less"
+                    android:focusable="true"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_d_minus"
+                    android:stateListAnimator="@animator/k_button_press"
+                    app:tint="@color/d_on_teal" />
+
+                <TextView
+                    android:id="@+id/add_count"
+                    android:layout_width="0dp"
+                    android:layout_height="84dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_d_row"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
+                    android:textAppearance="@style/TextAppearance.D.Count"
+                    app:autoSizeMaxTextSize="68sp"
+                    app:autoSizeMinTextSize="28sp"
+                    app:autoSizeTextType="uniform"
+                    tools:text="100" />
+
+                <ImageView
+                    android:id="@+id/add_more"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:background="@drawable/bg_d_teal_24"
+                    android:clickable="true"
+                    android:contentDescription="@string/d_more_one"
+                    android:focusable="true"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_d_plus"
+                    android:stateListAnimator="@animator/k_button_press"
+                    app:tint="@color/d_on_teal" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="24dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/quick_33"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_d_soft_16"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:minHeight="56dp"
+                    android:textAppearance="@style/TextAppearance.D.Section"
+                    android:textColor="@color/d_on_soft" />
+
+                <TextView
+                    android:id="@+id/quick_100"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_d_soft_16"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:minHeight="56dp"
+                    android:textAppearance="@style/TextAppearance.D.Section"
+                    android:textColor="@color/d_on_soft" />
+
+                <TextView
+                    android:id="@+id/quick_300"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_d_soft_16"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:minHeight="56dp"
+                    android:textAppearance="@style/TextAppearance.D.Section"
+                    android:textColor="@color/d_on_soft" />
+
+                <TextView
+                    android:id="@+id/quick_500"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_d_soft_16"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:minHeight="56dp"
+                    android:textAppearance="@style/TextAppearance.D.Section"
+                    android:textColor="@color/d_on_soft" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/add_save"
+        style="@style/Widget.D.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
+        tools:text="Save 100 darood" />
+</LinearLayout>

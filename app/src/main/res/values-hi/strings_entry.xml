@@ -11,8 +11,8 @@
     <string name="tab_ranks">रैंक</string>
     <string name="tab_me">मैं</string>
     <string name="groups_soon_tag">जल्द आ रहा है</string>
-    <string name="groups_soon_title">सर्कल आ रहे हैं।</string>
-    <string name="groups_soon_body">सर्कल बनाइए, अपने परिवार या मस्जिद को बुलाइए, हफ़्ते का लक्ष्य रखिए और साथ में पढ़िए। यह अगले अपडेट में आएगा।</string>
+    <string name="groups_soon_title">ग्रुप आ रहे हैं।</string>
+    <string name="groups_soon_body">ग्रुप बनाइए, अपने परिवार या मस्जिद को बुलाइए, हफ़्ते का लक्ष्य रखिए और साथ में पढ़िए। यह अगले अपडेट में आएगा।</string>
     <string name="ranks_board">बोर्ड</string>
     <string name="ranks_stats">आँकड़े</string>
     <string name="lang_title">अपनी भाषा चुनें</string>
@@ -20,7 +20,7 @@
     <string name="login_tag">अस्सलामु अलैकुम</string>
     <string name="login_title">हर दुरूद</string>
     <string name="login_title_accent">गिना जाता है।</string>
-    <string name="login_sub">अपनी तिलावत दर्ज करने और अपने सर्कल के साथ पढ़ने के लिए साइन इन करें।</string>
+    <string name="login_sub">अपनी तिलावत दर्ज करने और अपने ग्रुप के साथ पढ़ने के लिए साइन इन करें।</string>
     <string name="hint_email_address">ईमेल पता</string>
     <string name="hint_password_entry">पासवर्ड</string>
     <string name="login_forgot">पासवर्ड भूल गए?</string>
@@ -31,8 +31,8 @@
     <string name="login_new_here">नए हैं?</string>
     <string name="login_create">खाता बनाएँ</string>
     <string name="reg_tag">नया खाता</string>
-    <string name="reg_title">सर्कल से</string>
-    <string name="reg_title_accent">जुड़िए।</string>
+    <string name="reg_title">अपना अकाउंट</string>
+    <string name="reg_title_accent">बनाइए।</string>
     <string name="reg_sub">आपका नाम लीडरबोर्ड पर दिखता है। आप इसे कभी भी छिपा सकते हैं।</string>
     <string name="hint_name">आपका नाम</string>
     <string name="hint_new_password">पासवर्ड (8+ अक्षर)</string>
@@ -44,7 +44,7 @@
     <string name="reg_creating">खाता बन रहा है…</string>
     <string name="reg_have_account">पहले से खाता है?</string>
     <string name="reg_sign_in">साइन इन करें</string>
-    <string name="fp_step">चरण %1$d / 3</string>
+    <string name="fp_step">3 में से क़दम %1$d</string>
     <string name="fp_title_1">पासवर्ड रीसेट करें</string>
     <string name="fp_sub_1">हम आपको 6 अंकों का कोड ईमेल करेंगे।</string>
     <string name="fp_send">कोड भेजें</string>
@@ -62,7 +62,7 @@
     <string name="err_password_required">अपना पासवर्ड डालें।</string>
     <string name="err_name">अपना नाम डालें।</string>
     <string name="err_password_short">कम से कम 8 अक्षर रखें।</string>
-    <string name="err_network">सर्वर से जुड़ नहीं पा रहे। इंटरनेट जाँचें और फिर कोशिश करें।</string>
+    <string name="err_network">इंटरनेट नहीं है, या हमारा सर्वर व्यस्त है। फिर कोशिश करें।</string>
     <string name="err_google">Google साइन-इन नहीं हुआ। कृपया फिर कोशिश करें।</string>
     <string name="err_wrong_password">ईमेल या पासवर्ड गलत है।</string>
     <string name="err_email_taken">इस ईमेल से पहले से खाता बना हुआ है।</string>
@@ -82,11 +82,11 @@
     <string name="onb_2_tag">तस्बीह काउंटर</string>
     <string name="onb_2_title">गिनती कभी न भूलें</string>
     <string name="onb_2_body">कहीं भी टैप करें, हल्के कंपन के साथ, और हर सेशन सेकंडों में दर्ज करें।</string>
-    <string name="onb_3_tag">फ़ैमिली सर्कल</string>
+    <string name="onb_3_tag">फ़ैमिली ग्रुप</string>
     <string name="onb_3_title">साथ मिलकर पढ़ें</string>
-    <string name="onb_3_body">निजी फ़ैमिली सर्कल से जुड़ें, साझा साप्ताहिक लक्ष्य और प्यार भरे हौसले के साथ।</string>
+    <string name="onb_3_body">निजी फ़ैमिली ग्रुप से जुड़ें, साझा साप्ताहिक लक्ष्य और प्यार भरे हौसले के साथ।</string>
     <string name="onb_saving">आपका अवतार सेव हो रहा है…</string>
-    <string name="onb_avatar_failed">अवतार सेव नहीं हुआ। आप इसे बाद में \"मैं\" से बदल सकते हैं।</string>
+    <string name="onb_avatar_failed">आपकी तस्वीर सेव नहीं हुई। फिर कोशिश करें।</string>
     <string name="onb_1_ref">अल-अहज़ाब 33:56</string>
     <string name="onb_1_trans">“बेशक अल्लाह और उसके फ़रिश्ते नबी पर दुरूद भेजते हैं।”</string>
     <string name="onb_2_ref">सहीह मुस्लिम</string>

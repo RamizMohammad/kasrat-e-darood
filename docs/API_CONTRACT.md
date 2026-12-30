@@ -19,6 +19,10 @@ All responses are JSON. Errors: `{ "error": { "code": "...", "message": "..." } 
 | GET | `/users/{id}` | — | `User (public)` |
 | GET | `/users/search?q=` | — | `[User]` |
 
+`preferences` also carries `ramadan { target, sehri, sehri_before, iftar }`, `hijri_offset` (−2…2) and
+`prayer_reminders` (0 Fajr … 4 Isha). They are `null` until a phone sets them; the phone works out all dates,
+times and alarms itself (`data/PrefsSync`, `data/PrayerTimes`, `reminders/`).
+
 ## Groups
 | POST | `/groups` | `{ name, description?, privacy }` | `Group` |
 | GET | `/groups` | — (mine) | `[Group]` |
@@ -45,6 +49,7 @@ All responses are JSON. Errors: `{ "error": { "code": "...", "message": "..." } 
 ## Submissions  (core)
 | POST | `/submissions` | `{ group_id, recitation_id, count, note?, client_uuid }` | `{ submission, totals }` |
 | POST | `/submissions/bulk` | `{ group_id, items:[{recitation_id,count,client_uuid}] }` | `{ totals }` |
+| POST | `/submissions/sync` | `{ items:[{client_uuid,recitation_id,count,recited_at}] }` (≤ 200, made offline or not) | `{ results:[{client_uuid,status:saved\|duplicate\|rejected,submission_id,code,message}], totals }` |
 | GET | `/submissions?group_id=&week_id=&user_id=` | — | paginated `[Submission]` |
 | DELETE | `/submissions/{id}` | (within undo window) | `{ totals }` |
 
@@ -95,3 +100,22 @@ DashboardResponse {
 `submission.created`, `leaderboard.updated`, `group.total.updated`,
 `announcement.created`, `member.joined`, `week.locked`,
 `notification`, `achievement.unlocked`.
+
+## Shared khatm, Find groups, reports (app 3.2)
+
+- `GET /groups/discover?q=&sort=active&cursor=&limit=`: public groups; headers `X-Next-Cursor`, `X-Hidden-Count`.
+- `POST /khatms` {title, recitation_id, target, ends_on, guests, group_id?} → khatm with `who`.
+  `GET /khatms/mine`, `GET /groups/{id}/khatms`, `GET|PATCH|DELETE /khatms/{code}`,
+  `DELETE /khatms/{code}/entries/{entry_id}`. 404 `khatm_not_found`, 410 `khatm_deleted`.
+- `POST /submissions/sync`: an item may carry `khatm_code`; its result then has `khatm`: `added` or
+  `not_added` (the khatm is over). The count itself is saved either way.
+- `https://(host)/k/{code}`: opens KhatmActivity (App Link), or the web page without the app.
+- `POST /reports` {kind: group|khatm|user, target_id, reason: rude|misleading|spam|other, note?}, also hides it.
+  `POST /hides` {kind, target_id}, `GET /hides?kind=user` → {ids}, `DELETE /hides?kind=group`.
+  Reports alone never hide a person from others; a super admin decides.
+- `POST /users/me/rules` {version}: agreed to the rules. `rules_version` on the profile (0 = not yet).
+  Raise `Rules.VERSION` in the app when `/rules` changes, and everyone is asked again.
+- Pages outside the API: `/rules`, `/privacy`, `/delete-account` (`?lang=en|hi|ur`; privacy is English only).
+- Super admins: `GET /admin/reports`, `POST /admin/reports/{kind}/{id}` {decision: keep|hide|remove}.
+- Pushes: `khatm.started` (group topic), `khatm.completed` (personal), both with `khatm_code`.
+- A group's colour is `h0`–`h4` in its avatar code (`grp1:h3`).

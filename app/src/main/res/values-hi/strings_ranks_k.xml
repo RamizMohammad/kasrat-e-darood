@@ -4,8 +4,8 @@
     <string name="ranks_title_k">रैंक</string>
     <string name="ranks_tab_week">इस हफ़्ते</string>
     <string name="ranks_tab_all">अब तक</string>
-    <string name="ranks_prefix_global">उम्मत ने पढ़े</string>
-    <string name="ranks_prefix_group">आपके सर्कल ने पढ़े</string>
+    <string name="ranks_prefix_global">हम सबने मिलकर पढ़े</string>
+    <string name="ranks_prefix_group">आपके ग्रुप ने पढ़े</string>
     <string name="ranks_suffix_week">दुरूद इस हफ़्ते</string>
     <string name="ranks_suffix_all">दुरूद अब तक</string>
     <string name="ranks_closes_k">हफ़्ता बंद होगा %1$s · %2$s</string>

@@ -17,7 +17,8 @@ import java.util.List;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Cart;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Chosen;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.RecitationStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
@@ -32,13 +33,13 @@ import retrofit2.Response;
 
 /**
  * Recitation detail (Stitch darood_e_ibrahimi_teal): the full text, your stats for it,
- * the source, "Start tasbih" and "Add to log".
+ * the source, "Start tasbih" and "Add a count".
  *
  * Stats come from your last 100 logs: total for this recitation, this week (since
  * Friday, when boards close) and your best day. If you have 100 or more logs the
  * first one is labelled "Last 100 logs" rather than "Your total".
  */
-public class RecitationDetailActivity extends BaseActivity implements Cart.Listener {
+public class RecitationDetailActivity extends BaseActivity {
 
     private static final String EXTRA_ID = "recitation_id";
 
@@ -49,7 +50,7 @@ public class RecitationDetailActivity extends BaseActivity implements Cart.Liste
 
     private dto.RecitationDto rec;
     private String lang;
-    private MaterialButton add, heart;
+    private MaterialButton heart;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,7 +60,6 @@ public class RecitationDetailActivity extends BaseActivity implements Cart.Liste
         EdgeInsets.padBottom(findViewById(R.id.detail_actions), false);
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         lang = new AppPrefs(this).lang();
-        add = findViewById(R.id.detail_add);
         heart = findViewById(R.id.detail_heart);
 
         String id = getIntent().getStringExtra(EXTRA_ID);
@@ -84,27 +84,6 @@ public class RecitationDetailActivity extends BaseActivity implements Cart.Liste
         }
     }
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        Cart.get().addListener(this);
-        onCartChanged();
-    }
-
-    @Override
-    protected void onStop() {
-        Cart.get().removeListener(this);
-        super.onStop();
-    }
-
-    @Override
-    public void onCartChanged() {
-        if (rec == null) return;
-        int n = Cart.get().countFor(rec.id);
-        add.setText(n > 0 ? getString(R.string.detail_add_log_n, Numbers.format(n))
-                : getString(R.string.detail_add_log));
-    }
-
     private void bind(@NonNull dto.RecitationDto r, boolean animate) {
         rec = r;
         String title = RecitationStore.title(r, lang);
@@ -123,14 +102,15 @@ public class RecitationDetailActivity extends BaseActivity implements Cart.Liste
             bindHeart();
         });
 
-        int step = RecitationStore.step(r);
-        add.setOnClickListener(v -> {
+        findViewById(R.id.detail_add).setOnClickListener(v -> {
             Haptics.tick(this);
-            Cart.get().add(r.id, r.arabicName, title, step);
+            startActivity(AddCountActivity.intent(this, r.id));
         });
-        findViewById(R.id.detail_tasbih).setOnClickListener(v ->
-                startActivity(TasbihActivity.intent(this, r.id)));
-        onCartChanged();
+        findViewById(R.id.detail_tasbih).setOnClickListener(v -> {
+            Chosen.set(this, r.id);
+            startActivity(MainActivity.tab(this, MainActivity.TAB_TASBIH));
+            finish();
+        });
         loadYours(r.id);
         if (animate) Motion.enterStack(findViewById(R.id.detail_column));
     }

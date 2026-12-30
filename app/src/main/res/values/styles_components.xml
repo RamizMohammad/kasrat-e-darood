@@ -21,6 +21,12 @@
         <item name="cornerSize">12dp</item>
     </style>
 
+    <!-- Every button: soft corners, not a pill. -->
+    <style name="ShapeAppearance.Kasrat.Button" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
+    </style>
+
     <style name="ShapeAppearance.Kasrat.Card" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/radius_card</item>
@@ -46,7 +52,7 @@
         <item name="android:textColor">@color/sl_button_primary_text</item>
         <item name="iconTint">@color/sl_button_primary_text</item>
         <item name="android:textAppearance">@style/TextAppearance.Kasrat.Button</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.Kasrat.Pill</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Kasrat.Button</item>
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
@@ -81,7 +87,7 @@
         <item name="strokeWidth">@dimen/hairline</item>
         <item name="backgroundTint">@color/sl_tonal_bg</item>
         <item name="android:textAppearance">@style/TextAppearance.Kasrat.Button</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.Kasrat.Pill</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Kasrat.Button</item>
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
@@ -407,7 +413,7 @@
     <!-- Elevated card: white, hairline, 28dp, soft warm shadow (0 12 32 rgba(60,40,20,.06)). -->
     <style name="K.Card" parent="">
         <item name="android:background">@drawable/bg_k_card</item>
-        <item name="android:elevation">10dp</item>
+        <item name="android:elevation">0dp</item>
         <!-- Tappable cards press in and spring back, with a rounded accent ripple. -->
         <item name="android:stateListAnimator">@animator/k_card_press</item>
         <item name="android:foreground">@drawable/fg_k_card</item>
@@ -559,12 +565,11 @@
     <style name="K.CircleTab" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">40dp</item>
-        <item name="android:gravity">bottom|center_horizontal</item>
-        <item name="android:paddingBottom">10dp</item>
-        <item name="android:paddingHorizontal">2dp</item>
-        <item name="android:textAppearance">@style/TextAppearance.K.LabelSm</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.D.Label</item>
+        <item name="android:textColor">@color/d_text2</item>
         <item name="android:foreground">?attr/selectableItemBackground</item>
     </style>
     <!-- Settings section heading (eyebrow, ink/70, px-1, gap-2.5 above its card). -->
@@ -574,7 +579,7 @@
         <item name="android:paddingHorizontal">4dp</item>
         <item name="android:paddingBottom">10dp</item>
         <item name="android:accessibilityHeading">true</item>
-        <item name="android:textAllCaps">true</item>
+        <item name="android:textAllCaps">false</item>
         <item name="android:textAppearance">@style/TextAppearance.K.Eyebrow</item>
         <item name="android:textColor">@color/text_secondary</item>
     </style>

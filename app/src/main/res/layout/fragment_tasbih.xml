@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tasbih: what is being recited (tap the name to read it in full, Change to pick another), a
+     ring of 33 beads that is one big button, and worded buttons below. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tasbih_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/d_tb_ground"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/tasbih_what"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_d_panel_20"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="10dp">
+
+        <LinearLayout
+            android:id="@+id/tasbih_read"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_d_row"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="64dp"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
+
+            <TextView
+                android:id="@+id/tasbih_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.D.Section"
+                android:textColor="@color/d_on_teal"
+                tools:text="Darood-e-Ibrahimi" />
+
+            <TextView
+                android:id="@+id/tasbih_arabic"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.D.Arabic"
+                android:textColor="@color/d_on_teal"
+                android:textDirection="rtl"
+                android:textAlignment="viewStart" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tasbih_change"
+            style="@style/Widget.D.Button.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/d_change"
+            android:textColor="@color/d_on_white"
+            app:backgroundTint="@color/d_on_teal" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/for_khatm"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_d_panel_18"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:visibility="gone">
+        <TextView
+            android:id="@+id/for_khatm_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.D.Label"
+            android:textColor="@color/d_on_teal"
+            tools:text="For the khatm: For Nana jaan" />
+        <ImageView
+            android:id="@+id/for_khatm_stop"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_d_row"
+            android:clickable="true"
+            android:contentDescription="@string/k_for_stop"
+            android:focusable="true"
+            android:padding="13dp"
+            android:src="@drawable/ic_d_close"
+            app:tint="@color/d_on_teal" />
+    </LinearLayout>
+
+    <!-- The whole ring counts -->
+    <FrameLayout
+        android:id="@+id/tasbih_tap"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginVertical="8dp"
+        android:layout_weight="1"
+        android:clickable="true"
+        android:focusable="true"
+        android:minHeight="220dp">
+
+        <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRingView
+            android:id="@+id/tasbih_ring"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tasbih_count"
+                android:layout_width="230dp"
+                android:layout_height="104dp"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="0"
+                android:textAppearance="@style/TextAppearance.D.Huge"
+                android:textColor="@color/d_on_teal"
+                app:autoSizeMaxTextSize="92sp"
+                app:autoSizeMinTextSize="36sp"
+                app:autoSizeTextType="uniform"
+                tools:text="21" />
+
+            <TextView
+                android:id="@+id/tasbih_hint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxWidth="190dp"
+                android:text="@string/d_tap_to_count"
+                android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                android:textColor="@color/d_on_teal" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:maxWidth="96dp"
+            android:text="@string/d_one_round"
+            android:textAppearance="@style/TextAppearance.D.Small"
+            android:textColor="@color/d_on_teal2" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_d_panel_18"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/round_33"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minHeight="48dp"
+                android:textAppearance="@style/TextAppearance.D.Label"
+                android:textColor="@color/d_on_teal" />
+
+            <TextView
+                android:id="@+id/round_100"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minHeight="48dp"
+                android:textAppearance="@style/TextAppearance.D.Label"
+                android:textColor="@color/d_on_teal" />
+
+            <TextView
+                android:id="@+id/round_1000"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minHeight="48dp"
+                android:textAppearance="@style/TextAppearance.D.Label"
+                android:textColor="@color/d_on_teal" />
+
+            <TextView
+                android:id="@+id/round_other"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minHeight="48dp"
+                android:text="@string/d_round_other"
+                android:textAppearance="@style/TextAppearance.D.Label"
+                android:textColor="@color/d_on_teal" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="10dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tasbih_undo"
+            style="@style/Widget.D.Button.Panel"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="@string/d_undo_one"
+            app:icon="@drawable/ic_d_undo" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tasbih_reset"
+            style="@style/Widget.D.Button.Panel"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/d_start_again"
+            app:icon="@drawable/ic_d_again" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/tasbih_save"
+        style="@style/Widget.D.Button.White"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp"
+        android:text="@string/d_save_none"
+        tools:text="Save my 21 darood" />
+</LinearLayout>

@@ -58,7 +58,6 @@
                 android:layout_gravity="center"
                 android:accessibilityHeading="true"
                 android:text="@string/report_k_certificate"
-                android:textAllCaps="true"
                 android:textAppearance="@style/TextAppearance.K.Eyebrow"
                 android:textColor="@color/text_secondary" />
         </FrameLayout>
@@ -117,7 +116,6 @@
                                 android:layout_marginHorizontal="4dp"
                                 android:fontFeatureSettings="tnum"
                                 android:gravity="center"
-                                android:textAllCaps="true"
                                 android:textAppearance="@style/TextAppearance.K.Eyebrow"
                                 android:textColor="@color/text_secondary"
                                 tools:text="Week 47 · 15–21 Nov 2026" />

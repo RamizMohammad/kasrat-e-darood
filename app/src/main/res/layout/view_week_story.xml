@@ -42,7 +42,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:fontFeatureSettings="tnum"
-            android:textAllCaps="true"
             android:textAppearance="@style/TextAppearance.K.Eyebrow"
             android:textColor="@color/text_secondary"
             tools:text="Week 47 · 15–21 Nov 2026" />

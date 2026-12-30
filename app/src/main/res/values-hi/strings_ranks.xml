@@ -11,7 +11,7 @@
     <string name="ranks_week_n">हफ़्ता %1$d</string>
     <string name="ranks_week_closes">हफ़्ता %1$d · बंद होगा %2$s</string>
     <string name="ranks_week_everyone">इस हफ़्ते सबके पाठ</string>
-    <string name="ranks_all_everyone">अब तक दर्ज हर पाठ</string>
+    <string name="ranks_all_everyone">अब तक पढ़े गए सारे दरूद</string>
     <string name="ranks_you">आप</string>
     <string name="ranks_hidden_name">एक सदस्य</string>
     <string name="ranks_podium_cd">स्थान %1$s: %2$s, %3$s</string>
@@ -21,8 +21,8 @@
     <string name="ranks_next_up">आगे: %1$s, %2$s आगे</string>
     <string name="ranks_your_rank">आप #%1$s पर हैं</string>
     <string name="ranks_empty_week_title">इस हफ़्ते अभी कोई पाठ नहीं</string>
-    <string name="ranks_empty_all_title">अभी कुछ दर्ज नहीं</string>
-    <string name="ranks_empty_hint">एक दर्ज करें और बोर्ड शुरू हो जाएगा।</string>
+    <string name="ranks_empty_all_title">अभी कुछ नहीं पढ़ा गया</string>
+    <string name="ranks_empty_hint">आज पढ़ें और सबसे पहले आप हों।</string>
     <string name="ranks_error_title">रैंक लोड नहीं हो सके</string>
     <string name="ranks_error_hint">कनेक्शन जाँचें और फिर कोशिश करें।</string>
     <string name="ranks_close_week">हफ़्ता बंद करें</string>
@@ -35,7 +35,7 @@
     <string name="ranks_closed">हफ़्ता %1$d बंद हुआ</string>
     <string name="hall_title">हॉल ऑफ़ फ़ेम</string>
     <string name="hall_total_label">मिलकर पाठ</string>
-    <string name="hall_nobody">इस हफ़्ते किसी ने दर्ज नहीं किया।</string>
+    <string name="hall_nobody">इस हफ़्ते किसी ने नहीं पढ़ा।</string>
     <string name="hall_week_cd">हफ़्ता %1$d, मिलकर %2$s पाठ</string>
     <string name="hall_empty_title">अभी कोई पिछला हफ़्ता नहीं</string>
     <string name="hall_empty_hint">हर हफ़्ता शुक्रवार शाम बंद होकर यहाँ आता है।</string>

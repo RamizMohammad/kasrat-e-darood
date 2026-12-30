@@ -37,8 +37,8 @@ android {
         applicationId = "in.mohammad.ramiz.islamic.kasrat_e_darrod"
         minSdk = 31
         targetSdk = 36
-        versionCode = 12
-        versionName = "3.1.1"
+        versionCode = 13
+        versionName = "3.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -118,6 +118,11 @@ dependencies {
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.livedata)
     implementation(libs.glide)
+
+    // Counts kept on the phone (Room) and sent when there is internet (WorkManager)
+    implementation(libs.room.runtime)
+    annotationProcessor(libs.room.compiler)
+    implementation(libs.work.runtime)
 
     // Networking
     implementation(libs.retrofit)

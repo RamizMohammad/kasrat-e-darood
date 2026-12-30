@@ -21,7 +21,7 @@
     <string name="stat_streak">مسلسل دن</string>
     <string name="quick_logged">+%1$s %2$s درج ہو گیا</string>
     <string name="quick_log_cd">%2$s کے %1$d درج کریں۔ کھولنے کے لیے دبا کر رکھیں۔</string>
-    <string name="group_global_name">عالمی حلقہ</string>
+    <string name="group_global_name">عالمی گروپ</string>
     <string name="group_public">عوامی</string>
     <string name="group_meta_week">اس ہفتے</string>
     <string name="group_meta_week_rank">اس ہفتے · آپ #%d</string>

@@ -1,68 +1,219 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phase 6 · Circles (Stitch circles_teal / circles_empty_teal): "Circles" + "Join with code"
-     + create (+), then the week summary and your circle cards; with no circles, the
-     empty state. The list pads itself clear of the floating bottom bar. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Groups: make one or join with a code, my groups with this week's beads, Find groups, shared khatms, everyone's board. -->
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/groups_refresh"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
-    android:orientation="vertical">
-
-    <LinearLayout
-        android:id="@+id/groups_header"
+    android:background="@color/d_ground">
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/groups_scroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/k_page_margin"
-        android:paddingTop="32dp"
-        android:paddingBottom="16dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:accessibilityHeading="true"
-            android:text="@string/tab_circles"
-            android:textAppearance="@style/TextAppearance.K.HeadlineLgMobile"
-            android:textColor="@color/text_primary" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/groups_join"
-            style="@style/Widget.K.Button.Quiet"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="36dp"
-            android:paddingHorizontal="8dp"
-            android:text="@string/groups_join_code"
-            android:textAppearance="@style/TextAppearance.K.LabelSm"
-            android:textColor="@color/text_primary" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/groups_fab"
-            style="@style/Widget.Kasrat.IconButton.Outlined"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:contentDescription="@string/circles_create"
-            android:elevation="3dp"
-            app:icon="@drawable/ic_ph_plus"
-            app:iconTint="@color/text_primary" />
-    </LinearLayout>
-
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/groups_refresh"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/groups_list"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+        <LinearLayout
+            android:id="@+id/groups_column"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingHorizontal="@dimen/k_page_margin"
-            android:paddingTop="4dp" />
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-</LinearLayout>
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="16dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="10dp"
+                android:text="@string/g_title"
+                android:textAppearance="@style/TextAppearance.D.Display" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/groups_new"
+                    style="@style/Widget.D.Button"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="@string/g_new"
+                    android:textAppearance="@style/TextAppearance.D.ButtonSmall"
+                    app:icon="@drawable/ic_d_plus"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/groups_join"
+                    style="@style/Widget.D.Button.Soft"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/g_join_code" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/groups_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical" />
+            <LinearLayout
+                android:id="@+id/groups_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="22dp"
+                android:paddingBottom="12dp"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/g_empty_title"
+                    android:textAppearance="@style/TextAppearance.D.Title" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/g_empty_sub"
+                    android:textAppearance="@style/TextAppearance.D.Body"
+                    android:textColor="@color/d_text2" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/groups_find"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_d_tile_groups_22"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="76dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp"
+                android:stateListAnimator="@animator/k_button_press">
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_d_search"
+                    app:tint="@color/d_tile_groups_icon" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/g_find"
+                        android:textAppearance="@style/TextAppearance.D.Section" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/g_find_sub"
+                        android:textAppearance="@style/TextAppearance.D.Small"
+                        android:textColor="@color/d_text2" />
+                </LinearLayout>
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="8dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_d_next"
+                    app:tint="@color/d_text" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="28dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="4dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    android:text="@string/k_shared"
+                    android:textAppearance="@style/TextAppearance.D.Greeting" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/khatm_start"
+                    style="@style/Widget.D.Button.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/k_start_one"
+                    app:backgroundTint="@color/d_soft" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/khatm_none"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingBottom="6dp"
+                android:text="@string/k_none"
+                android:textAppearance="@style/TextAppearance.D.Body"
+                android:textColor="@color/d_text2" />
+            <LinearLayout
+                android:id="@+id/khatm_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+            <LinearLayout
+                android:id="@+id/groups_everyone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_d_tile_qibla_plain_22"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="76dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp"
+                android:stateListAnimator="@animator/k_button_press">
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_d_ranks"
+                    app:tint="@color/d_tile_qibla_icon" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/d_everyone"
+                        android:textAppearance="@style/TextAppearance.D.Section" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/d_everyone_sub"
+                        android:textAppearance="@style/TextAppearance.D.Small"
+                        android:textColor="@color/d_text2" />
+                </LinearLayout>
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="8dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_d_next"
+                    app:tint="@color/d_text" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

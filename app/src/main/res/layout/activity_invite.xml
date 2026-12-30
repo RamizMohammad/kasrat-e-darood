@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Invite: the group's colour, its code in large letters, one button that sends it. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:background="@color/d_group_0">
+    <FrameLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="88dp"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text=""
+            android:textAppearance="@style/TextAppearance.D.ButtonSmall"
+            android:textColor="@color/d_on_teal" />
+        <TextView
+            android:id="@+id/btn_back"
+            style="@style/D.Back"
+            android:textColor="@color/d_on_teal"
+            app:drawableTint="@color/d_on_teal" />
+    </FrameLayout>
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/invite_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+        <LinearLayout
+            android:id="@+id/invite_column"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="28dp" />
+            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupAvatarView
+                android:id="@+id/invite_badge"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_marginStart="20dp"
+                android:importantForAccessibility="no" />
+            <TextView
+                android:id="@+id/invite_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:accessibilityHeading="true"
+                android:paddingHorizontal="20dp"
+                android:textAppearance="@style/TextAppearance.D.Display"
+                android:textColor="@color/d_on_teal"
+                tools:text="Khan Family is ready" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:paddingHorizontal="20dp"
+                android:text="@string/g_invite_sub"
+                android:textAppearance="@style/TextAppearance.D.Body"
+                android:textColor="@color/d_on_teal" />
+            <LinearLayout
+                android:id="@+id/invite_code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="28dp"
+                android:layoutDirection="ltr"
+                android:orientation="horizontal" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/invite_copy"
+                style="@style/Widget.D.Button.Clear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/g_copy_code"
+                app:icon="@drawable/ic_d_copy"
+                app:iconSize="20dp"
+                app:iconTint="@color/d_on_teal" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/invite_send"
+        style="@style/Widget.D.Button.White"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/g_send_invite"
+        android:layout_marginHorizontal="12dp"
+        app:icon="@drawable/ic_d_send"
+        app:iconGravity="textStart" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/invite_later"
+        style="@style/Widget.D.Button.Clear"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/g_later"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="8dp" />
+</LinearLayout>

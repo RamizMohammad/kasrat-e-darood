@@ -11,7 +11,7 @@
     <string name="ranks_week_n">Week %1$d</string>
     <string name="ranks_week_closes">Week %1$d · closes %2$s</string>
     <string name="ranks_week_everyone">Recitations by everyone this week</string>
-    <string name="ranks_all_everyone">Every recitation logged so far</string>
+    <string name="ranks_all_everyone">All darood recited so far</string>
     <string name="ranks_you">You</string>
     <string name="ranks_hidden_name">A member</string>
     <string name="ranks_podium_cd">Place %1$s: %2$s, %3$s</string>
@@ -21,8 +21,8 @@
     <string name="ranks_next_up">Next up: %1$s, %2$s ahead</string>
     <string name="ranks_your_rank">You\'re #%1$s</string>
     <string name="ranks_empty_week_title">No recitations yet this week</string>
-    <string name="ranks_empty_all_title">Nothing logged yet</string>
-    <string name="ranks_empty_hint">Log one and you start the board.</string>
+    <string name="ranks_empty_all_title">Nothing recited yet</string>
+    <string name="ranks_empty_hint">Recite today and be the first.</string>
     <string name="ranks_error_title">Couldn\'t load ranks</string>
     <string name="ranks_error_hint">Check your connection and try again.</string>
     <string name="ranks_close_week">Close the week</string>
@@ -35,7 +35,7 @@
     <string name="ranks_closed">Week %1$d closed</string>
     <string name="hall_title">Hall of Fame</string>
     <string name="hall_total_label">recitations together</string>
-    <string name="hall_nobody">Nobody logged this week.</string>
+    <string name="hall_nobody">Nobody recited this week.</string>
     <string name="hall_week_cd">Week %1$d, %2$s recitations together</string>
     <string name="hall_empty_title">No past weeks yet</string>
     <string name="hall_empty_hint">Each week lands here when it closes on Friday evening.</string>

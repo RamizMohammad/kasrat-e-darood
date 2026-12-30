@@ -73,7 +73,7 @@
             android:layout_marginTop="6dp"
             android:textAppearance="@style/TextAppearance.K.SerifLabel"
             android:textColor="@color/k_deep_ink_75"
-            android:textSize="13sp"
+            android:textSize="14sp"
             tools:text="42,180" />
     </LinearLayout>
 
@@ -144,7 +144,7 @@
             android:layout_marginTop="6dp"
             android:textAppearance="@style/TextAppearance.K.SerifLabel"
             android:textColor="@color/text_primary"
-            android:textSize="13sp"
+            android:textSize="14sp"
             tools:text="42,180" />
     </LinearLayout>
 
@@ -206,7 +206,7 @@
             android:layout_marginTop="6dp"
             android:textAppearance="@style/TextAppearance.K.SerifLabel"
             android:textColor="@color/k_deep_ink_75"
-            android:textSize="13sp"
+            android:textSize="14sp"
             tools:text="42,180" />
     </LinearLayout>
 

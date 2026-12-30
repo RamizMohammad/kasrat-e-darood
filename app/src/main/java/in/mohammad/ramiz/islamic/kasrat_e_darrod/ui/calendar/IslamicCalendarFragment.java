@@ -1,17 +1,16 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.calendar;
 
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 
 import java.util.Calendar;
@@ -24,14 +23,13 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.IslamicEvents;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.HijriMonthView;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.MoonChoice;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Dates;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
 
 /**
- * Calendar tab: the Hijri month grid with Gregorian days under each Hijri day, the month's
- * special days and nights, a day's details, and a −2…+2 moon-sighting adjustment that every
- * Hijri date in the app follows. Swipe the grid for months; swipe elsewhere for tabs.
+ * The Islamic calendar: the Hijri month grid with Gregorian days under each Hijri day, the chosen
+ * day, the month's special days and nights, and the local moon sighting, which every Hijri date
+ * in the app follows. Swipe the grid for months.
  */
 public class IslamicCalendarFragment extends Fragment implements MainActivity.NavSpaceAware {
 
@@ -50,7 +48,6 @@ public class IslamicCalendarFragment extends Fragment implements MainActivity.Na
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         root = view;
-        EdgeInsets.padTop(view.findViewById(R.id.cal_header));
         grid = view.findViewById(R.id.cal_grid);
         grid.setListener(new HijriMonthView.Listener() {
             @Override public void onDay(long day, int hijriDay) {
@@ -62,14 +59,10 @@ public class IslamicCalendarFragment extends Fragment implements MainActivity.Na
 
             @Override public void onSwipe(int dir) { move(dir); }
         });
-        if (getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
-            ((ImageView) view.findViewById(R.id.cal_prev)).setImageResource(R.drawable.ic_ph_caret_right);
-            ((ImageView) view.findViewById(R.id.cal_next)).setImageResource(R.drawable.ic_ph_caret_left);
-        }
         view.findViewById(R.id.cal_prev).setOnClickListener(v -> move(-1));
         view.findViewById(R.id.cal_next).setOnClickListener(v -> move(1));
         view.findViewById(R.id.cal_today).setOnClickListener(v -> goToday());
-        bindOffset();
+        MoonChoice.bind(view.findViewById(R.id.cal_moon), this::goToday);
         if (savedInstanceState != null && savedInstanceState.containsKey("y")) {
             year = savedInstanceState.getInt("y");
             month = savedInstanceState.getInt("m");
@@ -146,10 +139,9 @@ public class IslamicCalendarFragment extends Fragment implements MainActivity.Na
         long first = grid.startMillis(), last = grid.dayMillis(grid.length());
         Date mid = new Date(grid.dayMillis(15));
         ((TextView) root.findViewById(R.id.cal_month)).setText(Dates.hijriMonthName(mid));
-        ((TextView) root.findViewById(R.id.cal_year)).setText(getString(R.string.home_hijri_year, Dates.hijriYear(mid)));
         String a = Dates.gregorianMonthYear(new Date(first)), b = Dates.gregorianMonthYear(new Date(last));
-        ((TextView) root.findViewById(R.id.cal_greg)).setText(a.equals(b) ? a : a + " – " + b);
-        root.findViewById(R.id.cal_sacred).setVisibility(IslamicEvents.sacred(month) ? View.VISIBLE : View.GONE);
+        ((TextView) root.findViewById(R.id.cal_year)).setText(getString(R.string.d_date,
+                getString(R.string.home_hijri_year, Dates.hijriYear(mid)), a.equals(b) ? a : a + " – " + b));
         int[] now = Dates.hijriFields(new Date());
         boolean thisMonth = now[0] == year && now[1] == month;
         root.findViewById(R.id.cal_today).setVisibility(thisMonth ? View.INVISIBLE : View.VISIBLE);
@@ -169,16 +161,15 @@ public class IslamicCalendarFragment extends Fragment implements MainActivity.Na
         Calendar g = Calendar.getInstance();
         g.setTimeInMillis(selected);
         boolean friday = g.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY;
-        if (friday) addEvent(list, R.string.ev_jumuah, R.string.ev_jumuah_note, false);
-        for (IslamicEvents.Event e : ev) addEvent(list, e.name, e.note, e.kind == IslamicEvents.Kind.MAJOR);
+        if (friday) addEvent(list, R.string.ev_jumuah, R.string.ev_jumuah_note);
+        for (IslamicEvents.Event e : ev) addEvent(list, e.name, e.note);
         root.findViewById(R.id.cal_day_none).setVisibility(ev.isEmpty() && !friday ? View.VISIBLE : View.GONE);
     }
 
-    private void addEvent(@NonNull LinearLayout list, int name, int note, boolean major) {
+    private void addEvent(@NonNull LinearLayout list, int name, int note) {
         View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_cal_event, list, false);
         ((TextView) row.findViewById(R.id.ev_name)).setText(name);
         ((TextView) row.findViewById(R.id.ev_note)).setText(note);
-        row.findViewById(R.id.ev_dot).setBackgroundResource(major ? R.drawable.bg_k_dot_sun : R.drawable.bg_k_dot_green);
         list.addView(row);
     }
 
@@ -195,46 +186,19 @@ public class IslamicCalendarFragment extends Fragment implements MainActivity.Na
                         ? Dates.digits(13) + "–" + Dates.digits(15) : Dates.digits(d));
                 ((TextView) row.findViewById(R.id.mev_name)).setText(e.name);
                 ((TextView) row.findViewById(R.id.mev_greg)).setText(Dates.gregorianShort(new Date(day)));
-                row.findViewById(R.id.mev_dot).setBackgroundResource(
-                        e.kind == IslamicEvents.Kind.MAJOR ? R.drawable.bg_k_dot_sun : R.drawable.bg_k_dot_green);
+                ((TextView) row.findViewById(R.id.mev_day)).setTextColor(ContextCompat.getColor(requireContext(),
+                        e.kind == IslamicEvents.Kind.FAST ? R.color.d_accent : R.color.d_streak));
                 row.setOnClickListener(v -> {
                     Haptics.tick(requireContext());
                     selected = day;
                     grid.select(day);
                     bindDay();
-                    Fx.pop(root.findViewById(R.id.cal_day_card));
+                    ((NestedScrollView) root.findViewById(R.id.cal_scroll)).smoothScrollTo(0, 0);   // to where it shows
                 });
                 list.addView(row);
                 shown++;
             }
         }
         root.findViewById(R.id.cal_month_events_card).setVisibility(shown > 0 ? View.VISIBLE : View.GONE);
-    }
-
-    private void bindOffset() {
-        LinearLayout row = root.findViewById(R.id.cal_offset);
-        row.removeAllViews();
-        int cur = Dates.hijriOffset();
-        float dp = getResources().getDisplayMetrics().density;
-        for (int o = -2; o <= 2; o++) {
-            final int value = o;
-            TextView chip = new TextView(requireContext());
-            chip.setGravity(Gravity.CENTER);
-            chip.setTextAppearance(R.style.TextAppearance_K_LabelLg);
-            chip.setText(o == 0 ? "0" : (o > 0 ? "+" : "−") + Math.abs(o));
-            boolean on = o == cur;
-            chip.setBackgroundResource(on ? R.drawable.bg_k_nz_btn_primary : R.drawable.bg_k_nz_btn);
-            chip.setTextColor(ContextCompat.getColor(requireContext(), on ? R.color.nz_on_green : R.color.text_primary));
-            chip.setContentDescription(getString(R.string.cal_offset_cd, o));
-            chip.setOnClickListener(v -> {
-                Dates.setHijriOffset(requireContext(), value);
-                Haptics.click(requireContext());
-                bindOffset();
-                goToday();
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, (int) (40 * dp), 1f);
-            if (o > -2) lp.setMarginStart((int) (6 * dp));
-            row.addView(chip, lp);
-        }
     }
 }

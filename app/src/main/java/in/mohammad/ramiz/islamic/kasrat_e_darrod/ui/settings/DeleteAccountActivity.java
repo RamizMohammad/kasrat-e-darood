@@ -97,7 +97,7 @@ public class DeleteAccountActivity extends BaseActivity {
                     Motion.show(sent);
                     code.requestFocus();
                 } else {
-                    sendCode.setText(R.string.send_deletion_code);
+                    sendCode.setText(R.string.de_send);
                     showError(0, ApiErrors.messageFrom(r));
                 }
             }
@@ -106,7 +106,7 @@ public class DeleteAccountActivity extends BaseActivity {
             public void onFailure(@NonNull Call<dto.OkResponse> c, @NonNull Throwable t) {
                 if (isFinishing()) return;
                 sendCode.setEnabled(true);
-                sendCode.setText(R.string.send_deletion_code);
+                sendCode.setText(R.string.de_send);
                 showError(R.string.error_network, null);
             }
         });
@@ -154,7 +154,7 @@ public class DeleteAccountActivity extends BaseActivity {
 
     private void setDeleting(boolean on) {
         deleting = on;
-        confirm.setText(on ? R.string.deleting : R.string.confirm_delete);
+        confirm.setText(on ? R.string.deleting : R.string.st_delete);
         code.setEnabled(!on);
         sendCode.setEnabled(!on);
         updateConfirm();

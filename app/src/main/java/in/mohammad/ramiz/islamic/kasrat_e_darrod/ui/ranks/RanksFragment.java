@@ -26,7 +26,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Ranks tab (screen 26).
+ * Everyone on the app (screen 26; opened from Groups in a HostActivity).
  *
  * Global (P4): everyone's total for the week or all time, the podium and a row
  * per person, your own row pinned while it's off screen (see BoardPane).
@@ -86,7 +86,7 @@ public class RanksFragment extends Fragment implements MainActivity.NavSpaceAwar
     }
 
     private void openRecite() {
-        if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).openTab(MainActivity.TAB_RECITE);
+        startActivity(MainActivity.tab(requireContext(), MainActivity.TAB_TASBIH));
     }
 
     // ── Close the week (super members / admins) ────────────────────────────

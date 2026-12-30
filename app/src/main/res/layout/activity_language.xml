@@ -1,209 +1,182 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Language (first run only; no Stitch screen): styled with the kit, matching onboarding —
-     emblem disc, Fraunces headline, three elevated cards (chosen = teal-soft), teal pill. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- First time only: English, Hindi or Urdu. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
-    android:orientation="vertical"
-    android:paddingHorizontal="@dimen/k_page_margin">
-
-    <FrameLayout
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:layout_marginTop="40dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@string/app_name"
-                    android:src="@drawable/ic_k_logo" />
-            </FrameLayout>
-
-    <TextView
-        android:id="@+id/title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="@string/lang_title"
-        android:textAppearance="@style/TextAppearance.K.HeadlineLgMobile"
-        android:textColor="@color/text_primary" />
-
-    <TextView
-        android:id="@+id/title_all"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
-        android:text="@string/lang_all_title"
-        android:textAppearance="@style/TextAppearance.K.BodySm"
-        android:textColor="@color/text_muted" />
-
-    <LinearLayout
-        android:id="@+id/cards"
+    android:background="@color/d_ground"
+    android:orientation="vertical">
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/lang_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/space_lg"
         android:layout_weight="1"
-        android:orientation="vertical">
-
+        android:clipToPadding="false"
+        android:fillViewport="true">
         <LinearLayout
-            android:id="@+id/lang_en"
+            android:id="@+id/cards"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_12"
-            android:background="@drawable/bg_lang_card"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="72dp"
-            android:orientation="horizontal"
-            android:paddingHorizontal="20dp"
-            android:paddingVertical="@dimen/space_md"
-            android:stateListAnimator="@animator/press_scale">
-
-            <LinearLayout
-                android:layout_width="0dp"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/lang_en_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/lang_en"
-                    android:textAppearance="@style/TextAppearance.K.TitleMd"
-                    android:textColor="@color/text_primary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/lang_en_sub"
-                    android:textAppearance="@style/TextAppearance.K.BodySm"
-                    android:textColor="@color/text_muted" />
-            </LinearLayout>
-
-            <ImageView
-                android:id="@+id/lang_en_check"
-                android:layout_width="@dimen/icon_size"
-                android:layout_height="@dimen/icon_size"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_check"
-                android:visibility="invisible"
-                app:tint="@color/amber" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/lang_hi"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_12"
-            android:background="@drawable/bg_lang_card"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="72dp"
-            android:orientation="horizontal"
-            android:paddingHorizontal="20dp"
-            android:paddingVertical="@dimen/space_md"
-            android:stateListAnimator="@animator/press_scale">
-
-            <LinearLayout
-                android:layout_width="0dp"
+                android:accessibilityHeading="true"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="56dp"
+                android:text="@string/lang_title"
+                android:textAppearance="@style/TextAppearance.D.Display" />
+            <TextView
+                android:id="@+id/title_all"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/lang_hi_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/lang_hi"
-                    android:textAppearance="@style/TextAppearance.K.TitleMd"
-                    android:textColor="@color/text_primary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/lang_hi_sub"
-                    android:textAppearance="@style/TextAppearance.K.BodySm"
-                    android:textColor="@color/text_muted" />
-            </LinearLayout>
-
-            <ImageView
-                android:id="@+id/lang_hi_check"
-                android:layout_width="@dimen/icon_size"
-                android:layout_height="@dimen/icon_size"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_check"
-                android:visibility="invisible"
-                app:tint="@color/amber" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/lang_ur"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_12"
-            android:background="@drawable/bg_lang_card"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="72dp"
-            android:orientation="horizontal"
-            android:paddingHorizontal="20dp"
-            android:paddingVertical="@dimen/space_md"
-            android:stateListAnimator="@animator/press_scale">
-
+                android:paddingHorizontal="16dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="18dp"
+                android:text="@string/lang_sub"
+                android:textAppearance="@style/TextAppearance.D.Body"
+                android:textColor="@color/d_text2" />
             <LinearLayout
-                android:layout_width="0dp"
+                android:id="@+id/lang_en"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/lang_ur_name"
-                    android:layout_width="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_d_choice"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="88dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="12dp">
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/lang_ur"
-                    android:textAppearance="@style/TextAppearance.K.TitleMd"
-                    android:textColor="@color/text_primary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/lang_ur_sub"
-                    android:textAppearance="@style/TextAppearance.K.BodySm"
-                    android:textColor="@color/text_muted" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/lang_en_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/lang_en"
+                        android:textAppearance="@style/TextAppearance.D.Title" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/lang_en_sub"
+                        android:textAppearance="@style/TextAppearance.D.Small"
+                        android:textColor="@color/d_text2" />
+                </LinearLayout>
+                <ImageView
+                    android:id="@+id/lang_en_check"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="12dp"
+                    android:visibility="invisible"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_d_check"
+                    app:tint="@color/d_accent" />
             </LinearLayout>
-
-            <ImageView
-                android:id="@+id/lang_ur_check"
-                android:layout_width="@dimen/icon_size"
-                android:layout_height="@dimen/icon_size"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_check"
-                android:visibility="invisible"
-                app:tint="@color/amber" />
+            <LinearLayout
+                android:id="@+id/lang_hi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_d_choice"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="88dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="12dp">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/lang_hi_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/lang_hi"
+                        android:textAppearance="@style/TextAppearance.D.Title" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/lang_hi_sub"
+                        android:textAppearance="@style/TextAppearance.D.Small"
+                        android:textColor="@color/d_text2" />
+                </LinearLayout>
+                <ImageView
+                    android:id="@+id/lang_hi_check"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="12dp"
+                    android:visibility="invisible"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_d_check"
+                    app:tint="@color/d_accent" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/lang_ur"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_d_choice"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="88dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="12dp">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/lang_ur_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/lang_ur"
+                        android:textAppearance="@style/TextAppearance.D.Title" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/lang_ur_sub"
+                        android:textAppearance="@style/TextAppearance.D.Small"
+                        android:textColor="@color/d_text2" />
+                </LinearLayout>
+                <ImageView
+                    android:id="@+id/lang_ur_check"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="12dp"
+                    android:visibility="invisible"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_d_check"
+                    app:tint="@color/d_accent" />
+            </LinearLayout>
         </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:text="@string/lang_sub"
-            android:textAppearance="@style/TextAppearance.Kasrat.BodyMedium"
-            android:textColor="@color/text_secondary" />
-    </LinearLayout>
-
+    </androidx.core.widget.NestedScrollView>
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_continue"
-        style="@style/Widget.K.Button.Hero"
+        style="@style/Widget.D.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="40dp"
-        android:enabled="false"
-        android:text="@string/action_continue" />
+        android:text="@string/action_continue"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
+        android:enabled="false" />
 </LinearLayout>

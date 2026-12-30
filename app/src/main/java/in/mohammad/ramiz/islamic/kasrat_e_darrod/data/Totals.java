@@ -6,6 +6,9 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -24,16 +27,37 @@ public final class Totals {
     public interface Listener { void onTotals(@NonNull Snapshot s); }
 
     public static final class Snapshot {
-        public final long today, week, lifetime, streak;
+        public final long week, lifetime;
+        private final long today, streak;
+        /** The day these numbers are from. */
+        private final LocalDate day;
         /** This week's community (Global circle) total. */
         public final long groupWeek;
 
         public Snapshot(long today, long week, long lifetime, long streak, long groupWeek) {
+            this(today, week, lifetime, streak, groupWeek, LocalDate.now());
+        }
+
+        Snapshot(long today, long week, long lifetime, long streak, long groupWeek, @NonNull LocalDate day) {
             this.today = today;
             this.week = week;
             this.lifetime = lifetime;
             this.streak = streak;
             this.groupWeek = groupWeek;
+            this.day = day;
+        }
+
+        /** Today's count: a saved copy from yesterday says nothing about today. */
+        public long today() { return day.equals(LocalDate.now()) ? today : 0; }
+
+        /**
+         * Days in a row, with what was counted here and not sent yet ({@code waitingToday}).
+         * 0 when the copy is too old to know.
+         */
+        public long streak(long waitingToday) {
+            LocalDate now = LocalDate.now();
+            if (day.isBefore(now.minusDays(1))) return waitingToday > 0 ? 1 : 0;
+            return waitingToday > 0 && today() == 0 ? streak + 1 : streak;
         }
     }
 
@@ -61,7 +85,13 @@ public final class Totals {
 
     /** From the dashboard. */
     public static void publish(@NonNull dto.DashboardResponse d) {
-        publish(new Snapshot(d.todayTotal, d.weeklyTotal, d.lifetimeTotal, d.streak, d.groupTotal));
+        publish(d, System.currentTimeMillis());
+    }
+
+    /** From a saved dashboard, with the moment it was saved. */
+    public static void publish(@NonNull dto.DashboardResponse d, long savedAt) {
+        publish(new Snapshot(d.todayTotal, d.weeklyTotal, d.lifetimeTotal, d.streak, d.groupTotal,
+                Instant.ofEpochMilli(savedAt).atZone(ZoneId.systemDefault()).toLocalDate()));
     }
 
     /** From a log, bulk log, tasbih or undo: the server sends the new streak too. */

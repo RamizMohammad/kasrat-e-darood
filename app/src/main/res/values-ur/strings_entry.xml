@@ -11,8 +11,8 @@
     <string name="tab_ranks">درجے</string>
     <string name="tab_me">میں</string>
     <string name="groups_soon_tag">جلد آ رہا ہے</string>
-    <string name="groups_soon_title">حلقے آ رہے ہیں۔</string>
-    <string name="groups_soon_body">حلقہ بنائیں، اپنے گھر والوں یا مسجد کو بلائیں، ہفتے کا ہدف رکھیں اور مل کر پڑھیں۔ یہ اگلی اپڈیٹ میں آئے گا۔</string>
+    <string name="groups_soon_title">گروپ آ رہے ہیں۔</string>
+    <string name="groups_soon_body">گروپ بنائیں، اپنے گھر والوں یا مسجد کو بلائیں، ہفتے کا ہدف رکھیں اور مل کر پڑھیں۔ یہ اگلی اپڈیٹ میں آئے گا۔</string>
     <string name="ranks_board">بورڈ</string>
     <string name="ranks_stats">اعداد و شمار</string>
     <string name="lang_title">اپنی زبان منتخب کریں</string>
@@ -20,7 +20,7 @@
     <string name="login_tag">السلام علیکم</string>
     <string name="login_title">ہر درود</string>
     <string name="login_title_accent">شمار ہوتا ہے۔</string>
-    <string name="login_sub">اپنی تلاوت درج کرنے اور اپنے حلقے کے ساتھ پڑھنے کے لیے سائن اِن کریں۔</string>
+    <string name="login_sub">اپنی تلاوت درج کرنے اور اپنے گروپ کے ساتھ پڑھنے کے لیے سائن اِن کریں۔</string>
     <string name="hint_email_address">ای میل پتہ</string>
     <string name="hint_password_entry">پاس ورڈ</string>
     <string name="login_forgot">پاس ورڈ بھول گئے؟</string>
@@ -31,8 +31,8 @@
     <string name="login_new_here">نئے ہیں؟</string>
     <string name="login_create">اکاؤنٹ بنائیں</string>
     <string name="reg_tag">نیا اکاؤنٹ</string>
-    <string name="reg_title">حلقے میں</string>
-    <string name="reg_title_accent">شامل ہوں۔</string>
+    <string name="reg_title">اپنا اکاؤنٹ</string>
+    <string name="reg_title_accent">بنائیں۔</string>
     <string name="reg_sub">آپ کا نام لیڈر بورڈ پر دکھتا ہے۔ آپ اسے کبھی بھی چھپا سکتے ہیں۔</string>
     <string name="hint_name">آپ کا نام</string>
     <string name="hint_new_password">پاس ورڈ (8+ حروف)</string>
@@ -44,7 +44,7 @@
     <string name="reg_creating">اکاؤنٹ بن رہا ہے…</string>
     <string name="reg_have_account">پہلے سے اکاؤنٹ ہے؟</string>
     <string name="reg_sign_in">سائن اِن کریں</string>
-    <string name="fp_step">مرحلہ %1$d از 3</string>
+    <string name="fp_step">3 میں سے مرحلہ %1$d</string>
     <string name="fp_title_1">پاس ورڈ ری سیٹ کریں</string>
     <string name="fp_sub_1">ہم آپ کو 6 ہندسوں کا کوڈ ای میل کریں گے۔</string>
     <string name="fp_send">کوڈ بھیجیں</string>
@@ -62,7 +62,7 @@
     <string name="err_password_required">اپنا پاس ورڈ درج کریں۔</string>
     <string name="err_name">اپنا نام درج کریں۔</string>
     <string name="err_password_short">کم از کم 8 حروف رکھیں۔</string>
-    <string name="err_network">سرور سے رابطہ نہیں ہو رہا۔ انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔</string>
+    <string name="err_network">انٹرنیٹ نہیں ہے، یا ہمارا سرور مصروف ہے۔ دوبارہ کوشش کریں۔</string>
     <string name="err_google">Google سائن اِن نہیں ہوا۔ براہ کرم دوبارہ کوشش کریں۔</string>
     <string name="err_wrong_password">ای میل یا پاس ورڈ غلط ہے۔</string>
     <string name="err_email_taken">اس ای میل سے پہلے ہی اکاؤنٹ بنا ہوا ہے۔</string>
@@ -82,11 +82,11 @@
     <string name="onb_2_tag">تسبیح کاؤنٹر</string>
     <string name="onb_2_title">گنتی کبھی نہ بھولیں</string>
     <string name="onb_2_body">کہیں بھی ٹیپ کریں، ہلکی تھرتھراہٹ کے ساتھ، اور ہر نشست سیکنڈوں میں درج کریں۔</string>
-    <string name="onb_3_tag">خاندانی حلقے</string>
+    <string name="onb_3_tag">خاندانی گروپ</string>
     <string name="onb_3_title">مل کر پڑھیں</string>
-    <string name="onb_3_body">نجی خاندانی حلقوں میں شامل ہوں، مشترکہ ہفتہ وار اہداف اور نرم حوصلہ افزائی کے ساتھ۔</string>
+    <string name="onb_3_body">نجی خاندانی گروپوں میں شامل ہوں، مشترکہ ہفتہ وار اہداف اور نرم حوصلہ افزائی کے ساتھ۔</string>
     <string name="onb_saving">آپ کا اوتار محفوظ ہو رہا ہے…</string>
-    <string name="onb_avatar_failed">اوتار محفوظ نہیں ہوا۔ آپ اسے بعد میں \"میں\" سے بدل سکتے ہیں۔</string>
+    <string name="onb_avatar_failed">آپ کی تصویر محفوظ نہیں ہوئی۔ دوبارہ کوشش کریں۔</string>
     <string name="onb_1_ref">الاحزاب 33:56</string>
     <string name="onb_1_trans">”بے شک اللہ اور اس کے فرشتے نبی پر درود بھیجتے ہیں۔“</string>
     <string name="onb_2_ref">صحیح مسلم</string>

@@ -118,10 +118,10 @@
         <item name="android:windowExitAnimation">@anim/popup_out</item>
     </style>
 
-    <!-- Splash (Android 12+ SplashScreen API): the app mark, no tile behind it, on the night
-         colour SplashActivity's animated scene starts from, so the hand-over is seamless. -->
+    <!-- Splash (Android 12+ SplashScreen API): the app mark, no tile behind it, on the teal
+         SplashActivity's animated scene starts from, so the hand-over is seamless. -->
     <style name="Theme.Kasrat.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/splash_night</item>
+        <item name="windowSplashScreenBackground">@color/splash_ground</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_k_fg</item>
         <item name="postSplashScreenTheme">@style/Theme.Kasrat</item>
     </style>

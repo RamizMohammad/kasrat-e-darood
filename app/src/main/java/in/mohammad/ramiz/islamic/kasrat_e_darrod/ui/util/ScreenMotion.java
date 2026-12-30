@@ -12,8 +12,10 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.LoginActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.SplashActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.GoalActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.LanguageActivity;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.OnboardingActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.RulesActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.WelcomeActivity;
 
 /**
  * Screen-to-screen motion for every activity, set up once in NoorApp:
@@ -39,7 +41,8 @@ public final class ScreenMotion implements Application.ActivityLifecycleCallback
     /** Entry points of a flow: arriving at them fades instead of sliding. */
     private static boolean isFlowRoot(@NonNull Activity a) {
         return a instanceof MainActivity || a instanceof LoginActivity
-                || a instanceof OnboardingActivity || a instanceof LanguageActivity;
+                || a instanceof LanguageActivity || a instanceof WelcomeActivity
+                || a instanceof RulesActivity || a instanceof GoalActivity;
     }
 
     // Double-tap guard: the same screen with the same extras, opened twice

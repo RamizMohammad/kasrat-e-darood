@@ -13,8 +13,8 @@
     <string name="cart_bar_log">Log</string>
     <string name="cart_ready">Ready to log</string>
     <plurals name="cart_counts_toward">
-        <item quantity="one">Counts toward your circle</item>
-        <item quantity="other">Counts toward all %d of your circles</item>
+        <item quantity="one">Counts toward your group</item>
+        <item quantity="other">Counts toward all %d of your groups</item>
     </plurals>
     <string name="cart_log_n">Log %s darood</string>
     <string name="cart_undo_note">You can undo within 5 minutes</string>
@@ -28,7 +28,7 @@
     <string name="list_and">%1$s &amp; %2$s</string>
     <string name="cart_done_k">Done</string>
     <string name="detail_stat_total">Your total</string>
-    <string name="detail_stat_recent">Last 100 logs</string>
+    <string name="detail_stat_recent">In your last 100 counts</string>
     <string name="detail_stat_week">This week</string>
     <string name="detail_stat_best">Best day</string>
     <string name="detail_source">Source</string>

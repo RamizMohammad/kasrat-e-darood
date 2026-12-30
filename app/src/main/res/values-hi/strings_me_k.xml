@@ -9,7 +9,7 @@
     <string name="me_k_lifetime">अब तक</string>
     <string name="me_k_this_week">इस हफ़्ते</string>
     <string name="me_k_best_streak">सबसे लंबा सिलसिला</string>
-    <string name="me_k_circles">सर्कल</string>
+    <string name="me_k_circles">ग्रुप</string>
     <string name="me_k_last_12">पिछले 12 हफ़्ते</string>
     <string name="me_k_less">कम</string>
     <string name="me_k_more">ज़्यादा</string>
@@ -17,10 +17,10 @@
     <string name="me_k_reports">साप्ताहिक रिपोर्ट</string>
     <string name="me_k_notifications">सूचनाएं</string>
     <string name="me_k_settings">सेटिंग्स</string>
-    <string name="me_k_day_done">%1$s, दर्ज</string>
+    <string name="me_k_day_done">%1$s, पढ़ा</string>
     <string name="me_k_day_today">%1$s, आज</string>
-    <string name="me_k_day_today_done">%1$s, आज, दर्ज</string>
-    <string name="me_k_day_missed">%1$s, कुछ दर्ज नहीं</string>
+    <string name="me_k_day_today_done">%1$s, आज, पढ़ लिया</string>
+    <string name="me_k_day_missed">%1$s, कुछ नहीं पढ़ा</string>
     <string name="me_k_day_upcoming">%1$s, आने वाला</string>
     <string name="history_prev_month">पिछला महीना</string>
     <string name="history_next_month">अगला महीना</string>
@@ -29,7 +29,7 @@
     <string name="history_day_total">%1$s दरूद</string>
     <string name="history_after">%1$s के बाद</string>
     <string name="history_before">%1$s से पहले</string>
-    <string name="history_month_empty">%1$s में कुछ दर्ज नहीं</string>
+    <string name="history_month_empty">%1$s में कुछ नहीं पढ़ा</string>
     <string name="history_month_empty_hint">दूसरा महीना देखने के लिए तीर इस्तेमाल करें।</string>
     <plurals name="me_k_days">
         <item quantity="one">%d दिन</item>

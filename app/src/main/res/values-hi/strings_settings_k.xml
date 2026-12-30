@@ -38,5 +38,5 @@
     <string name="notif_k_earlier">पहले</string>
     <string name="notif_k_unread">अनपढ़ा</string>
     <string name="notif_k_empty_title">सब देख लिया</string>
-    <string name="notif_k_empty_hint">रिपोर्ट, रिमाइंडर और सर्कल की ख़बरें यहां दिखेंगी।</string>
+    <string name="notif_k_empty_hint">रिपोर्ट, रिमाइंडर और ग्रुप की ख़बरें यहां दिखेंगी।</string>
 </resources>

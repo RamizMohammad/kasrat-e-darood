@@ -121,6 +121,8 @@ public final class dto {
         @SerializedName("best_streak") public int bestStreak;
         /** When the account was made (Me: "Member since Mar 2025"); may be absent. */
         @SerializedName("created_at") public String createdAt;
+        /** The rules this account agreed to (data/Rules); 0 also from servers before app 3.2. */
+        @SerializedName("rules_version") public int rulesVersion;
         /** Only on your own profile (GET/PATCH /users/me). */
         public Preferences preferences;
     }
@@ -133,6 +135,17 @@ public final class dto {
         @SerializedName("prayer_school") public int prayerSchool = 1;
         public Reminders reminders = new Reminders();
         public Notify notify = new Notify();
+        /** These three are null until a phone sets them, and from servers before app 3.2. */
+        public Ramadan ramadan;
+        @SerializedName("hijri_offset") public Integer hijriOffset;
+        @SerializedName("prayer_reminders") public List<Integer> prayerReminders;   // 0 Fajr … 4 Isha
+    }
+
+    public static class Ramadan {
+        public int target;
+        public boolean sehri;
+        @SerializedName("sehri_before") public int sehriBefore = 45;
+        public boolean iftar;
     }
 
     public static class Reminders {
@@ -222,6 +235,44 @@ public final class dto {
         }
     }
 
+    /** One count kept on the phone (data/offline). recited_at is ISO 8601, UTC. */
+    public static class SyncItem {
+        @SerializedName("client_uuid") public String clientUuid;
+        @SerializedName("recitation_id") public String recitationId;
+        public int count;
+        @SerializedName("recited_at") public String recitedAt;
+        /** Recited for this shared khatm; null = just for myself. */
+        @SerializedName("khatm_code") public String khatm;
+        public SyncItem(String clientUuid, String recitationId, int count, String recitedAt, String khatm) {
+            this.clientUuid = clientUuid;
+            this.recitationId = recitationId;
+            this.count = count;
+            this.recitedAt = recitedAt;
+            this.khatm = khatm;
+        }
+    }
+
+    public static class SyncRequest {
+        public List<SyncItem> items;
+        public SyncRequest(List<SyncItem> items) { this.items = items; }
+    }
+
+    public static class SyncResult {
+        public List<SyncItemResult> results;
+        public Totals totals;
+    }
+
+    public static class SyncItemResult {
+        @SerializedName("client_uuid") public String clientUuid;
+        /** "saved", "duplicate" (counted before) or "rejected" (never will count). */
+        public String status;
+        @SerializedName("submission_id") public String submissionId;
+        public String code;
+        public String message;
+        /** "added" or "not_added" (the khatm is over); null when none was named. */
+        public String khatm;
+    }
+
     /** Bulk submission. group_id omitted => server uses the community group. */
     public static class BulkSubmitRequest {
         public List<BulkItem> items;
@@ -257,6 +308,7 @@ public final class dto {
         @SerializedName("created_at") public String createdAt;
         /** Set by the app for rows that come from the inbox. */
         public transient boolean personal;
+        /** What it is about: a group's id, or a khatm's code for "khatm.…" rows. */
         public transient String groupId;
 
         public int reaction(String key) {
@@ -500,6 +552,81 @@ public final class dto {
         @SerializedName("weekly_goal") public Long weeklyGoal;
         @SerializedName("member_count") public int memberCount;
         public String role;
+    }
+
+    /** A shared khatm: one target that many people fill together, by link. */
+    public static class Khatm {
+        public String id;
+        public String code;
+        public String link;
+        public String title;
+        public String note;
+        @SerializedName("recitation_id") public String recitationId;
+        @SerializedName("recitation_name") public String recitationName;
+        @SerializedName("urdu_name") public String urduName;
+        public long target;
+        public long total;
+        @SerializedName("my_total") public long myTotal;
+        public int people;
+        @SerializedName("ends_on") public String endsOn;          // 2027-01-06, the last day in India
+        public String state;                                      // open | ended | closed
+        public boolean guests;                                    // the web page takes counts
+        @SerializedName("group_id") public String groupId;
+        @SerializedName("owner_name") public String ownerName;
+        @SerializedName("is_owner") public boolean isOwner;
+        @SerializedName("completed_at") public String completedAt;
+
+        public boolean isOpen() { return "open".equals(state); }
+    }
+
+    public static class KhatmDetail extends Khatm {
+        public List<KhatmPerson> who;
+    }
+
+    public static class KhatmPerson {
+        @SerializedName("entry_id") public String entryId;
+        public String name;
+        public long total;
+        @SerializedName("is_me") public boolean isMe;
+        public boolean guest;                                     // added on the web page
+    }
+
+    /** kind: group | khatm. */
+    public static class HideRequest {
+        public String kind;
+        @SerializedName("target_id") public String targetId;
+        public HideRequest(String kind, String targetId) {
+            this.kind = kind;
+            this.targetId = targetId;
+        }
+    }
+
+    public static class HiddenIds {
+        public List<String> ids;
+    }
+
+    public static class ReportRequest extends HideRequest {
+        public String reason;                                     // rude | misleading | spam | other
+        public String note;
+        public ReportRequest(String kind, String targetId, String reason, String note) {
+            super(kind, targetId);
+            this.reason = reason;
+            this.note = note;
+        }
+    }
+
+    /** What was reported about one group, khatm or person (super admins). */
+    public static class ReportedItem {
+        public String kind;
+        @SerializedName("target_id") public String targetId;
+        public String name;
+        public String description;
+        @SerializedName("owner_name") public String ownerName;
+        public String link;
+        public int people;
+        public java.util.Map<String, Integer> reasons;
+        public List<String> notes;
+        public boolean hidden;
     }
 
     public static class JoinResult {

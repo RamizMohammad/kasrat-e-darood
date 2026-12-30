@@ -1,6 +1,7 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.notifications;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.format.DateUtils;
 import android.view.LayoutInflater;
@@ -9,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -43,10 +45,8 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Phase 7c · Notifications (Stitch notifications_teal). Your notifications and closed weeks
- * (GET /notifications?category=notifications and =considerations), newest first, in Today and
- * Earlier. Read state lives on the phone: anything newer than the last one you saw has the teal
- * dot until you tap "Mark all read" or leave the screen. A closed week opens its report.
+ * What is new for you and your closed weeks, newest first, in Today and Earlier. What was read is
+ * kept on the phone: anything newer has an orange dot until "Mark as read", or until you leave.
  */
 public class NotificationsActivity extends BaseActivity {
 
@@ -69,7 +69,7 @@ public class NotificationsActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
-        EdgeInsets.padTop(findViewById(R.id.notif_header));
+        EdgeInsets.padSystemBars(findViewById(R.id.root), false);
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         app = new AppPrefs(this);
         seen = when(app.notificationsSeen());
@@ -77,10 +77,9 @@ public class NotificationsActivity extends BaseActivity {
         list = findViewById(R.id.notif_list);
         list.setLayoutManager(new LinearLayoutManager(this));
         list.setAdapter(adapter);
-        EdgeInsets.padBottom(list, false);
         refresh = findViewById(R.id.notif_refresh);
-        refresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.amber));
-        refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(this, R.color.surface_lowest));
+        refresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.d_accent));
+        refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(this, R.color.d_fill));
         refresh.setOnRefreshListener(() -> load(false));
         skeleton = findViewById(R.id.notif_skeleton);
         state = findViewById(R.id.notif_state);
@@ -198,11 +197,12 @@ public class NotificationsActivity extends BaseActivity {
         a.type = i.type;
         String body = i.body == null ? "" : i.body;
         // "Ali asked to join" doesn't say where; the title is the circle's name.
-        a.text = "group.request".equals(i.type) && i.title != null ? i.title + ": " + body : body;
+        a.text = i.title != null && ("group.request".equals(i.type) || "khatm.completed".equals(i.type)) ? i.title + ": " + body : body;
         a.createdAt = i.createdAt;
         a.personal = true;
-        if (i.data != null && i.data.has("group_id") && i.data.get("group_id").isJsonPrimitive()) {
-            a.groupId = i.data.get("group_id").getAsString();
+        String key = in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.PendingOpen.idKey(i.type);
+        if (i.data != null && i.data.has(key) && i.data.get(key).isJsonPrimitive()) {
+            a.groupId = i.data.get(key).getAsString();
         }
         return a;
     }
@@ -247,22 +247,21 @@ public class NotificationsActivity extends BaseActivity {
         TextView title = findViewById(R.id.notif_state_title);
         TextView hint = findViewById(R.id.notif_state_hint);
         View action = findViewById(R.id.notif_state_action);
-        title.setText(failed ? R.string.notif_error_title : R.string.notif_k_empty_title);
-        hint.setText(failed ? R.string.notif_error_hint : R.string.notif_k_empty_hint);
+        title.setText(failed ? R.string.notif_error_title : R.string.n_empty);
+        hint.setText(failed ? R.string.notif_error_hint : R.string.n_empty_sub);
         action.setVisibility(failed ? View.VISIBLE : View.GONE);
     }
 
     // ── Rows ────────────────────────────────────────────────────────────────
 
-    /** Icon and disc for a notification type (Stitch: teal-soft, gold-soft for milestones). */
+    /** The picture for a kind of news, and the pair of colours it is drawn in. */
     private static final class Look {
         @DrawableRes final int icon;
-        final boolean gold;
-        final int tint;
+        @ColorRes final int ground, tint;
 
-        Look(@DrawableRes int icon, boolean gold, int tint) {
+        Look(@DrawableRes int icon, @ColorRes int ground, @ColorRes int tint) {
             this.icon = icon;
-            this.gold = gold;
+            this.ground = ground;
             this.tint = tint;
         }
     }
@@ -270,16 +269,13 @@ public class NotificationsActivity extends BaseActivity {
     @NonNull
     private static Look look(@Nullable String type) {
         String t = type == null ? "" : type;
-        if (t.startsWith("week.")) return new Look(R.drawable.ic_ph_certificate, false, R.color.on_secondary_container);
-        if (t.contains("rank")) return new Look(R.drawable.ic_ph_trend_up, false, R.color.amber);
-        if (t.contains("goal")) return new Look(R.drawable.ic_ph_trophy, true, R.color.text_primary);
-        if (t.contains("streak") || t.contains("achievement") || t.contains("milestone"))
-            return new Look(R.drawable.ic_ph_sparkle, true, R.color.text_primary);
-        if (t.equals("group.role")) return new Look(R.drawable.ic_ph_crown, true, R.color.text_primary);
-        if (t.contains("join") || t.contains("member") || t.contains("request")) return new Look(R.drawable.ic_ph_user_plus, false, R.color.amber);
-        if (t.contains("reminder")) return new Look(R.drawable.ic_ph_moon, false, R.color.on_secondary_container);
-        if (t.contains("announcement")) return new Look(R.drawable.ic_ph_quotes, false, R.color.amber);
-        return new Look(R.drawable.ic_ph_bell, false, R.color.amber);
+        if (t.startsWith("week.")) return new Look(R.drawable.ic_d_report, R.color.d_tile_reminders, R.color.d_tile_reminders_icon);
+        if (t.contains("goal") || t.startsWith("khatm.") || t.contains("milestone") || t.contains("achievement"))
+            return new Look(R.drawable.ic_d_check, R.color.d_tile_qibla, R.color.d_tile_qibla_icon);
+        if (t.contains("streak")) return new Look(R.drawable.ic_d_flame, R.color.d_tile_qibla, R.color.d_tile_qibla_icon);
+        if (t.contains("rank")) return new Look(R.drawable.ic_d_ranks, R.color.d_tile_groups, R.color.d_tile_groups_icon);
+        if (t.startsWith("group.") || t.contains("member")) return new Look(R.drawable.ic_d_groups, R.color.d_tile_groups, R.color.d_tile_groups_icon);
+        return new Look(R.drawable.ic_d_bell, R.color.d_tile_reminders, R.color.d_tile_reminders_icon);
     }
 
     /** Today: "18 min ago"; yesterday: "Yesterday · 4:10 PM"; earlier: "22 Nov". */
@@ -319,29 +315,30 @@ public class NotificationsActivity extends BaseActivity {
             View v = h.itemView;
             if (getItemViewType(position) == HEAD) {
                 ((TextView) v).setText((String) rows.get(position));
-                v.setPadding(v.getPaddingLeft(), position == 0 ? dp(8) : dp(24), v.getPaddingRight(), v.getPaddingBottom());
+                v.setPadding(v.getPaddingLeft(), position == 0 ? dp(12) : dp(24), v.getPaddingRight(), v.getPaddingBottom());
                 return;
             }
             dto.ActivityDto a = (dto.ActivityDto) rows.get(position);
-            boolean firstInGroup = position > 0 && rows.get(position - 1) instanceof String;
-            v.setBackgroundResource(firstInGroup ? R.drawable.bg_k_line_both : R.drawable.bg_k_line_bottom);
+            boolean last = position == rows.size() - 1 || rows.get(position + 1) instanceof String;
+            v.findViewById(R.id.nt_line).setVisibility(last ? View.INVISIBLE : View.VISIBLE);
             Look l = look(a.type);
-            v.findViewById(R.id.nt_disc).setBackgroundResource(l.gold ? R.drawable.bg_k_notif_disc_gold : R.drawable.bg_k_notif_disc_teal);
+            v.findViewById(R.id.nt_disc).setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(v.getContext(), l.ground)));
             ImageView icon = v.findViewById(R.id.nt_icon);
             icon.setImageResource(l.icon);
-            icon.setImageTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(v.getContext(), l.tint)));
+            icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(v.getContext(), l.tint)));
             ((TextView) v.findViewById(R.id.nt_text)).setText(a.text);
             ((TextView) v.findViewById(R.id.nt_time)).setText(timeLabel(a.createdAt));
             boolean isUnread = unread(a);
             v.findViewById(R.id.nt_dot).setVisibility(isUnread ? View.VISIBLE : View.INVISIBLE);
-            v.setContentDescription((isUnread ? getString(R.string.notif_k_unread) + ". " : "") + a.text
+            View row = v.findViewById(R.id.nt_row);
+            row.setContentDescription((isUnread ? getString(R.string.n_new) + ". " : "") + a.text
                     + ". " + timeLabel(a.createdAt));
             boolean week = a.type != null && a.type.startsWith("week.");
             Intent open = week ? new Intent(NotificationsActivity.this, WeekReportActivity.class)
                     : a.personal ? in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.PendingOpen.forPush(
                             NotificationsActivity.this, a.type, a.groupId) : null;
-            v.setOnClickListener(open != null ? x -> startActivity(open) : null);
-            v.setClickable(open != null);          // after the listener: setting one makes a view clickable
+            row.setOnClickListener(open != null ? x -> startActivity(open) : null);
+            row.setClickable(open != null);          // after the listener: setting one makes a view clickable
         }
     }
 

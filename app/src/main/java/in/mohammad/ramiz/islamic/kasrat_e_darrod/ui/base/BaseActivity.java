@@ -1,9 +1,11 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -12,6 +14,8 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.SessionEnd;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.LoginActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.TextSize;
 
 /**
  * Every v3 screen extends this: edge-to-edge bars, the screen transitions
@@ -20,6 +24,13 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
 public abstract class BaseActivity extends AppCompatActivity {
 
     private final Runnable sessionEnded = this::leaveIfSignedOut;
+    private int textSize;
+
+    @Override
+    protected void attachBaseContext(@NonNull Context base) {
+        textSize = new AppPrefs(base).textSize();
+        super.attachBaseContext(TextSize.wrap(base));
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -30,6 +41,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (textSize != new AppPrefs(this).textSize()) recreate();      // changed in Settings, above this screen
         SessionEnd.listen(sessionEnded);
         leaveIfSignedOut();              // it may have ended while the app was in the background
     }

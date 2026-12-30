@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer times, Qibla, Ramadan, my city, the widget. Plain words only. -->
+<resources>
+    <string name="p_left_hm">%1$d گھنٹہ %2$d منٹ</string>
+    <string name="p_left_m">%1$d منٹ</string>
+    <string name="p_in">%1$s میں</string>
+    <string name="p_next">اگلی نماز</string>
+    <string name="p_next_in">اگلی نماز %1$s میں</string>
+    <string name="p_iftar">افطار</string>
+    <string name="p_iftar_in">افطار %1$s میں</string>
+    <string name="p_sehri_ends">سحری ختم</string>
+    <string name="p_sehri_in">سحری %1$s میں ختم</string>
+    <string name="p_today">آج</string>
+    <string name="p_tomorrow">کل</string>
+    <string name="p_reminder">یاد دہانی</string>
+    <string name="p_on">آن</string>
+    <string name="p_off">آف</string>
+    <string name="p_bell_cd">%1$s کی یاد دہانی: %2$s</string>
+    <string name="p_bell_done">ہم %1$s کے 15 منٹ بعد یاد دلائیں گے۔</string>
+    <string name="p_sunrise">فجر کا وقت سورج نکلنے پر ختم ہوتا ہے، %1$s۔</string>
+    <string name="p_your_place">آپ کی جگہ</string>
+    <string name="p_city_cd">%1$s۔ شہر بدلنے کے لیے دبائیں۔</string>
+    <string name="p_find_direction">سمت دیکھیں</string>
+    <string name="p_loading">نماز کے اوقات لا رہے ہیں…</string>
+    <string name="p_failed_title">نماز کے اوقات ابھی نہیں آئے</string>
+    <string name="p_failed_body">ایک بار انٹرنیٹ سے جڑیں۔ پھر پورا مہینہ انٹرنیٹ کے بغیر چلیں گے۔</string>
+    <string name="p_ask_title">اپنی نماز کے اوقات دیکھیں</string>
+    <string name="p_ask_body">آپ کا مقام صرف نماز کے اوقات اور قبلہ کی سمت کے لیے ہے۔</string>
+    <string name="p_use_location">میرا مقام استعمال کریں</string>
+    <string name="p_choose_city">میں خود شہر چنوں گا</string>
+    <string name="p_ramadan">رمضان</string>
+    <string name="p_city_title">میرا شہر</string>
+    <string name="p_city_search">اپنا شہر تلاش کریں</string>
+    <string name="p_city_big">بڑے شہر</string>
+    <string name="p_city_none">شہر نہیں ملا</string>
+    <string name="p_city_none_sub">دوسرے ہجے لکھیں، یا قریب کا بڑا شہر۔</string>
+    <string name="p_no_fix">آپ کی جگہ نہیں ملی۔ فون میں لوکیشن آن کریں، یا نیچے اپنا شہر چنیں۔</string>
+    <string name="p_finding">آپ کا شہر تلاش کر رہے ہیں…</string>
+    <string name="p_geonames">شہروں کی فہرست: GeoNames, CC BY 4.0</string>
+    <string name="q_little_right">تھوڑا دائیں مڑیں</string>
+    <string name="q_little_left">تھوڑا بائیں مڑیں</string>
+    <string name="q_right">دائیں مڑیں</string>
+    <string name="q_left">بائیں مڑیں</string>
+    <string name="q_around">پیچھے مڑیں</string>
+    <string name="q_facing">آپ کا رخ قبلے کی طرف ہے</string>
+    <string name="q_stop">جب تیر سیدھا اوپر ہو، تب رک جائیں۔</string>
+    <string name="q_there">نماز کی سمت یہی ہے۔</string>
+    <string name="q_hold">فون کو ہاتھ میں سیدھا لٹا کر رکھیں، جیسے پلیٹ۔</string>
+    <string name="q_calibrate">کمپاس کو یقین نہیں ہے۔ فون کو 8 کی شکل میں گھمائیں۔</string>
+    <string name="q_no_compass">اس فون میں کمپاس نہیں ہے</string>
+    <string name="q_from_north">قبلہ %1$s کی طرف ہے، شمال سے %2$d°۔</string>
+    <string name="q_need_city">آپ کہاں ہیں؟</string>
+    <string name="q_need_city_sub">ایک بار اپنا شہر چنیں۔ پھر تیر قبلہ دکھائے گا۔</string>
+    <string name="r_at">%1$s پر</string>
+    <string name="r_sehri_was">سحری ختم %1$s</string>
+    <string name="r_iftar_is">افطار %1$s</string>
+    <string name="r_sehri_sub">%1$d منٹ پہلے یاد دلائیں</string>
+    <string name="r_iftar_sub">مغرب پر یاد دلائیں</string>
+    <string name="r_day_of">%2$d میں سے دن %1$d</string>
+    <string name="r_last_ten">آخری دس راتیں %1$s سے</string>
+    <string name="r_tonight">آج %1$dویں رات ہے</string>
+    <string name="r_target">رمضان میں میرا درود ہدف</string>
+    <string name="r_target_day">روزانہ %1$s</string>
+    <string name="r_target_same">باقی دنوں جیسا</string>
+    <string name="r_moon">کیا یہاں رمضان کسی اور دن شروع ہوا؟</string>
+    <string name="r_moon_before">کیا یہاں رمضان کسی اور دن شروع ہوگا؟</string>
+    <string name="r_earlier">ایک دن پہلے</string>
+    <string name="r_same">اسی دن</string>
+    <string name="r_later">ایک دن بعد</string>
+    <string name="r_starts">رمضان شروع ہوگا</string>
+    <string name="r_starts_on">%1$s کو</string>
+    <string name="r_over">افطار ہو گیا</string>
+    <string name="r_over_sub">اگر آج چاند نظر آیا تو کل عید ہے۔</string>
+    <string name="r_note">یہ اوقات حساب سے نکالے گئے ہیں۔ اگر آپ کی مسجد کا وقت مختلف ہے تو مسجد کا وقت مانیں۔</string>
+    <string name="r_need_city">سحری اور افطار کے اوقات دیکھنے کے لیے اپنا شہر چنیں۔</string>
+    <string name="r_need_net">سحری اور افطار کے اوقات کے لیے ایک بار انٹرنیٹ سے جڑیں۔</string>
+    <string name="r_first_later">پہلے دن کے سحری اور افطار کے اوقات چند ہفتے پہلے یہاں آ جائیں گے۔</string>
+    <string name="r_before_title">کب یاد دلائیں؟</string>
+    <string name="r_before_sub">سحری ختم ہونے سے کتنا پہلے</string>
+    <string name="r_minutes">%1$d منٹ</string>
+    <string name="r_exact_title">سحری اور افطار کی یاد دہانی ٹھیک وقت پر آئے؟</string>
+    <string name="r_exact_body">فون چند منٹ دیر سے یاد دلا سکتا ہے۔ ٹھیک وقت کے لیے اگلی اسکرین پر الارم اور یاد دہانی کی اجازت دیں۔</string>
+    <string name="r_exact_yes">اجازت دیں</string>
+    <string name="r_exact_no">ابھی نہیں</string>
+    <string name="r_settings">رمضان: سحری، افطار اور ہدف</string>
+    <string name="p_note_channel">سحری اور افطار</string>
+    <string name="p_note_sehri_title">سحری %1$s پر ختم</string>
+    <string name="p_note_sehri_body">آپ کے پاس %1$s باقی ہیں۔</string>
+    <string name="p_note_iftar_title">افطار کا وقت ہو گیا</string>
+    <string name="p_note_iftar_body">مغرب %1$s پر شروع ہوئی۔ اگر مسجد کا وقت مختلف ہے تو مسجد کا وقت مانیں۔</string>
+    <string name="p_widget_name">آج کا درود</string>
+    <string name="p_widget_about">آج کا درود، مسلسل دن اور اگلی نماز۔ گننے کے لیے دبائیں۔</string>
+    <string name="p_widget_today">آج کا درود</string>
+    <string name="p_widget_sign_in">سائن اِن کے لیے ایپ کھولیں</string>
+    <string name="p_widget_city">نماز کے اوقات دیکھیں</string>
+    <string name="p_widget_cd">آج %1$s درود، آپ کا ہدف %2$s۔ گننے کے لیے دبائیں۔</string>
+    <string name="p_widget_add">میری گنتی ہوم اسکرین پر لگائیں</string>
+    <string name="p_widget_how">ہوم اسکرین پر خالی جگہ دبا کر رکھیں، پھر وجیٹ چنیں۔</string>
+    <string name="c_moon">کیا آپ کے ہاں تاریخ مختلف ہے؟</string>
+    <string name="c_moon_sub">تاریخیں سعودی کیلنڈر سے ہیں۔ ہندوستان اور پاکستان میں چاند اکثر ایک دن بعد نظر آتا ہے۔</string>
+    <plurals name="p_days">
+        <item quantity="one">%1$s دن</item>
+        <item quantity="other">%1$s دن</item>
+    </plurals>
+    <plurals name="r_days">
+        <item quantity="one">%1$s دن میں</item>
+        <item quantity="other">%1$s دن میں</item>
+    </plurals>
+    <plurals name="p_ramadan_soon">
+        <item quantity="one">%1$s دن میں شروع</item>
+        <item quantity="other">%1$s دن میں شروع</item>
+    </plurals>
+    <string-array name="q_directions">
+        <item>شمال</item>
+        <item>شمال مشرق</item>
+        <item>مشرق</item>
+        <item>جنوب مشرق</item>
+        <item>جنوب</item>
+        <item>جنوب مغرب</item>
+        <item>مغرب</item>
+        <item>شمال مغرب</item>
+    </string-array>
+</resources>

@@ -13,6 +13,8 @@ public final class AppPrefs {
     private static final String KEY_NIGHT = "night_mode";
     private static final String KEY_LANG_CHOSEN = "lang_chosen";
     private static final String KEY_ONBOARDED = "onboarding_done";
+    private static final String KEY_WELCOME = "welcome_seen";
+    private static final String KEY_TEXT = "text_size";
 
     private final SharedPreferences prefs;
 
@@ -38,11 +40,18 @@ public final class AppPrefs {
     public boolean languageChosen() { return prefs.getBoolean(KEY_LANG_CHOSEN, false); }
     public void markLanguageChosen() { prefs.edit().putBoolean(KEY_LANG_CHOSEN, true).apply(); }
 
-    /** True once onboarding was finished or skipped on this device. */
+    /** The three pages before signing in. Who got as far as a daily target before has seen enough. */
+    public boolean welcomeSeen() { return prefs.getBoolean(KEY_WELCOME, onboardingDone()); }
+    public void markWelcomeSeen() { prefs.edit().putBoolean(KEY_WELCOME, true).apply(); }
+
+    /** True once the daily target was chosen on this phone (up to 3.1.1: onboarding finished). */
     public boolean onboardingDone() { return prefs.getBoolean(KEY_ONBOARDED, false); }
     public void markOnboardingDone() { prefs.edit().putBoolean(KEY_ONBOARDED, true).apply(); }
 
-    // --- Dark mode (legacy v2 setting; v3 is dark-only) ---
+    // --- Text size (util/TextSize): 0 normal, 1 large, 2 largest ---
+    public int textSize() { return prefs.getInt(KEY_TEXT, 0); }
+    public void setTextSize(int size) { prefs.edit().putInt(KEY_TEXT, size).apply(); }
+
     // ── Prayer times (also saved on the server; this copy works offline) ──
     private static final String KEY_PRAYER_METHOD = "prayer_method";
     private static final String KEY_PRAYER_SCHOOL = "prayer_school";
@@ -88,6 +97,59 @@ public final class AppPrefs {
     public int dailyIntention() { return prefs.getInt(KEY_INTENTION, 1000); }
 
     public void setDailyIntention(int n) { prefs.edit().putInt(KEY_INTENTION, n).apply(); }
+
+    // ── Ramadan (also on the account: data/PrefsSync) ─────────────────────
+    private static final String KEY_R_TARGET = "ramadan_target", KEY_SEHRI = "ramadan_sehri",
+            KEY_SEHRI_BEFORE = "ramadan_sehri_before", KEY_IFTAR = "ramadan_iftar";
+
+    /** Darood a day in Ramadan; 0 = as on other days. */
+    public int ramadanTarget() { return prefs.getInt(KEY_R_TARGET, 0); }
+    public void setRamadanTarget(int n) { prefs.edit().putInt(KEY_R_TARGET, n).apply(); }
+
+    public boolean sehriAlert() { return prefs.getBoolean(KEY_SEHRI, false); }
+    public void setSehriAlert(boolean on) { prefs.edit().putBoolean(KEY_SEHRI, on).apply(); }
+
+    /** Minutes before sehri ends. */
+    public int sehriBefore() { return prefs.getInt(KEY_SEHRI_BEFORE, 45); }
+    public void setSehriBefore(int min) { prefs.edit().putInt(KEY_SEHRI_BEFORE, min).apply(); }
+
+    public boolean iftarAlert() { return prefs.getBoolean(KEY_IFTAR, false); }
+    public void setIftarAlert(boolean on) { prefs.edit().putBoolean(KEY_IFTAR, on).apply(); }
+
+    public void setRamadan(int target, boolean sehri, int before, boolean iftar) {
+        prefs.edit().putInt(KEY_R_TARGET, target).putBoolean(KEY_SEHRI, sehri)
+                .putInt(KEY_SEHRI_BEFORE, before).putBoolean(KEY_IFTAR, iftar).apply();
+    }
+
+    private boolean ramadanTargetNow() {
+        return ramadanTarget() > 0
+                && in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Ramadan.is(java.time.LocalDate.now());
+    }
+
+    /** Today's target: Ramadan can have its own. */
+    public int targetToday() { return ramadanTargetNow() ? ramadanTarget() : dailyIntention(); }
+
+    /** Changes the target that counts today. True when that is the Ramadan one. */
+    public boolean setTargetToday(int n) {
+        boolean ramadan = ramadanTargetNow();
+        if (ramadan) setRamadanTarget(n);
+        else setDailyIntention(n);
+        return ramadan;
+    }
+
+    private static final String KEY_UNSENT = "extras_unsent", KEY_CHANGE = "extras_change";
+
+    /** {@code setBefore}: a choice was made in a version that couldn't send it. */
+    public boolean unsent(boolean setBefore) {
+        return prefs.getBoolean(KEY_UNSENT, setBefore || prefs.contains(KEY_NUDGES));
+    }
+    public void markUnsent() {
+        prefs.edit().putBoolean(KEY_UNSENT, true).putInt(KEY_CHANGE, unsentChange() + 1).apply();
+    }
+    public int unsentChange() { return prefs.getInt(KEY_CHANGE, 0); }
+    public void markSent(int change) {
+        if (change == unsentChange()) prefs.edit().putBoolean(KEY_UNSENT, false).apply();
+    }
 
     // ── Phase 7c · Settings → Recitation / Reminders (this phone only) ────
     private static final String KEY_TASBIH_TARGET = "tasbih_target";
@@ -152,14 +214,26 @@ public final class AppPrefs {
     /** Signed out: the next account brings its own. */
     public void clearServerPrefs() {
         prefs.edit().remove(KEY_REM_ON).remove(KEY_REM_TIME).remove(KEY_REM_DAYS)
-                .remove(KEY_N_ACTIVITY).remove(KEY_N_SYSTEM).apply();
+                .remove(KEY_N_ACTIVITY).remove(KEY_N_SYSTEM).putBoolean(KEY_UNSENT, false).apply();
     }
 
     public boolean fridayReminder() { return prefs.getBoolean(KEY_FRIDAY, true); }
     public void setFridayReminder(boolean on) { prefs.edit().putBoolean(KEY_FRIDAY, on).apply(); }
 
-    public boolean prayerNudges() { return prefs.getBoolean(KEY_NUDGES, false); }
-    public void setPrayerNudges(boolean on) { prefs.edit().putBoolean(KEY_NUDGES, on).apply(); }
+    private static final String KEY_NUDGE_SET = "prayer_nudge_set";
+    private static final int ALL_FIVE = 0b11111;
+
+    /** One bit per prayer, Fajr first. Up to 3.1.1 it was one switch for all five. */
+    public int nudges() { return prefs.getInt(KEY_NUDGE_SET, prefs.getBoolean(KEY_NUDGES, false) ? ALL_FIVE : 0); }
+    public boolean prayerNudge(int prayer) { return (nudges() >> prayer & 1) == 1; }
+    public void setPrayerNudge(int prayer, boolean on) {
+        int bit = 1 << prayer;
+        prefs.edit().putInt(KEY_NUDGE_SET, on ? nudges() | bit : nudges() & ~bit).apply();
+    }
+
+    /** Settings' one switch: after every prayer, or none. */
+    public boolean prayerNudges() { return nudges() != 0; }
+    public void setPrayerNudges(boolean on) { prefs.edit().putInt(KEY_NUDGE_SET, on ? ALL_FIVE : 0).apply(); }
 
     /** created_at of the newest notification you've seen; newer ones show the unread dot. */
     @androidx.annotation.Nullable
