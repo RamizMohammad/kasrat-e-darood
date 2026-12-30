@@ -211,7 +211,7 @@ def khatm_page(k: KhatmDetail, lang: str, agent: str, *, done: int | None = None
         when = t["last_day"]
     else:
         when = t["ends"].format(day=_day(k.ends_on, lang))
-    recitation = k.urdu_name if lang == "ur" and k.urdu_name else k.recitation_name
+    recitation = {"ur": k.urdu_name, "hi": k.hindi_name}.get(lang) or k.recitation_name
     width = min(100, max(1 if k.total else 0, k.total * 100 // k.target))
     top = f"""
 <div class="dim">{esc(t["by"].format(name=k.owner_name))}</div>

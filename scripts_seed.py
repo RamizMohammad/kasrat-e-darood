@@ -14,6 +14,7 @@ from sqlalchemy import select
 
 from app.database.migrate import upgrade_head
 from app.database.postgres import close_postgres, db, session_scope
+from app.data import library_names
 from app.models.category import Category, Recitation
 
 CATEGORIES = [{'name': 'Surah', 'slug': 'surah', 'color': '#004532', 'icon': 'book', 'sort_order': 0},
@@ -507,7 +508,8 @@ async def seed() -> tuple[int, int]:
     for c in CATEGORIES:
         found = (await session.execute(select(Category).where(Category.slug == c["slug"]))).scalar()
         if found is None:
-            session.add(Category(**c))
+            hindi, urdu = library_names.CATEGORIES.get(c["slug"], (None, None))
+            session.add(Category(hindi_name=hindi, urdu_name=urdu, **c))
     await session.flush()
 
     cats = (await session.execute(select(Category))).scalars().all()
@@ -517,6 +519,8 @@ async def seed() -> tuple[int, int]:
     for r in RECITATIONS:
         data = dict(r)
         data["category_id"] = cat_by_name.get(data["category"])
+        data["hindi_name"] = library_names.names(source_key=None, english_name=data["english_name"],
+                                                 reference=data["reference"], sort_order=None)[0]
         existing = (await session.execute(select(Recitation).where(
             Recitation.english_name == data["english_name"],
             Recitation.group_id.is_(None),  # global library

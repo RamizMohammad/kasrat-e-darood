@@ -62,6 +62,7 @@ class StatsService:
                 recitation_id=rid,
                 name=rec.english_name if rec else "Recitation",
                 urdu_name=rec.urdu_name if rec else None,
+                hindi_name=rec.hindi_name if rec else None,
                 category=category,
                 count=count,
             ))
@@ -117,6 +118,7 @@ class StatsService:
                 recitation_id=rid,
                 name=rec.english_name if rec else "Recitation",
                 urdu_name=rec.urdu_name if rec else None,
+                hindi_name=rec.hindi_name if rec else None,
                 category=(rec.category if rec and rec.category else "Other"),
                 count=n,
             ))
