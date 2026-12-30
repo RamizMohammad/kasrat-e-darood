@@ -39,7 +39,7 @@ docker compose up -d --no-build
 ```
 A release that has a migration needs its own way back, written before deploying.
 
-App 3.2's server (migrations 0005 to 0008) only adds columns and tables, so the old
+App 3.2's server (migrations 0005 to 0009) only adds columns and tables, so the old
 image still fits the data. But the old image doesn't know those migrations and stops
 at start-up: put `DB_AUTO_MIGRATE=false` in `.env` before going back, and take it out
 again with the next deploy forward.

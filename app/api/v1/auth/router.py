@@ -20,7 +20,7 @@ from app.schemas.auth import (
     ResetPasswordRequest,
     TokenPair,
 )
-from app.schemas.user import UserOut
+from app.schemas.user import MeOut
 from app.services.auth_service import auth_service
 from app.services.email_service import email_service
 
@@ -121,7 +121,7 @@ async def logout(body: LogoutRequest) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.get("/me", response_model=UserOut)
-async def me(user: User = Depends(get_current_user)) -> UserOut:
+@router.get("/me", response_model=MeOut)
+async def me(user: User = Depends(get_current_user)) -> MeOut:
     """Return the authenticated user."""
-    return UserOut.model_validate(user)
+    return MeOut.model_validate(user)

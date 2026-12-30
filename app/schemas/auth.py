@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.schemas.user import UserOut
+from app.schemas.user import MeOut
 
 
 class FirebaseLoginRequest(BaseModel):
@@ -65,4 +65,4 @@ class TokenPair(BaseModel):
 
 
 class LoginResponse(TokenPair):
-    user: UserOut
+    user: MeOut

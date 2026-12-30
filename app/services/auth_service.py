@@ -21,7 +21,7 @@ from app.database.postgres import db
 from app.repositories.auth_repo import otp_repository, refresh_token_repository
 from app.repositories.user_repo import user_repository
 from app.schemas.auth import LoginResponse, TokenPair
-from app.schemas.user import UserOut
+from app.schemas.user import MeOut
 from app.security.firebase import verify_id_token
 from app.security.google import verify_google_id_token
 from app.security.passwords import hash_password, verify_password
@@ -86,7 +86,7 @@ class AuthService:
         return LoginResponse(
             access_token=pair.access_token,
             refresh_token=pair.refresh_token,
-            user=UserOut.model_validate(user),
+            user=MeOut.model_validate(user),
         )
 
     async def login_with_password(self, email: str, password: str) -> LoginResponse:
@@ -109,7 +109,7 @@ class AuthService:
         return LoginResponse(
             access_token=pair.access_token,
             refresh_token=pair.refresh_token,
-            user=UserOut.model_validate(user),
+            user=MeOut.model_validate(user),
         )
 
     async def login_with_google(self, id_token: str) -> LoginResponse:
@@ -163,7 +163,7 @@ class AuthService:
         return LoginResponse(
             access_token=pair.access_token,
             refresh_token=pair.refresh_token,
-            user=UserOut.model_validate(user),
+            user=MeOut.model_validate(user),
         )
 
     # --- One-time codes (OTP) -------------------------------------------------
@@ -253,14 +253,21 @@ class AuthService:
                                      code="no_email")
         await self._consume_code(user.email, code, "account_deletion")
         email, lang = user.email, user.lang
+        await self.forget(user)
+        return email, lang
+
+    async def forget(self, user: User) -> None:
+        """Soft-delete, strip personal data, and sign out everywhere. Freeing
+        the email and sign-in identity lets the person register again later
+        (the unique firebase_uid index would otherwise block a new account)."""
         from app.services.account_service import erase_account_data
         await erase_account_data(user)
-        # Soft-delete, strip personal data, and sign out everywhere. Freeing
-        # the email and sign-in identity lets the person register again later
-        # (the unique firebase_uid index would otherwise block a new account).
         user.deleted = True
         user.email = None
         user.phone = None
+        user.birth_date = None
+        user.gender = None
+        user.needs_details = False
         user.photo_url = None
         user.avatar = None
         user.password_hash = None
@@ -270,7 +277,6 @@ class AuthService:
         user.firebase_uid = f"deleted:{user.id}"
         await user_repository.save(user)
         await self._revoke_all_sessions(user)
-        return email, lang
 
     async def _revoke_all_sessions(self, user: User) -> None:
         await refresh_token_repository.revoke_all_for(user.id)
@@ -299,7 +305,7 @@ class AuthService:
         return LoginResponse(
             access_token=pair.access_token,
             refresh_token=pair.refresh_token,
-            user=UserOut.model_validate(user),
+            user=MeOut.model_validate(user),
         )
 
     async def refresh(self, raw_refresh: str) -> TokenPair:

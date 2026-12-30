@@ -12,7 +12,7 @@ from __future__ import annotations
 from app.api.links.pages import _shell, esc
 from app.config.settings import settings
 
-UPDATED = {"en": "30 December 2026", "hi": "30 दिसंबर 2026", "ur": "30 دسمبر 2026"}
+UPDATED = {"en": "31 December 2026", "hi": "31 दिसंबर 2026", "ur": "31 دسمبر 2026"}
 
 _RULES = {
     "en": ("Our rules", "Last changed: {day}",
@@ -68,7 +68,7 @@ _DELETE = {
                            "3. We email you a code. Write it in the app, and the account is deleted at once."),
             ("Without the app", "Write to {mail} from the email address of your account and ask us to delete it. "
                                 "We do it within 7 days."),
-            ("What is deleted", "Your name, email, password, picture, settings, reminders, your place in groups, your khatms "
+            ("What is deleted", "Your name, email, password, date of birth, gender, phone number, picture, settings, reminders, your place in groups, your khatms "
                                 "with every name in them, and what links your phone to us."),
             ("What stays", "The number of darood you recited stays in the total of everyone and of your groups, without "
                            "your name. Our backups still hold your data for up to 14 days.")]),
@@ -76,7 +76,7 @@ _DELETE = {
            [("ऐप में", "1. मैं पर दबाएँ, फिर सारी सेटिंग्स।\n2. सबसे नीचे मेरा अकाउंट हटाएँ पर दबाएँ।\n"
                       "3. हम आपको ईमेल से कोड भेजते हैं। उसे ऐप में लिखें, अकाउंट तुरंत हट जाता है।"),
             ("ऐप के बिना", "अपने अकाउंट के ईमेल से {mail} पर लिखें और हटाने को कहें। हम 7 दिन के अंदर हटा देते हैं।"),
-            ("क्या हटता है", "आपका नाम, ईमेल, पासवर्ड, तस्वीर, सेटिंग्स, रिमाइंडर, ग्रुप में आपकी जगह, आपके ख़त्म और उनके सारे नाम, "
+            ("क्या हटता है", "आपका नाम, ईमेल, पासवर्ड, जन्म की तारीख़, जेंडर, फ़ोन नंबर, तस्वीर, सेटिंग्स, रिमाइंडर, ग्रुप में आपकी जगह, आपके ख़त्म और उनके सारे नाम, "
                             "और वह सब जो आपके फ़ोन को हमसे जोड़ता है।"),
             ("क्या रहता है", "आपने जितने दरूद पढ़े, वह गिनती सबके और आपके ग्रुप के कुल में बिना नाम के रहती है। "
                             "हमारे बैकअप में आपका डेटा 14 दिन तक रहता है।")]),
@@ -84,7 +84,7 @@ _DELETE = {
            [("ایپ میں", "1. میں پر دبائیں، پھر تمام سیٹنگز۔\n2. سب سے نیچے میرا اکاؤنٹ حذف کریں پر دبائیں۔\n"
                        "3. ہم آپ کو ای میل سے کوڈ بھیجتے ہیں۔ اسے ایپ میں لکھیں، اکاؤنٹ فوراً حذف ہو جاتا ہے۔"),
             ("ایپ کے بغیر", "اپنے اکاؤنٹ کے ای میل سے {mail} پر لکھیں اور حذف کرنے کو کہیں۔ ہم 7 دن کے اندر حذف کر دیتے ہیں۔"),
-            ("کیا حذف ہوتا ہے", "آپ کا نام، ای میل، پاس ورڈ، تصویر، سیٹنگز، یاد دہانیاں، گروپ میں آپ کی جگہ، آپ کے ختم اور ان کے سارے نام، "
+            ("کیا حذف ہوتا ہے", "آپ کا نام، ای میل، پاس ورڈ، تاریخِ پیدائش، جنس، فون نمبر، تصویر، سیٹنگز، یاد دہانیاں، گروپ میں آپ کی جگہ، آپ کے ختم اور ان کے سارے نام، "
                                "اور وہ سب جو آپ کے فون کو ہم سے جوڑتا ہے۔"),
             ("کیا رہتا ہے", "آپ نے جتنے درود پڑھے، وہ گنتی سب کے اور آپ کے گروپ کے کل میں بغیر نام کے رہتی ہے۔ "
                            "ہمارے بیک اپ میں آپ کا ڈیٹا 14 دن تک رہتا ہے۔")]),
@@ -97,11 +97,15 @@ _PRIVACY = [
                            "They come to us only if you sign in later and choose to add them."),
     ("What we keep", "Your name and email address. If you sign in with Google, also the picture of your Google account. "
                      "If you use a password, only a scrambled form of it that nobody can read.\n"
+                     "Your date of birth, gender (you can choose not to say) and, only if you write it, your phone number.\n"
                      "What you do in the app: the darood you count and when, your groups, khatms, picture and settings, "
                      "and what you send us in a report.\n"
                      "A code from Google that lets us send notifications to your phone.\n"
                      "When you use the app, our server notes your internet address and which page was asked for, to keep "
                      "the service safe and find faults."),
+    ("Why we ask about you", "Your date of birth: to check that you are 13 or older. Your gender: to start your picture with a cap or a scarf. "
+                             "Your phone number: to reach you about your account. Nobody else in the app sees these three, and you can "
+                             "change them in Settings, under My details."),
     ("Your location", "It is used for prayer times and the Qibla, and only if you allow it. You can choose a city by hand instead. "
                       "Your location stays on your phone. Only a rounded position (about 1 km) goes to the prayer-time service "
                       "AlAdhan (aladhan.com), without your name. It is not sent to our server."),
@@ -115,9 +119,10 @@ _PRIVACY = [
     ("How long", "As long as you have an account. When you delete it, your name and everything that points to you is removed at "
                  "once, and from our backups after 14 days. See /delete-account on this site."),
     ("How it is kept safe", "Everything between the app and our server is encrypted. On your phone, your session is kept in encrypted form."),
-    ("Your choices", "In the app you can see your data, change your name and picture, stop notifications and delete your account. "
+    ("Your choices", "In the app you can see your data, change your name, picture and details, stop notifications and delete your account. "
                      "To get a copy of your data or correct something else, write to us."),
-    ("Children", "The app is not made for children under 13. If a child gave us data, write to us and we delete it."),
+    ("Children", "The app is not made for children under 13. If the date of birth of a new account shows a younger child, we do not keep that date, "
+                 "and the account is deleted at once when they confirm it. If a child gave us data in another way, write to us and we delete it."),
     ("Changes", "When this page changes, the date at the top changes too. We tell you in the app about big changes."),
 ]
 

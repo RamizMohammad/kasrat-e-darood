@@ -1,9 +1,10 @@
 """User schemas."""
 from __future__ import annotations
 
+import re
 import uuid
-from datetime import datetime
-from typing import Any
+from datetime import date, datetime
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -41,6 +42,15 @@ class UserOut(PublicUserOut):
         return Preferences.from_stored(v) if isinstance(v, dict) or v is None else v
 
 
+class MeOut(UserOut):
+    """Your own account. What was told under "About you" is only here: never
+    in UserOut, which super admins also get."""
+    phone: str | None = None
+    birth_date: date | None = None
+    gender: str | None = None
+    needs_details: bool = False             # a new account that has not answered yet
+
+
 def _clean_display_name(v: str | None) -> str | None:
     if v is None:
         return v
@@ -65,6 +75,31 @@ class UserUpdate(BaseModel):
     @classmethod
     def _name(cls, v: str | None) -> str | None:
         return _clean_display_name(v)
+
+
+class MyDetails(BaseModel):
+    """"About you". The age is checked in user_service, with a code the app knows."""
+    display_name: str
+    birth_date: date
+    gender: Literal["male", "female", "unsaid"]
+    phone: str | None = Field(default=None, max_length=40)
+
+    @field_validator("display_name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        return _clean_display_name(v)  # type: ignore[return-value]
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str | None) -> str | None:
+        """Digits, with a + in front if there was one. Not checked by a code,
+        so it is never used to sign in or to find someone."""
+        v = re.sub(r"[\s().-]", "", v or "")
+        if not v:
+            return None
+        if not re.fullmatch(r"\+?[0-9]{7,15}", v):
+            raise ValueError("Not a phone number")
+        return v
 
 
 class RoleUpdate(BaseModel):
