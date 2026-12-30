@@ -98,7 +98,7 @@ def create_app() -> FastAPI:
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
-        expose_headers=["X-Next-Cursor"],   # paging (submissions, groups, Hall of Fame...)
+        expose_headers=["X-Next-Cursor", "X-Hidden-Count"],   # paging (submissions, groups, Hall of Fame...)
     )
     app.add_middleware(RateLimitMiddleware)
     # Inside the access log, so its timings include compressing.
@@ -109,7 +109,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health_router)
     app.include_router(api_router, prefix=settings.API_V1_PREFIX)
-    app.include_router(links_router)       # /j/{code} invite page + assetlinks.json
+    app.include_router(links_router)       # /j/{code}, /k/{code} pages + assetlinks.json
 
     # --- Optional local landing page -----------------------------------------
     # In production the web frontend is deployed separately (e.g. Vercel), so

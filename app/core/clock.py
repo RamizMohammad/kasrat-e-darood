@@ -41,6 +41,18 @@ def start_of_month(now: datetime | None = None) -> datetime:
     return start_of_local_day(local_today(now).replace(day=1))
 
 
+def recited_at(sent: datetime | None, max_days_back: int, now: datetime | None = None) -> datetime:
+    """The recital time a phone sent, made safe: never in the future, and at
+    most ``max_days_back`` local days ago. None = now."""
+    now = now or now_utc()
+    if sent is None:
+        return now
+    if sent.tzinfo is None:
+        sent = sent.replace(tzinfo=timezone.utc)
+    oldest = start_of_local_day(days_ago(max_days_back, now))
+    return min(now, max(oldest, sent.astimezone(timezone.utc)))
+
+
 def days_ago(n: int, now: datetime | None = None) -> date:
     return local_today(now) - timedelta(days=n)
 

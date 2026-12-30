@@ -45,6 +45,23 @@ class NotifyPrefs(_Strict):
     streak: bool = True      # "keep your streak" nudge
 
 
+def _prayers(v: list[int] | None) -> list[int] | None:
+    if v is None:
+        return v
+    if any(p < 0 or p > 4 for p in v):
+        raise ValueError("prayers are 0 (Fajr) … 4 (Isha)")
+    return sorted(set(v))
+
+
+class RamadanPrefs(_Strict):
+    """Ramadan on the phone. The phone works out the dates, times and alarms;
+    the server only keeps the choices, so a new phone has them too."""
+    target: int = Field(default=0, ge=0, le=1_000_000)     # darood a day; 0 = as on other days
+    sehri: bool = False                                    # remind before sehri ends
+    sehri_before: int = Field(default=45, ge=5, le=180)    # minutes
+    iftar: bool = False                                    # remind at Maghrib
+
+
 class Preferences(_Strict):
     hide_on_boards: bool = False          # show as "A member" on leaderboards
     weekly_goal: int = Field(default=7, ge=1, le=100_000)
@@ -52,6 +69,15 @@ class Preferences(_Strict):
     prayer_school: int = Field(default=1, ge=0, le=1)      # 0 Shafi, 1 Hanafi
     reminders: ReminderPrefs = Field(default_factory=ReminderPrefs)
     notify: NotifyPrefs = Field(default_factory=NotifyPrefs)
+    # None = never chosen on any phone: the app then keeps what it has.
+    ramadan: RamadanPrefs | None = None
+    hijri_offset: int | None = Field(default=None, ge=-2, le=2)   # days, for the local moon sighting
+    prayer_reminders: list[int] | None = Field(default=None, max_length=5)  # 0 Fajr … 4 Isha
+
+    @field_validator("prayer_reminders")
+    @classmethod
+    def _check_prayers(cls, v: list[int] | None) -> list[int] | None:
+        return _prayers(v)
 
     @classmethod
     def from_stored(cls, raw: dict[str, Any] | None) -> "Preferences":
@@ -88,6 +114,13 @@ class NotifyPrefsUpdate(_Strict):
     streak: bool | None = None
 
 
+class RamadanPrefsUpdate(_Strict):
+    target: int | None = Field(default=None, ge=0, le=1_000_000)
+    sehri: bool | None = None
+    sehri_before: int | None = Field(default=None, ge=5, le=180)
+    iftar: bool | None = None
+
+
 class PreferencesUpdate(_Strict):
     hide_on_boards: bool | None = None
     weekly_goal: int | None = Field(default=None, ge=1, le=100_000)
@@ -95,13 +128,22 @@ class PreferencesUpdate(_Strict):
     prayer_school: int | None = Field(default=None, ge=0, le=1)
     reminders: ReminderPrefsUpdate | None = None
     notify: NotifyPrefsUpdate | None = None
+    ramadan: RamadanPrefsUpdate | None = None
+    hijri_offset: int | None = Field(default=None, ge=-2, le=2)
+    prayer_reminders: list[int] | None = Field(default=None, max_length=5)
+
+    @field_validator("prayer_reminders")
+    @classmethod
+    def _check_prayers(cls, v: list[int] | None) -> list[int] | None:
+        return _prayers(v)
 
     def apply_to(self, current: Preferences) -> Preferences:
-        """``current`` with every field that was sent replaced (nested too)."""
+        """``current`` with every field that was sent replaced (nested too).
+        A null means "leave it as it is"."""
         merged = current.model_dump()
-        for key, value in self.model_dump(exclude_unset=True).items():
+        for key, value in self.model_dump(exclude_unset=True, exclude_none=True).items():
             if isinstance(value, dict):
-                merged[key] = {**merged[key], **{k: v for k, v in value.items()}}
+                merged[key] = {**(merged[key] or {}), **value}
             else:
                 merged[key] = value
         return Preferences.model_validate(merged)

@@ -75,7 +75,10 @@ class Settings(BaseSettings):
     SMTP_USE_SSL: bool = Field(default=False)   # False => STARTTLS on 587; True => SSL on 465
     SMTP_FROM_NAME: str = Field(default="Kasrat-e-Darood")
     SMTP_FROM_EMAIL: str = Field(default="")    # defaults to SMTP_USER when empty
-    SUPPORT_EMAIL: str = Field(default="")      # shown in the email footer (optional)
+    SUPPORT_EMAIL: str = Field(default="")      # in the email footer; also gets a mail for every new report (optional)
+
+    # Shown on /rules, /privacy and /delete-account; the same as in the app (Help, About).
+    CONTACT_EMAIL: str = Field(default="ramizanas6@gmail.com")
 
     # --- Rate limiting / proxy ----------------------------------------------
     # Requests per client IP per path per minute. Auth endpoints (login,
@@ -107,6 +110,10 @@ class Settings(BaseSettings):
     # app versions up to 3.0.4 can't read past.
     SUBMISSION_MAX_COUNT: int = 100_000
     SUBMISSION_MAX_PER_DAY: int = 500_000
+    # A count made without internet keeps the day it was recited, at most this
+    # many days back (older ones, or a wrong phone clock, land on the oldest
+    # day allowed), so nobody can fill in a long streak afterwards.
+    SUBMISSION_BACKDATE_DAYS: int = 7
     DEFAULT_TIMEZONE: str = "Asia/Kolkata"
     WEEK_LOCK_WEEKDAY: int = 4  # 0=Mon … 4=Friday
     # The week closes on WEEK_LOCK_WEEKDAY at this local time (around Maghrib),
@@ -123,8 +130,26 @@ class Settings(BaseSettings):
     GROUP_REQUEST_RETRY_DAYS: int = 7
     GROUP_BOARD_CACHE_SECONDS: int = 60
 
+    # --- Shared khatm ----------------------------------------------------------
+    # Open at a time, and started in one day, per person.
+    KHATMS_MAX_OPEN: int = 20
+    # Counts added on the web page without the app: per phone (IP) and khatm in
+    # an hour, and per khatm in a day.
+    KHATM_GUEST_PER_HOUR: int = 60
+    KHATM_GUEST_PER_DAY: int = 1000
+    # Counts recited in time still go in this many days after the last day, for
+    # phones that had no internet.
+    KHATM_LATE_SYNC_DAYS: int = 2
+
+    # --- Reports ---------------------------------------------------------------
+    REPORTS_PER_DAY: int = 10
+    # This many different people (accounts older than REPORT_ACCOUNT_AGE_DAYS)
+    # and it is left out of public lists until a super admin decides.
+    REPORTS_TO_HIDE: int = 3
+    REPORT_ACCOUNT_AGE_DAYS: int = 3
+
     # --- Invite links / Android App Links -------------------------------------
-    # Public base for invite links: {INVITE_LINK_BASE}/j/{code}
+    # Public base for invite links: {INVITE_LINK_BASE}/j/{code} (groups), /k/{code} (khatms)
     INVITE_LINK_BASE: str = "https://api.darood.mohammadramiz.in"
     ANDROID_PACKAGE: str = "in.mohammad.ramiz.islamic.kasrat_e_darrod"
     # SHA-256 fingerprints of the signing certs (upload key AND Play App

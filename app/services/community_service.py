@@ -1,4 +1,4 @@
-"""Shared community group: the one app-wide circle every user belongs to.
+"""Shared community group: the one app-wide group every user belongs to.
 
 Its weekly sessions are THE weeks: every log points at the active one, and
 every board (global and group) reads from them.
@@ -42,7 +42,7 @@ class CommunityService:
         if group is None:
             group = Group(
                 name="Noor Community",
-                description="The shared community circle for all members.",
+                description="The shared community group for all members.",
                 privacy=Privacy.PUBLIC,
                 invite_code=GLOBAL_INVITE_CODE,
                 owner_id=uuid.uuid4(),  # system-owned sentinel

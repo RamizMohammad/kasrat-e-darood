@@ -118,6 +118,23 @@ class EmailService:
         self._apply_deliverability_headers(msg)
         self._send(msg, to_email)
 
+    def send_report_notice(self, *, to_email: str, kind: str, name: str, reason: str,
+                           note: str | None) -> None:
+        """Tell support that someone reported a group, a khatm or a person."""
+        if not self.enabled:
+            logger.warning("SMTP not configured; report about a {} is only in the app", kind)
+            return
+        msg = EmailMessage()
+        what = "person" if kind == "user" else kind
+        msg["Subject"] = f"Reported {what}: {' '.join(name.split())}"
+        msg["From"] = self._from_header()
+        msg["To"] = to_email
+        msg.set_content(
+            f"Someone reported a {what} in Kasrat-e-Darood.\n\nName: {name}\nReason: {reason}\n"
+            f"Their words: {note or '-'}\n\nDecide in the app: More settings > Reports.\n")
+        self._apply_deliverability_headers(msg)
+        self._send(msg, to_email)
+
     def send_account_deletion_otp(
         self, *, to_email: str, code: str, minutes: int, lang: str = "en"
     ) -> None:

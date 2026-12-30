@@ -19,7 +19,7 @@ class SubmissionRepository(BaseRepository[Submission]):
 
     async def recent_for_user(self, user_id: uuid.UUID, limit: int = 20) -> list[Submission]:
         stmt = (self.live().where(Submission.user_id == user_id)
-                .order_by(Submission.created_at.desc()).limit(limit))
+                .order_by(Submission.recited_at.desc()).limit(limit))
         return list((await db().execute(stmt)).scalars().all())
 
     async def find_by_client_uuid(self, user_id: uuid.UUID, client_uuid: str) -> Submission | None:
@@ -36,7 +36,7 @@ class SubmissionRepository(BaseRepository[Submission]):
     async def sum_for_user_since(self, user_id: uuid.UUID, group_id: uuid.UUID,
                                  since: datetime) -> int:
         return await self._sum(Submission.user_id == user_id, Submission.group_id == group_id,
-                               Submission.created_at >= since)
+                               Submission.recited_at >= since)
 
     async def totals_by_recitation(self, week_id: uuid.UUID) -> list[dict]:
         """[{_id: recitation_id, total: n}] for a week, biggest first."""
@@ -59,7 +59,7 @@ class SubmissionRepository(BaseRepository[Submission]):
 
     async def daily_chart(self, week_id: uuid.UUID, user_id: uuid.UUID, tz: str) -> list[dict]:
         """[{_id: day 1..7 (1 = Sunday, local days in ``tz``), value: n}] for one user's week."""
-        dow = (extract("dow", func.timezone(tz, Submission.created_at)) + 1).label("dow")
+        dow = (extract("dow", func.timezone(tz, Submission.recited_at)) + 1).label("dow")
         stmt = (select(dow, func.sum(Submission.count))
                 .where(_LIVE, Submission.week_id == week_id, Submission.user_id == user_id)
                 .group_by(dow))
@@ -69,9 +69,9 @@ class SubmissionRepository(BaseRepository[Submission]):
 
     async def daily_totals(self, user_id: uuid.UUID, since: datetime, tz: str) -> list[tuple]:
         """[(local date, total)] for days with logs since ``since``, oldest first."""
-        day = func.date(func.timezone(tz, Submission.created_at)).label("day")
+        day = func.date(func.timezone(tz, Submission.recited_at)).label("day")
         stmt = (select(day, func.sum(Submission.count))
-                .where(_LIVE, Submission.user_id == user_id, Submission.created_at >= since)
+                .where(_LIVE, Submission.user_id == user_id, Submission.recited_at >= since)
                 .group_by(day).order_by(day))
         return [(d, int(n)) for d, n in (await db().execute(stmt)).all()]
 
@@ -84,17 +84,21 @@ class SubmissionRepository(BaseRepository[Submission]):
         return [(r, int(n)) for r, n in (await db().execute(stmt)).all()]
 
     async def sum_for_user_since_all_groups(self, user_id: uuid.UUID, since: datetime) -> int:
-        return await self._sum(Submission.user_id == user_id, Submission.created_at >= since)
+        return await self._sum(Submission.user_id == user_id, Submission.recited_at >= since)
+
+    async def sum_for_user_between(self, user_id: uuid.UUID, start: datetime, end: datetime) -> int:
+        return await self._sum(Submission.user_id == user_id, Submission.recited_at >= start,
+                               Submission.recited_at < end)
 
     async def page_for_user(self, user_id: uuid.UUID, limit: int,
                             before: tuple[datetime, uuid.UUID] | None) -> list[Submission]:
-        """Newest first; ``before`` = (created_at, id) of the last row already shown."""
+        """Newest first; ``before`` = (recited_at, id) of the last row already shown."""
         stmt = self.live().where(Submission.user_id == user_id)
         if before is not None:
             ts, rid = before
-            stmt = stmt.where(or_(Submission.created_at < ts,
-                                  and_(Submission.created_at == ts, Submission.id < rid)))
-        stmt = stmt.order_by(Submission.created_at.desc(), Submission.id.desc()).limit(limit)
+            stmt = stmt.where(or_(Submission.recited_at < ts,
+                                  and_(Submission.recited_at == ts, Submission.id < rid)))
+        stmt = stmt.order_by(Submission.recited_at.desc(), Submission.id.desc()).limit(limit)
         return list((await db().execute(stmt)).scalars().all())
 
 

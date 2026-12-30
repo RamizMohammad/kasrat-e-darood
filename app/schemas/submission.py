@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
 
 import uuid
 from pydantic import BaseModel, Field
@@ -17,12 +18,15 @@ class SubmissionCreate(BaseModel):
     count: int = Field(gt=0, le=1_000_000)
     note: str | None = Field(default=None, max_length=500)
     client_uuid: str | None = Field(default=None, max_length=64)
+    # When it was recited (ISO 8601 with an offset). Omitted = now.
+    recited_at: datetime | None = None
 
 
 class BulkItem(BaseModel):
     recitation_id: uuid.UUID
     count: int = Field(gt=0, le=1_000_000)
     client_uuid: str | None = Field(default=None, max_length=64)
+    recited_at: datetime | None = None
 
 
 class BulkSubmissionCreate(BaseModel):
@@ -38,6 +42,40 @@ class Totals(BaseModel):
     today: int
     # Your current streak (days in a row with a log, IST) after this change.
     streak: int = 0
+
+
+class SyncItem(BaseModel):
+    """One count kept on the phone. ``count`` has no upper limit here: a value
+    the rules refuse is answered for that item, not for the whole request."""
+    client_uuid: str = Field(min_length=8, max_length=64)
+    recitation_id: uuid.UUID
+    count: int
+    recited_at: datetime | None = None
+    # Recited for this shared khatm (see /khatms). Whatever happens to the
+    # khatm, the count itself is saved.
+    khatm_code: str | None = Field(default=None, max_length=32)
+
+
+class SyncRequest(BaseModel):
+    items: list[SyncItem] = Field(min_length=1, max_length=200)
+
+
+class SyncItemResult(BaseModel):
+    client_uuid: str
+    # saved: counted now. duplicate: was already counted. rejected: will never
+    # be counted (see code / message), so the phone stops sending it.
+    status: Literal["saved", "duplicate", "rejected"]
+    submission_id: uuid.UUID | None = None
+    code: str | None = None
+    message: str | None = None
+    # Only when khatm_code was sent. not_added: the khatm is over, deleted, or
+    # for another recitation.
+    khatm: Literal["added", "not_added"] | None = None
+
+
+class SyncResult(BaseModel):
+    results: list[SyncItemResult]
+    totals: Totals
 
 
 class SubmissionOut(ORMModel):
@@ -62,4 +100,4 @@ class MySubmissionOut(BaseModel):
     recitation_name: str
     urdu_name: str | None = None
     count: int
-    created_at: datetime
+    created_at: datetime          # when it was recited (see Submission.recited_at)

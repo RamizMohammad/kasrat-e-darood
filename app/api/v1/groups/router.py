@@ -12,6 +12,7 @@ from app.dependencies.auth import get_current_user
 from app.models.user import User
 from app.schemas.auth import OkResponse
 from app.schemas.board import BoardResponse
+from app.schemas.khatm import KhatmOut
 from app.schemas.group import (
     AnnouncementCreate,
     AnnouncementOut,
@@ -34,6 +35,7 @@ from app.schemas.group import (
 )
 from app.services.group_service import group_service
 from app.services.join_service import join_service
+from app.services.khatm_service import khatm_service
 from app.services.member_service import member_service
 
 router = APIRouter(prefix="/groups", tags=["groups"])
@@ -52,7 +54,7 @@ async def create_group(body: GroupCreate, user: User = Depends(get_current_user)
 
 @router.get("/mine", response_model=list[MyGroup])
 async def my_groups(user: User = Depends(get_current_user)) -> list[MyGroup]:
-    """The global circle first, then your groups by this week's total."""
+    """Everyone's group first, then your groups by this week's total."""
     return await group_service.mine(user)
 
 
@@ -65,9 +67,11 @@ async def discover(
     limit: int = Query(default=20, ge=1, le=50),
     user: User = Depends(get_current_user),
 ) -> list[GroupPreview]:
-    """Public groups only. ``active`` = most logged in the last 7 days."""
-    items, nxt = await join_service.discover(user, q, sort, offset_of(cursor), limit)
+    """Public groups only. ``active`` = most logged in the last 7 days. What you
+    hid is left out; the X-Hidden-Count header says how many that is."""
+    items, nxt, hidden = await join_service.discover(user, q, sort, offset_of(cursor), limit)
     set_next(response, nxt)
+    response.headers["X-Hidden-Count"] = str(hidden)
     return items
 
 
@@ -107,6 +111,12 @@ async def group_board(
     """Members' logs since they joined. Total-only groups show members just
     the group total and their own number (owner and admins see the board)."""
     return await group_service.board(user, group_id, scope, around_me, limit)
+
+
+@router.get("/{group_id}/khatms", response_model=list[KhatmOut])
+async def group_khatms(group_id: uuid.UUID, user: User = Depends(get_current_user)) -> list[KhatmOut]:
+    """Members: the khatms started inside this group."""
+    return await khatm_service.in_group(user, group_id)
 
 
 # ── Invites and joining ─────────────────────────────────────────────────────

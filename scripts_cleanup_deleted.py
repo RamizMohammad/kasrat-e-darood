@@ -1,6 +1,6 @@
 """Finish the clean-up for accounts deleted before erase_account_data existed.
 
-Hands over the circles they still own and removes their memberships, devices
+Hands over the groups they still own and removes their memberships, devices
 and old names. Run once after deploying (running it again is harmless):
 
     docker exec kasrat-api python -m scripts_cleanup_deleted

@@ -62,7 +62,7 @@ class DashboardResponse(BaseModel):
     top_contributors: list[Contributor]
     recent_activity: list[FeedItemOut]
     weekly_chart: list[ChartPoint]
-    # v3: one card per group you're in (not the global circle), biggest first.
+    # v3: one card per group you're in (not the global one), biggest first.
     groups_this_week: list[GroupsThisWeek] = []
 
 

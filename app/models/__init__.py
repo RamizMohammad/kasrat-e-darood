@@ -18,6 +18,8 @@ from app.models.group import (
     JoinRequest,
     Membership,
 )
+from app.models.khatm import Khatm, KhatmEntry
+from app.models.report import Hide, Report
 from app.models.submission import Submission
 from app.models.user import User
 from app.models.weekly_session import WeeklySession
@@ -26,7 +28,7 @@ ALL_MODELS = [
     User, Group, Membership, JoinRequest, GroupAnnouncement, GroupAuditLog, GroupWeek,
     Category, Recitation, WeeklySession, Submission,
     ActivityItem, LeaderboardSnapshot, Notification, DeviceToken, RefreshToken,
-    PasswordResetCode, BetaSignup,
+    PasswordResetCode, BetaSignup, Khatm, KhatmEntry, Report, Hide,
 ]
 
 __all__ = [m.__name__ for m in ALL_MODELS] + ["ALL_MODELS", "Base"]

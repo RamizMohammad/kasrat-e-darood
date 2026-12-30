@@ -14,6 +14,8 @@ from app.schemas.submission import (
     MySubmissionOut,
     SubmissionCreate,
     SubmissionResult,
+    SyncRequest,
+    SyncResult,
     Totals,
 )
 from app.services.submission_service import submission_service
@@ -60,6 +62,15 @@ async def create_bulk(
     body: BulkSubmissionCreate, user: User = Depends(get_current_user)
 ) -> Totals:
     return await submission_service.submit_bulk(user, body)
+
+
+@router.post("/sync", response_model=SyncResult)
+async def sync_submissions(
+    body: SyncRequest, user: User = Depends(get_current_user)
+) -> SyncResult:
+    """Counts kept on the phone (made with or without internet). Safe to send
+    again: a ``client_uuid`` counts once. Every item gets its own answer."""
+    return await submission_service.sync(user, body)
 
 
 @router.delete("/{submission_id}", response_model=Totals)

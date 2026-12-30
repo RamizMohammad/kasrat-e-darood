@@ -59,9 +59,12 @@ class Group(AuditMixin, Base):
     weekly_goal: Mapped[int | None] = mapped_column(BigInteger)
     # Members see only the group total and their own number.
     total_only: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
-    # The one app-wide circle everyone belongs to ("Noor Community").
+    # The one app-wide group everyone belongs to ("Noor Community").
     is_global: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
     settings: Mapped[dict] = json_dict()
+    # Enough people reported it: left out of Find groups and the group ranks
+    # until an admin has looked (members notice nothing).
+    under_review: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
 
     __table_args__ = (
         Index("uq_groups_global", "is_global", unique=True, postgresql_where=sql_text("is_global")),

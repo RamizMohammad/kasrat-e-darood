@@ -176,13 +176,13 @@ async def test_discover_search_and_sort(init_db):
     lone = await h.user("Lone")
     await h.add(busy, lone)
     await h.log(lone, rec, 30)                     # ...but busy has more
-    items, nxt = await join_service.discover(me, None, "active", 0, 20)
+    items, nxt, _ = await join_service.discover(me, None, "active", 0, 20)
     assert [g.name for g in items][0] == "Busy Circle" and nxt is None
     assert "Secret Circle" not in {g.name for g in items}
     assert [g.name for g in (await join_service.discover(me, "durood", "new", 0, 20))[0]] == ["Quiet Circle"]
     assert [g.name for g in (await join_service.discover(me, "درود", "new", 0, 20))[0]] == ["درود حلقہ"]
     assert [g.name for g in (await join_service.discover(me, "bus", "new", 0, 20))[0]] == ["Busy Circle"]
-    page1, nxt = await join_service.discover(me, None, "new", 0, 2)
+    page1, nxt, _ = await join_service.discover(me, None, "new", 0, 2)
     assert [g.name for g in page1] == ["درود حلقہ", "Busy Circle"] and nxt == 2
     await join_service.join_public(me, quiet.id)
     statuses = {g.name: g.viewer_status for g in (await join_service.discover(me, None, "new", 0, 20))[0]}

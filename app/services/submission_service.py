@@ -1,12 +1,13 @@
 """The core submission use-case: store a recitation and roll up all totals."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import uuid
 
 from app.core import clock
 from app.core.exceptions import (
+    AppError,
     ConflictError,
     NotFoundError,
     PermissionDeniedError,
@@ -30,6 +31,10 @@ from app.schemas.submission import (
     SubmissionCreate,
     SubmissionResult,
     SubmissionOut,
+    SyncItem,
+    SyncItemResult,
+    SyncRequest,
+    SyncResult,
     Totals,
 )
 from app.config.settings import settings
@@ -87,18 +92,15 @@ class SubmissionService:
         week = await weekly_service.current()
 
         await lock_user(user.id)
-        today = await submission_repository.sum_for_user_since_all_groups(user.id, _start_of_today())
-        stored: list[tuple[Submission, str, bool]] = []
-        added = 0
-        for item in items:
-            submission, name, new = await self._store(
-                user, item, group_id, global_group.id, week, today + added, note)
-            stored.append((submission, name, new))
-            if new:
-                added += item.count
-        if added == 0:
-            return week, stored                     # a retry: already counted
+        per_day: dict[date, int] = {}
+        stored = [await self._store(user, item, group_id, global_group.id, week, per_day, note)
+                  for item in items]
+        added = sum(s.count for s, _, new in stored if new)
+        if added:                                   # 0 = a retry: already counted
+            await self._roll_up(user, week, added)
+        return week, stored
 
+    async def _roll_up(self, user: User, week: WeeklySession, added: int) -> None:
         # Roll-ups: atomic server-side increments (see repositories/counters).
         await inc_user_lifetime(user.id, added)     # also refreshes user.lifetime_total
         await streak_service.refresh(user)
@@ -110,12 +112,76 @@ class SubmissionService:
         # Last: everyone's logs update this one row, so hold its lock briefly.
         await inc_week(week.id, user.id, added)
         await self._invalidate(user.id)
-        return week, stored
+
+    async def sync(self, user: User, data: SyncRequest) -> SyncResult:
+        """Counts kept on the phone, sent when it's online again.
+
+        Unlike submit_bulk, each item stands alone: one the rules refuse never
+        holds back the rest. They count in the week that is open now (a closed
+        week's results never change) but on the day they were recited.
+        """
+        from app.services.community_service import community_service
+        from app.services.khatm_service import khatm_service
+        from app.services.weekly_service import weekly_service
+
+        global_group = await community_service.get_or_create_global_group()
+        week = await weekly_service.current()
+        await lock_user(user.id)
+
+        results: list[SyncItemResult] = []
+        fresh: list[tuple[Submission, str]] = []
+        for_khatm: list[tuple[Submission, str]] = []
+        per_day: dict[date, int] = {}
+        for item in data.items:
+            try:
+                s, name, new = await self._store(user, item, None, global_group.id, week, per_day, None)
+            except ConflictError:
+                results.append(SyncItemResult(client_uuid=item.client_uuid, status="duplicate"))
+            except AppError as e:
+                results.append(SyncItemResult(client_uuid=item.client_uuid, status="rejected",
+                                              code=e.code, message=e.message))
+            else:
+                result = SyncItemResult(client_uuid=item.client_uuid, submission_id=s.id,
+                                        status="saved" if new else "duplicate")
+                results.append(result)
+                if new:
+                    fresh.append((s, name))
+                if item.khatm_code and new:
+                    for_khatm.append((s, item.khatm_code))
+                elif item.khatm_code:           # sent before: say what happened then
+                    result.khatm = "added" if await khatm_service.was_added(s.id) else "not_added"
+        if for_khatm:
+            added = await khatm_service.add_logs(user, for_khatm)
+            for result in results:
+                result.khatm = result.khatm or added.get(result.submission_id)
+        if fresh:
+            await self._roll_up(user, week, sum(s.count for s, _ in fresh))
+            await self._announce_fresh(user, fresh)
+        return SyncResult(results=results, totals=await self._totals(user, week.id))
+
+    async def _announce_fresh(self, user: User, fresh: list[tuple[Submission, str]]) -> None:
+        """Tell the community about what was just recited, not about old counts."""
+        since = clock.now_utc() - timedelta(hours=1)
+        now = [(s, name) for s, name in fresh if s.recited_at >= since]
+        if len(now) == 1:
+            s, name = now[0]
+            await self._announce(user, "New recitation logged",
+                                 f"{public_name(user)} completed {name} ×{s.count}")
+        elif now:
+            await self._announce(
+                user, "New recitations logged",
+                f"{public_name(user)} logged {len(now)} recitations (×{sum(s.count for s, _ in now)}).")
 
     @staticmethod
-    async def _store(user: User, item: SubmissionCreate | BulkItem, group_id: uuid.UUID | None,
-                     feed_id: uuid.UUID, week: WeeklySession, today: int,
-                     note: str | None) -> tuple[Submission, str, bool]:
+    def _recited(item: SubmissionCreate | BulkItem | SyncItem) -> datetime:
+        return clock.recited_at(item.recited_at, settings.SUBMISSION_BACKDATE_DAYS)
+
+    @classmethod
+    async def _store(cls, user: User, item: SubmissionCreate | BulkItem | SyncItem,
+                     group_id: uuid.UUID | None, feed_id: uuid.UUID, week: WeeklySession,
+                     per_day: dict[date, int], note: str | None) -> tuple[Submission, str, bool]:
+        """``per_day``: what is already counted per local day, filled in here
+        as the days come up and shared by one request's items."""
         recitation = await recitation_repository.get(item.recitation_id)
         name = recitation.english_name if recitation else "Recitation"
         # Idempotency: a repeated client_uuid returns the existing log. Checked
@@ -126,22 +192,30 @@ class SubmissionService:
                 return existing, name, False
         if recitation is None:
             raise NotFoundError("Recitation not found")
+        if item.count <= 0:
+            raise ValidationAppError("The count must be more than zero.", code="bad_count")
         if item.count > settings.SUBMISSION_MAX_COUNT:
             raise ValidationAppError(
                 f"One log can be at most {settings.SUBMISSION_MAX_COUNT:,}.", code="log_too_large")
-        left = max(0, settings.SUBMISSION_MAX_PER_DAY - today)
+        recited = cls._recited(item)
+        day = clock.local_today(recited)
+        if day not in per_day:
+            per_day[day] = await submission_repository.sum_for_user_between(
+                user.id, clock.start_of_local_day(day), clock.start_of_local_day(day + timedelta(days=1)))
+        left = max(0, settings.SUBMISSION_MAX_PER_DAY - per_day[day])
         if item.count > left:
             raise ValidationAppError(
                 f"You can log up to {settings.SUBMISSION_MAX_PER_DAY:,} a day. "
-                f"You have {left:,} left today.", code="daily_limit")
+                f"You have {left:,} left for that day.", code="daily_limit")
 
         submission = Submission(
             group_id=group_id, week_id=week.id, user_id=user.id,
             recitation_id=item.recitation_id, count=item.count, note=note,
-            client_uuid=item.client_uuid, created_by=user.id,
+            client_uuid=item.client_uuid, created_by=user.id, recited_at=recited,
         )
         if await submission_repository.create_unique(submission) is None:
             raise ConflictError("Duplicate submission")
+        per_day[day] += item.count
         await activity_repository.create(ActivityItem(
             group_id=feed_id, actor_id=user.id, type="submission.created",
             text=f"{public_name(user)} completed {name} ×{item.count}",
@@ -213,7 +287,7 @@ class SubmissionService:
                 id=s.id, recitation_id=s.recitation_id,
                 recitation_name=rec.english_name if rec else "Recitation",
                 urdu_name=rec.urdu_name if rec else None,
-                count=s.count, created_at=s.created_at,
+                count=s.count, created_at=s.recited_at,
             ))
         return out
 
@@ -234,6 +308,8 @@ class SubmissionService:
         if not await claim_undo(submission.id):
             raise NotFoundError("Submission not found")
         await inc_user_lifetime(user.id, -submission.count)
+        from app.services.khatm_service import khatm_service
+        await khatm_service.undo_log(submission.id)
         await inc_week(submission.week_id, user.id, -submission.count)
         await streak_service.refresh(user)       # undoing today's only log breaks it
         await self._invalidate(user.id)
