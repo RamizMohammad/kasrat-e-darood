@@ -93,21 +93,52 @@ def _send_tokens_sync(tokens: list[str], title: str, body: str, data: dict | Non
         logger.error("FCM direct send failed: {}", exc)
 
 
-def _topic_sync(subscribe: bool, tokens: list[str], topic: str) -> None:
+# A phone that uninstalled the app, or signed out and threw its token away.
+_GONE = {"UNREGISTERED", "NOT_FOUND"}
+_NO_ROLE = {"PERMISSION_DENIED", "UNAUTHENTICATED"}
+
+
+def topic_problem(reasons: list[str]) -> str | None:
+    """What went wrong for some phones, in words that say how to fix it; None
+    when only phones that no longer exist failed."""
+    left = [r for r in reasons if r not in _GONE]
+    if not left:
+        return None
+    words = f"{', '.join(sorted(set(left)))} for {len(left)} phone(s)"
+    if _NO_ROLE & set(left):
+        words += (". In Google Cloud > IAM give the service account of firebase.json the role "
+                  "'Firebase Cloud Messaging API Admin'")
+    return words
+
+
+def _short(exc: Exception) -> str:
+    """One line: Google sometimes answers with a whole web page."""
+    return " ".join(str(exc).split("<", 1)[0].split())[:300]
+
+
+def topic_sync(subscribe: bool, tokens: list[str], topic: str) -> bool:
+    """Blocking. False when it didn't work (the log says why)."""
     if not tokens:
-        return
+        return True
+    what = "subscribe" if subscribe else "unsubscribe"
     if not _enabled():
-        outbox.append({"kind": "subscribe" if subscribe else "unsubscribe",
-                       "topic": topic, "tokens": list(tokens)})
-        return
+        outbox.append({"kind": what, "topic": topic, "tokens": list(tokens)})
+        return True
     try:  # pragma: no cover
         from firebase_admin import messaging
         fn = messaging.subscribe_to_topic if subscribe else messaging.unsubscribe_from_topic
-        # FCM takes at most 1000 tokens per call.
+        reasons: list[str] = []
+        # At most 1000 tokens per call. It doesn't raise when a phone is
+        # refused (or all of them): that is only in the answer.
         for i in range(0, len(tokens), 1000):
-            fn(tokens[i:i + 1000], topic)
+            reasons += [str(e.reason) for e in fn(tokens[i:i + 1000], topic).errors]
+        problem = topic_problem(reasons)
+        if problem:
+            logger.error("FCM topic {} {} failed: {}", what, topic, problem)
+        return problem is None
     except Exception as exc:  # pragma: no cover
-        logger.error("FCM topic {} {} failed: {}", "subscribe" if subscribe else "unsubscribe", topic, exc)
+        logger.error("FCM topic {} {} failed: {}", what, topic, _short(exc))
+        return False
 
 
 # ── async API ───────────────────────────────────────────────────────────────
@@ -116,7 +147,7 @@ _pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="fcm")
 _QUEUED = "fcm_calls"
 
 
-def _run_all(calls: list[tuple[Callable[..., None], tuple]]) -> None:
+def _run_all(calls: list[tuple[Callable[..., object], tuple]]) -> None:
     for fn, args in calls:
         try:
             fn(*args)
@@ -124,7 +155,7 @@ def _run_all(calls: list[tuple[Callable[..., None], tuple]]) -> None:
             logger.exception("FCM call failed")
 
 
-async def _dispatch(fn: Callable[..., None], *args) -> None:
+async def _dispatch(fn: Callable[..., object], *args) -> None:
     """Queue one blocking FCM call; one request's calls keep their order."""
     if not _enabled():
         fn(*args)                       # only records it in ``outbox``
@@ -161,8 +192,8 @@ async def send_to_tokens(tokens: list[str], title: str, body: str, data: dict | 
 
 
 async def subscribe(tokens: list[str], topic: str) -> None:
-    await _dispatch(_topic_sync, True, tokens, topic)
+    await _dispatch(topic_sync, True, tokens, topic)
 
 
 async def unsubscribe(tokens: list[str], topic: str) -> None:
-    await _dispatch(_topic_sync, False, tokens, topic)
+    await _dispatch(topic_sync, False, tokens, topic)

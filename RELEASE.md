@@ -12,6 +12,7 @@ needs the new server.
       `FIREBASE_CREDENTIALS_FILE=conf/firebase.json`, no `ANDROID_CERT_SHA256` line.
 - [ ] `conf/firebase.json` (or the path in `FIREBASE_KEY_PATH`) is on the server, is a **file** and
       not a folder, says `"type": "service_account"`, and is readable by the container (uid 10001).
+      In Google Cloud > IAM its `client_email` has the role **Firebase Cloud Messaging API Admin**.
 
 **Deploy**
 ```bash
@@ -29,6 +30,8 @@ nginx, when `conf/kasrat-darood.conf` changed: copy it, `nginx -t`, reload.
 - [ ] Start a khatm in the app, open its `/k/…` link in a browser on another phone, add a
       count there, see it in the app, take it out again.
 - [ ] `/rules`, `/privacy` and `/delete-account` open in a browser, and what they say is true.
+- [ ] If the log ever said "FCM topic … failed", once it is fixed:
+      `docker exec kasrat-api python -m scripts_sync_topics` (says "0 failed").
 - [ ] First release with `erase_account_data` only:
       `docker exec kasrat-api python -m scripts_cleanup_deleted`
 

@@ -16,7 +16,10 @@ redis==5.2.1
 # --- Auth ---
 PyJWT==2.15.1
 cryptography==51.0.1
-firebase-admin==6.6.0
+# From 7.7.0 joining and leaving topics goes through the FCM v1 API. Older ones
+# use iid.googleapis.com, which refused us (401) and is switched off in Sept 2027.
+# The key's service account needs the role "Firebase Cloud Messaging API Admin".
+firebase-admin==7.8.0
 # --- Google Sign-In (verify Google ID tokens) ---
 google-auth==2.38.0
 requests==2.34.2
