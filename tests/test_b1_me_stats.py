@@ -39,7 +39,7 @@ async def _log_at(user, rec, gid, week, when: datetime, count: int = 1):
     """A log with a chosen timestamp (what the app would have sent then)."""
     s = await insert(Submission(group_id=gid, week_id=week.id, user_id=user.id,
                                 recitation_id=rec.id, count=count))
-    s.created_at = when
+    s.created_at = s.recited_at = when
     await insert(s)
     return s
 
@@ -272,7 +272,8 @@ async def test_stats_me_is_fast_with_5000_submissions(init_db):
     now = clock.now_utc()
     rows = [dict(id=_uuid.uuid4(), group_id=gid, week_id=week.id, user_id=user.id,
                  recitation_id=(rec.id if i % 3 else rec2.id), count=(i % 50) + 1,
-                 created_at=now - timedelta(hours=i * 1.7))      # spread over ~354 days
+                 created_at=now - timedelta(hours=i * 1.7),
+                 recited_at=now - timedelta(hours=i * 1.7))      # spread over ~354 days
             for i in range(5000)]
     await db().execute(sa_insert(Submission), rows)
     t = time.perf_counter()

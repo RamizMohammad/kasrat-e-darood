@@ -63,15 +63,19 @@ class GroupRepository(BaseRepository[Group]):
 
     async def public_ids(self) -> list[uuid.UUID]:
         stmt = select(Group.id).where(Group.deleted.is_(False), Group.is_global.is_(False),
-                                      Group.privacy == Privacy.PUBLIC)
+                                      Group.privacy == Privacy.PUBLIC, Group.under_review.is_(False))
         return list((await db().execute(stmt)).scalars().all())
 
     async def all_live_ids(self) -> list[uuid.UUID]:
         stmt = select(Group.id).where(Group.deleted.is_(False), Group.is_global.is_(False))
         return list((await db().execute(stmt)).scalars().all())
 
-    async def discover(self, q: str | None, limit: int = 1000) -> list[Group]:
-        stmt = self.live().where(Group.is_global.is_(False), Group.privacy == Privacy.PUBLIC)
+    async def discover(self, q: str | None, hidden: list[uuid.UUID] | None = None,
+                       limit: int = 1000) -> list[Group]:
+        stmt = self.live().where(Group.is_global.is_(False), Group.privacy == Privacy.PUBLIC,
+                                 Group.under_review.is_(False))
+        if hidden:
+            stmt = stmt.where(Group.id.not_in(hidden))
         q = (q or "").strip()
         if q:
             stmt = stmt.where(or_(

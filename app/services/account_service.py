@@ -1,8 +1,8 @@
 """What account deletion removes besides the user row itself.
 
-Counts stay in the community's and circles' past totals, but nothing left
-behind names the person: circles they own pass to someone else, and their
-memberships, phones, inbox, feed rows, notes and codes go.
+Counts stay in the community's and groups' past totals, but nothing left
+behind names the person: groups they own pass to someone else, and their
+memberships, khatms, reports, phones, inbox, feed rows, notes and codes go.
 """
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ from app.models.group import (
     MemberStatus,
     RequestStatus,
 )
+from app.models.report import Hide, Report
 from app.models.submission import Submission
 from app.models.user import User
 from app.models.weekly_session import WeeklySession
@@ -40,6 +41,7 @@ async def erase_account_data(user: User) -> None:
     """Safe to run again on an account that was already deleted."""
     touched = await _hand_over_groups(user)
     touched |= await _leave_everywhere(user)
+    await _forget_khatms(user)
     await _forget_devices(user)
     await _scrub_history(user)
 
@@ -108,6 +110,15 @@ async def _leave_everywhere(user: User) -> set[uuid.UUID]:
                        .values(deleted=True, updated_at=utcnow())
                        .execution_options(synchronize_session=False))
     return left
+
+
+async def _forget_khatms(user: User) -> None:
+    from app.services.khatm_service import khatm_service
+    await khatm_service.forget_user(user)
+    about_them = lambda t: (t.kind == "user") & (t.target_id == user.id)      # noqa: E731
+    for stmt in (delete(Hide).where((Hide.user_id == user.id) | about_them(Hide)),
+                 delete(Report).where((Report.reporter_id == user.id) | about_them(Report))):
+        await db().execute(stmt.execution_options(synchronize_session=False))
 
 
 async def _forget_devices(user: User) -> None:

@@ -2,7 +2,8 @@
 
 The current streak counts runs that end today or yesterday, so it doesn't drop
 to zero in the morning before you've logged; it breaks once a whole day passes
-with no log. It's recomputed from submissions on every log and undo (so it's
+with no log. Days are when it was recited (submissions.recited_at), so counts
+made without internet and sent later still keep it. It's recomputed from submissions on every log and undo (so it's
 always exact), and a nightly job zeroes it for users who missed yesterday.
 """
 from __future__ import annotations
@@ -32,7 +33,7 @@ _NUDGE = {
 # is constant within a run of consecutive days.
 _RUNS_SQL = text("""
     WITH days AS (
-        SELECT DISTINCT (created_at AT TIME ZONE :tz)::date AS d
+        SELECT DISTINCT (recited_at AT TIME ZONE :tz)::date AS d
         FROM submissions
         WHERE user_id = :uid AND deleted = false
     ), runs AS (
@@ -78,7 +79,7 @@ class StreakService:
         logged_recently = exists().where(and_(
             Submission.user_id == User.id,
             Submission.deleted.is_(False),
-            Submission.created_at >= since,
+            Submission.recited_at >= since,
         ))
         res = await db().execute(
             update(User).where(User.streak_days > 0, ~logged_recently)
@@ -92,7 +93,7 @@ class StreakService:
         logged_today = exists().where(and_(
             Submission.user_id == User.id,
             Submission.deleted.is_(False),
-            Submission.created_at >= clock.start_of_today(),
+            Submission.recited_at >= clock.start_of_today(),
         ))
         rows = (await db().execute(
             select(User.id, User.lang, User.preferences, DeviceToken.fcm_token)

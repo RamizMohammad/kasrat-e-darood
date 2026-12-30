@@ -8,9 +8,11 @@ from app.api.v1.beta.router import router as beta_router
 from app.api.v1.dashboard.router import router as dashboard_router
 from app.api.v1.groups.router import router as groups_router
 from app.api.v1.invites.router import router as invites_router
+from app.api.v1.khatms.router import router as khatms_router
 from app.api.v1.leaderboards.router import router as leaderboards_router
 from app.api.v1.notifications.router import router as notifications_router
 from app.api.v1.recitations.router import router as recitations_router
+from app.api.v1.reports.router import router as reports_router
 from app.api.v1.statistics.router import router as statistics_router
 from app.api.v1.submissions.router import router as submissions_router
 from app.api.v1.users.router import router as users_router
@@ -32,3 +34,5 @@ api_router.include_router(leaderboards_router)
 api_router.include_router(weeks_router)
 api_router.include_router(groups_router)
 api_router.include_router(invites_router)
+api_router.include_router(khatms_router)
+api_router.include_router(reports_router)

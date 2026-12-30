@@ -9,8 +9,9 @@
    and give it recitations:  python -m scripts_seed   (same DATABASE_URL)
 2. python loadtest.py --url http://localhost:8010 --users 50 --seconds 60
 
-Each user opens Home, logs a few times and looks at the ranks, with a short
-pause between, like a person. It makes accounts and logs, so it refuses the
+Each user opens Home, logs a few times (now and then a day of counts at once,
+like a phone that was offline), looks at the ranks and at a shared khatm, with
+a short pause between, like a person. It makes accounts and logs, so it refuses the
 production host.
 """
 from __future__ import annotations
@@ -22,6 +23,7 @@ import sys
 import time
 import uuid
 from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 import httpx
@@ -35,10 +37,10 @@ class Stats:
         self.ms: dict[str, list[float]] = defaultdict(list)
         self.bad: Counter = Counter()
 
-    async def call(self, c: httpx.AsyncClient, name: str, method: str, path: str, **kw):
+    async def call(self, c: httpx.AsyncClient, name: str, method: str, path: str, *, api: bool = True, **kw):
         start = time.perf_counter()
         try:
-            r = await c.request(method, API + path, **kw)
+            r = await c.request(method, (API if api else "") + path, **kw)
         except httpx.HTTPError as e:
             self.bad[f"{name}: {type(e).__name__}"] += 1
             return None
@@ -61,6 +63,10 @@ async def person(c: httpx.AsyncClient, stats: Stats, until: float, logged: list[
     if not recs:
         stats.bad["no recitations: run scripts_seed first"] += 1
         return
+    r = await stats.call(c, "khatm", "POST", "/khatms", headers=h, json={
+        "title": "Load test", "recitation_id": recs[0], "target": 1_000_000,
+        "ends_on": (date.today() + timedelta(days=1)).isoformat()})
+    code = r.json()["code"] if r is not None else None
     while time.monotonic() < until:
         await stats.call(c, "home", "GET", "/dashboard", headers=h)
         for _ in range(3):
@@ -70,6 +76,14 @@ async def person(c: httpx.AsyncClient, stats: Stats, until: float, logged: list[
             if r is not None:
                 logged.append(n)
             await asyncio.sleep(random.uniform(0.2, 1.0))
+        if random.random() < 0.2:
+            items = [{"recitation_id": random.choice(recs), "count": random.choice((1, 33, 100)),
+                      "client_uuid": str(uuid.uuid4()), "recited_at": datetime.now(timezone.utc).isoformat()}
+                     for _ in range(20)]
+            if await stats.call(c, "offline", "POST", "/submissions/bulk", headers=h, json={"items": items}) is not None:
+                logged.extend(i["count"] for i in items)
+        if code:
+            await stats.call(c, "web page", "GET", f"/k/{code}", api=False)
         await stats.call(c, "ranks", "GET", "/leaderboards/global?scope=week&limit=100", headers=h)
         await stats.call(c, "me", "GET", "/statistics/me", headers=h)
         await asyncio.sleep(random.uniform(0.5, 2.0))

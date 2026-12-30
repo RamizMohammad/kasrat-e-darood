@@ -1,9 +1,10 @@
 """Users."""
 from __future__ import annotations
 
+from datetime import datetime
 from enum import Enum
 
-from sqlalchemy import Index, String, text as sql_text
+from sqlalchemy import DateTime, Index, Integer, String, text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import AuditMixin, Base, counter, enum_col, json_dict
@@ -39,6 +40,10 @@ class User(AuditMixin, Base):
     best_streak: Mapped[int] = counter()
     last_active_at: Mapped[str | None] = mapped_column(String(40))
     preferences: Mapped[dict] = json_dict()
+    # The newest version of the rules (/rules) this person agreed to; 0 = none
+    # yet, which is also what everyone on app 3.1.1 and older has.
+    rules_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    rules_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
         # One live account per email (deleted accounts have email cleared).

@@ -38,6 +38,7 @@ from app.repositories.group_repo import (
     join_request_repository,
     membership_repository,
 )
+from app.repositories.report_repo import hide_repository
 from app.repositories.user_repo import user_repository
 from app.schemas.group import (
     DecideResult,
@@ -244,7 +245,8 @@ class JoinService:
     # ── Discover ─────────────────────────────────────────────────────────
 
     async def discover(self, user: User, q: str | None, sort: str, offset: int, limit: int):
-        groups = await group_repository.discover(q)
+        hidden = await hide_repository.ids(user.id, "group")
+        groups = await group_repository.discover(q, hidden)
         if sort == "active":
             active = await board_repo.active_since(clock.now_utc() - timedelta(days=7), [g.id for g in groups])
             groups.sort(key=lambda g: (-active.get(g.id, 0), -g.member_count, g.name.lower()))
@@ -259,7 +261,7 @@ class JoinService:
             items.append(GroupPreview(**card(g, totals.get(g.id, 0)).model_dump(), viewer_status=status,
                                       full=g.member_count >= g.member_limit))
         next_offset = offset + limit if offset + limit < len(groups) else None
-        return items, next_offset
+        return items, next_offset, len(hidden)
 
 
 join_service = JoinService()

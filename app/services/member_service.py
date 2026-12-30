@@ -133,7 +133,7 @@ class MemberService:
     async def _managed_target(self, actor: User, group_id: uuid.UUID, target_id: uuid.UUID):
         group = await load_group(group_id)
         if group.is_global:
-            raise PermissionDeniedError("Nobody can be removed from the global circle", code="global_group")
+            raise PermissionDeniedError("Nobody can be removed from this group", code="global_group")
         me = await require_member(group, actor, Permission.MEMBER_MANAGE)
         if target_id == actor.id:
             raise PermissionDeniedError("Use leave instead", code="self")
@@ -151,7 +151,7 @@ class MemberService:
     async def leave(self, user: User, group_id: uuid.UUID) -> None:
         group = await load_group(group_id)
         if group.is_global:
-            raise PermissionDeniedError("Everyone stays in the global circle", code="global_group")
+            raise PermissionDeniedError("Everyone stays in this group", code="global_group")
         m = await require_member(group, user)
         if MemberRole(m.role) == MemberRole.OWNER:
             raise ConflictError("Transfer ownership before leaving", code="owner_must_transfer")

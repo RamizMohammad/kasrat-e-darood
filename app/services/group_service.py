@@ -28,6 +28,7 @@ from app.repositories.group_repo import (
     join_request_repository,
     membership_repository,
 )
+from app.repositories.report_repo import hide_repository
 from app.repositories.submission_repo import submission_repository
 from app.repositories.user_repo import user_repository
 from app.schemas.board import BoardEntry, BoardResponse, MiniUser
@@ -67,7 +68,7 @@ def invite_link(code: str) -> str:
 
 
 def share_text(group: Group) -> str:
-    return (f"Join my Kasrat-e-Darood circle {group.name} — code {group.invite_code} — "
+    return (f"Join my Kasrat-e-Darood group {group.name} — code {group.invite_code} — "
             f"{invite_link(group.invite_code)}")
 
 
@@ -260,7 +261,7 @@ class GroupService:
     async def update_group(self, group_id: uuid.UUID, data: GroupUpdate, by: User) -> GroupDetail:
         group = await load_group(group_id)
         if group.is_global:
-            raise PermissionDeniedError("The global circle can't be edited", code="global_group")
+            raise PermissionDeniedError("This group can't be edited", code="global_group")
         m = await require_member(group, by, Permission.GROUP_MANAGE)
         patch = data.model_dump(exclude_unset=True)
         for key in ("name", "privacy", "join_rule", "total_only"):
@@ -279,7 +280,7 @@ class GroupService:
     async def delete_group(self, group_id: uuid.UUID, by: User, confirm_name: str) -> None:
         group = await load_group(group_id)
         if group.is_global:
-            raise PermissionDeniedError("The global circle can't be deleted", code="global_group")
+            raise PermissionDeniedError("This group can't be deleted", code="global_group")
         await require_member(group, by, Permission.GROUP_DELETE)
         if " ".join(confirm_name.split()).casefold() != group.name.casefold():
             raise ValidationAppError("Type the group's name exactly to delete it", code="name_mismatch")
@@ -297,7 +298,7 @@ class GroupService:
     async def rotate_invite_code(self, group_id: uuid.UUID, by: User | None = None) -> str:
         group = await load_group(group_id)
         if group.is_global:
-            raise PermissionDeniedError("The global circle has no invite code", code="global_group")
+            raise PermissionDeniedError("This group has no invite code", code="global_group")
         if by is not None:
             await require_member(group, by, Permission.GROUP_MANAGE)
         for _ in range(8):
@@ -350,7 +351,8 @@ class GroupService:
             raise ValidationAppError("metric must be total or avg", code="invalid_metric")
         week = await weekly_service.current()
         mine = set(await membership_repository.active_group_ids(user.id))
-        ids = list(set(await group_repository.public_ids()) | mine)
+        hidden = set(await hide_repository.ids(user.id, "group"))
+        ids = list((set(await group_repository.public_ids()) - hidden) | mine)
         groups = await group_repository.list_by_ids(ids)
         totals = await board_repo.group_totals([g.id for g in groups], week.id)
         rows = []

@@ -6,13 +6,14 @@ from fastapi import APIRouter, Depends, Query
 
 from app.core.exceptions import NotFoundError, PermissionDeniedError, ValidationAppError
 from app.dependencies.auth import get_current_user
+from app.models.base import utcnow
 from app.models.user import GlobalRole, User
 from app.repositories.user_repo import user_repository
 from app.schemas.auth import OkResponse
 from app.schemas.preferences import Preferences
 from app.services.device_service import device_service
 from app.schemas.user import (
-    DeviceIn, PublicUserOut, RoleUpdate, UserListResponse, UserOut, UserUpdate,
+    DeviceIn, PublicUserOut, RoleUpdate, RulesAgreed, UserListResponse, UserOut, UserUpdate,
 )
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -87,6 +88,17 @@ async def update_me(
         # Group pushes are topics: follow or drop every group topic.
         await device_service.sync_user(user)
     return UserOut.model_validate(user)
+
+
+@router.post("/me/rules", response_model=OkResponse)
+async def agree_to_rules(body: RulesAgreed, user: User = Depends(get_current_user)) -> OkResponse:
+    """They read the rules and tapped "I agree". An older version sent late
+    (a phone that had no internet) doesn't replace a newer one."""
+    if body.version > user.rules_version:
+        user.rules_version = body.version
+        user.rules_accepted_at = utcnow()
+        await user_repository.save(user)
+    return OkResponse()
 
 
 @router.post("/me/devices", response_model=OkResponse)

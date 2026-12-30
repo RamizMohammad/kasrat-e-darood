@@ -33,6 +33,7 @@ class UserOut(PublicUserOut):
     best_streak: int = 0
     created_at: datetime | None = None      # "Member since" on the Me tab
     preferences: Preferences = Field(default_factory=Preferences)
+    rules_version: int = 0                  # the rules they agreed to; 0 = none yet
 
     @field_validator("preferences", mode="before")
     @classmethod
@@ -74,6 +75,10 @@ class UserListResponse(BaseModel):
     items: list[UserOut]
     next_cursor: str | None = None
     total: int
+
+
+class RulesAgreed(BaseModel):
+    version: int = Field(ge=1, le=1000)
 
 
 class DeviceIn(BaseModel):
