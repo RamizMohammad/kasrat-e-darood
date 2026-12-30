@@ -45,19 +45,36 @@ async def list_recitations(
     if user is None and (group_id is not None or q):
         raise UnauthorizedError("Missing bearer token")
     recs = await recitation_service.list_recitations(group_id, q)
-    etag = _library_etag(recs, group_id, q)
+    cats = await recitation_service.list_categories()
+    etag = _library_etag(recs, cats, group_id, q)
     if etag in _if_none_match(request):
         return Response(status_code=304, headers={"ETag": etag})
     response.headers["ETag"] = etag
-    return [RecitationOut.model_validate(r) for r in recs]
+    return _with_category_names(recs, cats)
 
 
-def _library_etag(recs, group_id, q) -> str:
-    """Changes whenever a recitation is added, edited, removed or re-sorted."""
+def _with_category_names(recs, cats) -> list[RecitationOut]:
+    by_id = {c.id: c for c in cats}
+    by_name = {c.name: c for c in cats}
+    out = []
+    for r in recs:
+        item = RecitationOut.model_validate(r)
+        c = by_id.get(r.category_id) or by_name.get(r.category)
+        if c is not None:
+            item.category_hindi, item.category_urdu = c.hindi_name, c.urdu_name
+        out.append(item)
+    return out
+
+
+def _library_etag(recs, cats, group_id, q) -> str:
+    """Changes whenever a recitation or category is added, edited, removed or
+    re-sorted. Raise the number when the reply itself gets new fields."""
     h = hashlib.sha256()
-    h.update(f"v1|{group_id}|{q or ''}|{len(recs)}".encode())
+    h.update(f"v2|{group_id}|{q or ''}|{len(recs)}".encode())
     for r in recs:
         h.update(f"|{r.id}:{r.updated_at.isoformat() if r.updated_at else ''}".encode())
+    for c in cats:
+        h.update(f"|{c.id}:{c.updated_at.isoformat() if c.updated_at else ''}".encode())
     return 'W/"' + h.hexdigest()[:32] + '"'
 
 

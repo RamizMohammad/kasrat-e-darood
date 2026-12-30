@@ -11,6 +11,7 @@ class RecitationStat(BaseModel):
     recitation_id: uuid.UUID
     name: str
     urdu_name: str | None = None
+    hindi_name: str | None = None
     category: str | None = None
     count: int
 

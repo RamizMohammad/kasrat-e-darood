@@ -13,6 +13,8 @@ class Category(AuditMixin, Base):
     __tablename__ = "categories"
 
     name: Mapped[str] = mapped_column(String(80), nullable=False)
+    hindi_name: Mapped[str | None] = mapped_column(String(80))
+    urdu_name: Mapped[str | None] = mapped_column(String(80))
     slug: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
     color: Mapped[str] = mapped_column(String(16), default="#004532", server_default="#004532", nullable=False)
     icon: Mapped[str | None] = mapped_column(String(64))
@@ -26,6 +28,7 @@ class Recitation(AuditMixin, Base):
     arabic_name: Mapped[str] = mapped_column(Text, nullable=False)
     english_name: Mapped[str] = mapped_column(String(200), nullable=False)
     urdu_name: Mapped[str | None] = mapped_column(String(200))
+    hindi_name: Mapped[str | None] = mapped_column(String(200))
     transliteration: Mapped[str | None] = mapped_column(Text)
     category: Mapped[str | None] = mapped_column(String(80))  # denormalised label (Surah, Zikr…)
     translation: Mapped[str | None] = mapped_column(Text)

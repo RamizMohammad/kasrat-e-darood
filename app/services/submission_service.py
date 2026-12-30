@@ -287,6 +287,7 @@ class SubmissionService:
                 id=s.id, recitation_id=s.recitation_id,
                 recitation_name=rec.english_name if rec else "Recitation",
                 urdu_name=rec.urdu_name if rec else None,
+                hindi_name=rec.hindi_name if rec else None,
                 count=s.count, created_at=s.recited_at,
             ))
         return out

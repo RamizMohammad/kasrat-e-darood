@@ -39,6 +39,7 @@ class RecitationRepository(BaseRepository[Recitation]):
                 Recitation.english_name.ilike(like, escape="\\"),
                 Recitation.arabic_name.ilike(like, escape="\\"),
                 Recitation.urdu_name.ilike(like, escape="\\"),
+                Recitation.hindi_name.ilike(like, escape="\\"),
                 Recitation.transliteration.ilike(like, escape="\\"),
                 Recitation.translation.ilike(like, escape="\\"),
                 Recitation.category.ilike(like, escape="\\"),

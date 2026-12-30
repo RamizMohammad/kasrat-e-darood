@@ -99,5 +99,6 @@ class MySubmissionOut(BaseModel):
     recitation_id: uuid.UUID
     recitation_name: str
     urdu_name: str | None = None
+    hindi_name: str | None = None
     count: int
     created_at: datetime          # when it was recited (see Submission.recited_at)

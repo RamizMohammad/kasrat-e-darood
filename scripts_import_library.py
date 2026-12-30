@@ -44,6 +44,7 @@ from loguru import logger
 from sqlalchemy import select, text
 
 from app.core.logging import configure_logging
+from app.data import library_names
 from app.database.migrate import upgrade_head
 from app.database.postgres import close_postgres, db, session_scope
 from app.models.category import Category, Recitation
@@ -61,7 +62,7 @@ CATEGORIES = {
 }
 
 # Fields an import may fill in when they're empty on an existing row.
-FILLABLE = ("arabic_name", "urdu_name", "transliteration", "translation",
+FILLABLE = ("arabic_name", "urdu_name", "hindi_name", "transliteration", "translation",
             "description", "reference", "category", "category_id")
 
 
@@ -319,7 +320,8 @@ async def ensure_categories() -> dict[str, Category]:
     for slug, data in CATEGORIES.items():
         cat = (await session.execute(select(Category).where(Category.slug == slug))).scalar()
         if cat is None:
-            cat = Category(slug=slug, **data)
+            hindi, urdu = library_names.CATEGORIES.get(slug, (None, None))
+            cat = Category(slug=slug, hindi_name=hindi, urdu_name=urdu, **data)
             session.add(cat)
             await session.flush()
             logger.info("Category added: {}", data["name"])
@@ -346,6 +348,10 @@ async def import_items(items: list[dict], cats: dict[str, Category], report: Rep
         data = {k: item.get(k) for k in ("english_name", "urdu_name", "arabic_name", "transliteration",
                                          "translation", "reference", "description", "default_increment",
                                          "sort_order", "icon")}
+        hindi, urdu = library_names.names(source_key=item["key"], english_name=item["english_name"],
+                                          reference=item.get("reference"), sort_order=item["sort_order"])
+        data["hindi_name"] = hindi
+        data["urdu_name"] = data["urdu_name"] or urdu
         data["category"] = cat.name
         data["category_id"] = cat.id
         data["color"] = cat.color

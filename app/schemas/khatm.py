@@ -79,6 +79,7 @@ class KhatmOut(BaseModel):
     recitation_id: uuid.UUID
     recitation_name: str
     urdu_name: str | None = None
+    hindi_name: str | None = None
     target: int
     total: int
     my_total: int = 0

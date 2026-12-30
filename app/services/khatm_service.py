@@ -161,6 +161,7 @@ class KhatmService:
             recitation_id=k.recitation_id,
             recitation_name=rec.english_name if rec else "Recitation",
             urdu_name=rec.urdu_name if rec else None,
+            hindi_name=rec.hindi_name if rec else None,
             target=k.target, total=k.total, my_total=mine, people=people,
             ends_on=k.ends_on, state=state_of(k), guests=k.guests, group_id=k.group_id,
             owner_name=(owner.display_name if is_owner and owner else
