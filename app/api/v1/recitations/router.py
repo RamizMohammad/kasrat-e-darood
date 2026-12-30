@@ -6,8 +6,8 @@ import hashlib
 
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 
-from app.core.exceptions import PermissionDeniedError
-from app.dependencies.auth import get_current_user
+from app.core.exceptions import PermissionDeniedError, UnauthorizedError
+from app.dependencies.auth import get_current_user, get_optional_user
 from app.models.user import GlobalRole, User
 from app.schemas.recitation import (
     CategoryOut,
@@ -34,11 +34,16 @@ async def list_recitations(
     response: Response,
     group_id: uuid.UUID | None = None,
     q: str | None = Query(default=None, max_length=80),
-    _: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
 ):
     """The library. Sends an ETag; a client that already has this version
     (If-None-Match) gets 304 and no body, so the app doesn't download the
-    whole library on every launch."""
+    whole library on every launch.
+
+    Open without signing in (the app can be used without an account), but only
+    the plain list: a group's own recitations and searching need an account."""
+    if user is None and (group_id is not None or q):
+        raise UnauthorizedError("Missing bearer token")
     recs = await recitation_service.list_recitations(group_id, q)
     etag = _library_etag(recs, group_id, q)
     if etag in _if_none_match(request):

@@ -93,6 +93,8 @@ _DELETE = {
 # In English only, so there is one text that counts.
 _PRIVACY = [
     ("Who we are", "Kasrat-e-Darood is made by Mohammad Ramiz. For anything about your data, write to {mail}."),
+    ("Without an account", "You can use the app without signing in. Then your counts stay on your phone and we do not get them. "
+                           "They come to us only if you sign in later and choose to add them."),
     ("What we keep", "Your name and email address. If you sign in with Google, also the picture of your Google account. "
                      "If you use a password, only a scrambled form of it that nobody can read.\n"
                      "What you do in the app: the darood you count and when, your groups, khatms, picture and settings, "
