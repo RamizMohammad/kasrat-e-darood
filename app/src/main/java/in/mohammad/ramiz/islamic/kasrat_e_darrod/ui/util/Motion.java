@@ -21,9 +21,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.appbar.AppBarLayout;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.Restart;
 
 /**
- * Subtle, shared motion. Everything respects the system "remove animations" setting.
+ * Quiet, shared motion: short ways, unhurried, nothing bounces. Everything respects the system "remove animations" setting.
  *   enterList   — rows fade up a little, staggered, the first time a list fills
  *   enterStack  — the same for the children of a column (e.g. the Me cards)
  *   appear      — content that replaces a loading state fades in
@@ -47,6 +48,11 @@ public final class Motion {
         return ValueAnimator.areAnimatorsEnabled();
     }
 
+    /** Not when the same screen comes back in another language or theme: it only fades over. */
+    private static boolean opening() {
+        return enabled() && !Restart.now();
+    }
+
     private static float dp(@NonNull View v, float n) {
         return n * v.getResources().getDisplayMetrics().density;
     }
@@ -55,7 +61,7 @@ public final class Motion {
 
     /** Run once, right after a list's first data is in. */
     public static void enterList(@NonNull RecyclerView list) {
-        if (!enabled()) return;
+        if (!opening()) return;
         LayoutAnimationController c = AnimationUtils.loadLayoutAnimation(list.getContext(), R.anim.layout_enter);
         list.setLayoutAnimation(c);
         list.setLayoutAnimationListener(new Animation.AnimationListener() {
@@ -69,10 +75,10 @@ public final class Motion {
         list.scheduleLayoutAnimation();
     }
 
-    /** Fade-up the visible children of a column, 40 ms apart. */
+    /** Fade-up the visible children of a column, one after another. */
     public static void enterStack(@NonNull ViewGroup column) {
-        if (!enabled()) return;
-        float dy = dp(column, 12);
+        if (!opening()) return;
+        float dy = dp(column, 8);
         int n = 0;
         for (int i = 0; i < column.getChildCount(); i++) {
             View v = column.getChildAt(i);
@@ -80,8 +86,8 @@ public final class Motion {
             v.setAlpha(0f);
             v.setTranslationY(dy);
             v.animate().alpha(1f).translationY(0f)
-                    .setStartDelay(40L * Math.min(n++, MAX_STAGGER))
-                    .setDuration(280)
+                    .setStartDelay(55L * Math.min(n++, MAX_STAGGER))
+                    .setDuration(420)
                     .setInterpolator(new FastOutSlowInInterpolator())
                     // The delay sticks to the view's animator: clear it for whatever animates it next.
                     .withEndAction(() -> v.animate().setStartDelay(0))
@@ -106,9 +112,9 @@ public final class Motion {
 
     /** Content that takes over from a loading state. No effect while the screen is still opening. */
     public static void appear(@NonNull View v) {
-        if (!enabled() || !v.getRootView().isLaidOut()) return;
+        if (!opening() || !v.getRootView().isLaidOut()) return;
         place(v, 0f, 0f, 0f);
-        settle(v, 220);
+        settle(v, 340);
     }
 
     /** Makes {@code v} visible; it drops in if it wasn't showing already. */
@@ -117,22 +123,22 @@ public final class Motion {
         v.setVisibility(View.VISIBLE);
         if (!enabled()) return;
         place(v, 0f, 0f, -dp(v, 6));
-        settle(v, 220);
+        settle(v, 340);
     }
 
     /** Same place, new content. */
     public static void swap(@NonNull View v) {
         if (!enabled()) return;
         place(v, 0.2f, 0f, dp(v, 6));
-        settle(v, 220);
+        settle(v, 340);
     }
 
     /** @param dir +1 = moved forward (comes from the end edge), -1 = back. Mirrored in RTL. */
     public static void slideIn(@NonNull View v, int dir) {
         if (!enabled()) return;
         boolean rtl = v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-        place(v, 0f, dp(v, 28) * dir * (rtl ? -1 : 1), 0f);
-        settle(v, 260);
+        place(v, 0f, dp(v, 18) * dir * (rtl ? -1 : 1), 0f);
+        settle(v, 380);
     }
 
     /** A short sideways shake: this one needs fixing. */
@@ -140,8 +146,8 @@ public final class Motion {
         if (!enabled()) return;
         float d = dp(v, 1);
         ObjectAnimator a = ObjectAnimator.ofFloat(v, View.TRANSLATION_X,
-                0f, -8 * d, 7 * d, -5 * d, 3 * d, 0f);
-        a.setDuration(360);
+                0f, -4 * d, 4 * d, -2 * d, 0f);
+        a.setDuration(420);
         a.start();
     }
 
@@ -154,7 +160,7 @@ public final class Motion {
     public static void grow(@NonNull View v, long ms, @NonNull Step step) {
         Object token = new Object();
         v.setTag(R.id.tag_grow, token);
-        if (!enabled()) {
+        if (!opening()) {
             step.at(1f);
             return;
         }

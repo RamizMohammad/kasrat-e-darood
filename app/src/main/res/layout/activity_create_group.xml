@@ -73,6 +73,7 @@
                 android:id="@+id/create_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="left|center_vertical"
                 android:layout_marginHorizontal="12dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_d_field"
@@ -163,7 +164,7 @@
                     android:paddingVertical="12dp"
                     android:textAppearance="@style/TextAppearance.D.BodyStrong"
                     android:textColorHint="@color/d_text2"
-                    android:gravity="top|start"
+                    android:gravity="top|left"
                     android:inputType="textCapSentences|textMultiLine"
                     android:maxLength="140"
                     android:maxLines="4" />

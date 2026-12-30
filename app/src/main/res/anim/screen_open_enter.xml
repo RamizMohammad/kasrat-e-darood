@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Opening a screen: the new one slides in from the end edge, on top. -->
+<!-- Opening a screen: it drifts in from the end edge while it appears. -->
 <set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:duration="320"
+    android:duration="340"
     android:interpolator="@interpolator/k_screen"
     android:zAdjustment="top">
-    <translate android:fromXDelta="100%" android:toXDelta="0" />
+    <translate android:fromXDelta="8%" android:toXDelta="0" />
+    <alpha android:fromAlpha="0" android:toAlpha="1" />
 </set>

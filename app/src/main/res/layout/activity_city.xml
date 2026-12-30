@@ -71,6 +71,7 @@
             android:id="@+id/city_search"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="left|center_vertical"
             android:layout_marginStart="10dp"
             android:background="@null"
             android:hint="@string/p_city_search"

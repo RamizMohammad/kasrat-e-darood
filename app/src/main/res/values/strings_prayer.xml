@@ -91,7 +91,7 @@
     <string name="p_widget_name">Darood today</string>
     <string name="p_widget_about">Your darood today, days in a row and the next prayer. Tap to count.</string>
     <string name="p_widget_today">Darood today</string>
-    <string name="p_widget_sign_in">Open the app to sign in</string>
+    <string name="p_widget_sign_in">Open the app to start</string>
     <string name="p_widget_city">See prayer times</string>
     <string name="p_widget_cd">%1$s darood today, your target is %2$s. Tap to count.</string>
     <string name="p_widget_add">Put my count on the Home screen</string>

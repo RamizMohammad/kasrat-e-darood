@@ -23,9 +23,9 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.databinding.DialogKasratBinding;
 
 /**
- * Confess's own centred popup, instead of the system's alert dialogs: an icon on an amber disc,
- * a serif title, a line about it, an optional password field, one amber button and a quiet
- * "Cancel". It eases in; a wrong password shakes it.
+ * The app's own centred popup, instead of the system's alert dialogs: an icon, a title, a line
+ * about it, an optional password field, one green button and a quieter second one. It eases in;
+ * a wrong password shakes it a little.
  *
  *   KasratDialog.with(ctx).icon(R.drawable.ic_lock).title(R.string.x).body(R.string.y)
  *           .password(R.string.hint)
@@ -64,6 +64,7 @@ public final class KasratDialog {
 
     @NonNull public KasratDialog icon(@DrawableRes int res) { icon = res; return this; }
     @NonNull public KasratDialog title(@StringRes int res) { title = ctx.getString(res); return this; }
+    @NonNull public KasratDialog title(@Nullable CharSequence text) { title = text; return this; }
     @NonNull public KasratDialog body(@StringRes int res) { body = ctx.getString(res); return this; }
     @NonNull public KasratDialog body(@Nullable CharSequence text) { body = text; return this; }
 
@@ -80,9 +81,9 @@ public final class KasratDialog {
         return this;
     }
 
-    /** The amber button turns brick red (turning something off, signing out). */
     /** What is already in the field, ready to be changed. */
     @NonNull public KasratDialog prefill(@Nullable String text) { prefill = text; return this; }
+    /** The green button turns red (turning something off, signing out). */
     @NonNull public KasratDialog danger() { danger = true; return this; }
 
     @NonNull
@@ -114,7 +115,7 @@ public final class KasratDialog {
             int width = Math.min(ctx.getResources().getDisplayMetrics().widthPixels - 2 * side,
                     Math.round(400 * ctx.getResources().getDisplayMetrics().density));
             w.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
-            w.setDimAmount(0.62f);
+            w.setDimAmount(0.45f);
             w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                     | (passwordHint != 0 ? WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE : 0));
         }
@@ -152,7 +153,6 @@ public final class KasratDialog {
         if (danger) {
             int red = ContextCompat.getColor(ctx, R.color.brick);
             b.primary.setBackgroundTintList(ColorStateList.valueOf(red));
-            b.primary.setOutlineSpotShadowColor(red);          // Hero's glow, in red
         }
         b.primary.setOnClickListener(x -> {
             if (passwordHint != 0 && text().isEmpty()) {
@@ -173,10 +173,10 @@ public final class KasratDialog {
         // Ease in: a little grow and fade.
         if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
             b.card.setAlpha(0f);
-            b.card.setScaleX(0.92f);
-            b.card.setScaleY(0.92f);
-            b.card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220)
-                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.1f)).start();
+            b.card.setScaleX(0.97f);
+            b.card.setScaleY(0.97f);
+            b.card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(300)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
         }
         if (passwordHint != 0) {
             b.field.requestFocus();
@@ -225,9 +225,9 @@ public final class KasratDialog {
         Haptics.reject(ctx);
         View c = v.card;
         c.animate().cancel();
-        c.animate().translationX(-18f).setDuration(50).withEndAction(() ->
-                c.animate().translationX(14f).setDuration(50).withEndAction(() ->
-                        c.animate().translationX(-8f).setDuration(50).withEndAction(() ->
+        c.animate().translationX(-9f).setDuration(50).withEndAction(() ->
+                c.animate().translationX(7f).setDuration(50).withEndAction(() ->
+                        c.animate().translationX(-4f).setDuration(50).withEndAction(() ->
                                 c.animate().translationX(0f).setDuration(50).start()).start()).start()).start();
     }
 }

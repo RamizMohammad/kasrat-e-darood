@@ -8,8 +8,10 @@ import androidx.annotation.StringRes;
 import com.google.gson.JsonObject;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.Restart;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.ChoiceSheet;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.widget.TodayWidget;
@@ -47,11 +49,11 @@ public final class Languages {
         if (tag.equals(new AppPrefs(app).lang())) return;
         JsonObject body = new JsonObject();
         body.addProperty("lang", tag);
-        ApiClient.get(app).updatePreferences(body).enqueue(new Callback<dto.UserDto>() {
+        if (!Guest.on(app)) ApiClient.get(app).updatePreferences(body).enqueue(new Callback<dto.UserDto>() {
             @Override public void onResponse(@NonNull Call<dto.UserDto> c, @NonNull Response<dto.UserDto> r) { }
             @Override public void onFailure(@NonNull Call<dto.UserDto> c, @NonNull Throwable t) { }
         });
-        new AppPrefs(app).setLang(tag);             // every open screen draws itself again
+        Restart.after(ctx, () -> new AppPrefs(app).setLang(tag));
         TodayWidget.refresh(app);
     }
 }

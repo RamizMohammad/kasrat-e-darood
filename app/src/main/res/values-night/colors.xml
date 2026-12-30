@@ -12,14 +12,14 @@
     <color name="surface_high">#222222</color>
     <color name="hairline">#262626</color>
     <color name="paper">#121212</color>
-    <color name="paper_ink">#F2F2F2</color>
-    <color name="paper_meta">#9A9A9A</color>
+    <color name="paper_ink">#FFFFFF</color>
+    <color name="paper_meta">#CBD6D2</color>
     <color name="paper_rule">#262626</color>
-    <color name="text_primary">#F2F2F2</color>
-    <color name="text_secondary">#B3F2F2F2</color>
-    <color name="text_muted">#9A9A9A</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#D9E2DF</color>
+    <color name="text_muted">#CBD6D2</color>
     <color name="text_hint">#9A9A9A</color>
-    <color name="text_strong">#CCF2F2F2</color>
+    <color name="text_strong">#F2F6F4</color>
     <color name="amber">#006C49</color>
     <color name="amber_pressed">#005A3C</color>
     <color name="amber_disabled">#59006C49</color>
@@ -52,7 +52,7 @@
     <color name="tertiary_fixed">#1F1A0D</color>
     <color name="tertiary_fixed_dim">#006C49</color>
     <color name="on_tertiary_fixed">#F2F2F2</color>
-    <color name="gold">#D4B254</color>
+    <color name="gold">#FFC933</color>
     <color name="success">#006C49</color>
     <color name="warning">#E08A4A</color>
     <color name="surface_lowest">#121212</color>
@@ -72,8 +72,8 @@
     <color name="surface_dim">#222222</color>
     <color name="surface_container_lowest">#121212</color>
     <color name="surface_container_low">#121212</color>
-    <color name="on_surface">#F2F2F2</color>
-    <color name="on_surface_variant">#9A9A9A</color>
+    <color name="on_surface">#FFFFFF</color>
+    <color name="on_surface_variant">#CBD6D2</color>
     <color name="inverse_surface">#F2F2F2</color>
     <color name="inverse_on_surface">#000000</color>
     <color name="primary">#006C49</color>
@@ -94,12 +94,12 @@
     <color name="k_warm_ivory">#000000</color>
     <color name="k_pure_white">#121212</color>
     <color name="k_hairline">#262626</color>
-    <color name="k_deep_ink">#F2F2F2</color>
-    <color name="k_deep_ink_80">#CCF2F2F2</color>
-    <color name="k_deep_ink_70">#B3F2F2F2</color>
-    <color name="k_deep_ink_75">#BFF2F2F2</color>
+    <color name="k_deep_ink">#FFFFFF</color>
+    <color name="k_deep_ink_80">#F2F6F4</color>
+    <color name="k_deep_ink_70">#D9E2DF</color>
+    <color name="k_deep_ink_75">#E6EDEA</color>
     <color name="k_deep_ink_40">#66F2F2F2</color>
-    <color name="k_warm_grey">#9A9A9A</color>
+    <color name="k_warm_grey">#CBD6D2</color>
     <color name="k_deep_teal">#006C49</color>
     <color name="k_teal_soft">#0A1F17</color>
     <color name="k_teal_40">#66006C49</color>
@@ -121,7 +121,7 @@
     <color name="k_heat_2">#8C006C49</color>
     <color name="k_heat_3">#006C49</color>
     <!-- Best day / milestones: a lighter gold so it stands apart from the gold accent. -->
-    <color name="k_milestone">#F0D58C</color>
+    <color name="k_milestone">#FFD65C</color>
     <color name="k_tick">#99000000</color>
     <color name="k_gold_soft_50">#801F1A0D</color>
     <!-- Interaction: ripple tint and Settings icon tiles, brightened for black. -->

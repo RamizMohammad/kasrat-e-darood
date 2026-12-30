@@ -23,6 +23,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupColourPicker
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupLook;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SegmentRow;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.LeaveGuard;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Numbers;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.SimpleTextWatcher;
@@ -76,7 +77,7 @@ public final class CreateGroupActivity extends BaseActivity {
         showTarget();
         who.set(new CharSequence[]{getString(R.string.g_private), getString(R.string.g_public)}, i -> setPublic(i == 1));
         setPublic(isPublic);
-        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        LeaveGuard.on(this, findViewById(R.id.btn_back), () -> busy || !Groups.clean(name.getText()).isEmpty());
         make.setOnClickListener(v -> submit());
         if (savedInstanceState == null) Motion.enterStack(findViewById(R.id.create_column));
     }

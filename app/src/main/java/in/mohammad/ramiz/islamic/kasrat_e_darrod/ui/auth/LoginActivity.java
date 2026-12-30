@@ -1,5 +1,6 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -22,6 +23,7 @@ import com.google.android.gms.tasks.Task;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiErrors;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
@@ -39,6 +41,14 @@ import retrofit2.Response;
  * Errors show inline: field errors under the inputs, server errors in the plate.
  */
 public class LoginActivity extends BaseActivity {
+
+    private static final String FROM_GUEST = "from_guest";
+
+    /** On top of what they were doing; "Back" returns to it. */
+    @NonNull
+    public static Intent fromGuest(@NonNull Context ctx) {
+        return new Intent(ctx, LoginActivity.class).putExtra(FROM_GUEST, true);
+    }
 
     private ActivityLoginBinding b;
     private GoogleSignInClient googleClient;
@@ -86,6 +96,15 @@ public class LoginActivity extends BaseActivity {
                     t -> googleLauncher.launch(googleClient.getSignInIntent()));
         });
         b.linkRegister.setOnClickListener(v -> Nav.register(this, text(b.inputEmail)));
+        b.btnLater.setOnClickListener(v -> {
+            if (busy) return;
+            Haptics.tick(this);
+            if (!getIntent().getBooleanExtra(FROM_GUEST, false)) {
+                Guest.start(this);
+                Nav.next(this);
+            }
+            finish();
+        });
         b.linkForgot.setOnClickListener(v -> Nav.forgotPassword(this, text(b.inputEmail)));
     }
 

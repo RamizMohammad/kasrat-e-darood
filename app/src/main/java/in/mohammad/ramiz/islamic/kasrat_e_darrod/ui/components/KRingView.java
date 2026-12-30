@@ -32,7 +32,7 @@ public class KRingView extends View {
         }
         arc.setStrokeCap(Paint.Cap.ROUND);
         track.setColor(ContextCompat.getColor(context, R.color.hairline));
-        arc.setColor(ContextCompat.getColor(context, R.color.amber));
+        arc.setColor(ContextCompat.getColor(context, R.color.d_accent));
     }
 
     public void setStrokeWidthDp(float w) {

@@ -535,7 +535,7 @@ public class GroupSettingsActivity extends BaseActivity {
         card.removeAllViews();
         moreRow = null;
         View r = row(card, R.string.circle_members_error, true, null, getString(R.string.action_try_again), v -> loadMembers());
-        ((TextView) r.findViewById(R.id.row_value)).setTextColor(ContextCompat.getColor(this, R.color.amber));
+        ((TextView) r.findViewById(R.id.row_value)).setTextColor(ContextCompat.getColor(this, R.color.d_accent));
     }
 
     private static int rank(@Nullable String role) {
@@ -559,7 +559,7 @@ public class GroupSettingsActivity extends BaseActivity {
         boolean pending = "pending".equals(m.status);
         role.setText(pending ? getString(R.string.circle_member_requested) : getString(Groups.roleLabel(m.role)));
         boolean quiet = !pending && rank(m.role) == 3;
-        role.setTextColor(ContextCompat.getColor(this, quiet ? R.color.text_muted : R.color.amber));
+        role.setTextColor(ContextCompat.getColor(this, quiet ? R.color.text_muted : R.color.d_accent));
         View more = row.findViewById(R.id.mem_more);
         boolean can = !self && (canAct(m) || !hidden);
         more.setVisibility(can ? View.VISIBLE : View.INVISIBLE);
@@ -580,7 +580,7 @@ public class GroupSettingsActivity extends BaseActivity {
         if (group == null || m.user == null || m.user.id == null) return;
         String uid = m.user.id;
         if (!canAct(m)) {
-            PersonSheet.show(this, uid, name, this::redrawMembers);
+            PersonSheet.show(this, uid, name, this::loadMembers);
             return;
         }
         PopMenu menu = PopMenu.at(anchor);
@@ -595,7 +595,7 @@ public class GroupSettingsActivity extends BaseActivity {
         if (!"member".equals(m.role)) menu.item(R.drawable.ic_ph_user, R.string.circle_make_member, () -> setRole(uid, "member"));
         if (group.isOwner()) menu.item(R.drawable.ic_ph_crown, R.string.circle_make_owner, () -> confirmOwner(uid, name));
         if (!HiddenPeople.has(this, uid)) {
-            menu.item(R.drawable.ic_d_eye_off, R.string.pe_hide, () -> PersonSheet.hide(this, uid, this::redrawMembers));
+            menu.item(R.drawable.ic_d_eye_off, R.string.pe_hide, () -> PersonSheet.hide(this, uid, this::loadMembers));
             menu.item(R.drawable.ic_d_flag, R.string.pe_report, () -> startActivity(ReportActivity.intent(this, "user", uid, name)));
         }
         menu.danger(R.drawable.ic_ph_sign_out, R.string.circle_member_remove, () -> confirmRemove(uid, name));

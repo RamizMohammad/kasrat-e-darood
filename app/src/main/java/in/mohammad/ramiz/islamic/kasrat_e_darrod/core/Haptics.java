@@ -18,14 +18,14 @@ public final class Haptics {
         play(context, VibrationEffect.EFFECT_TICK);
     }
 
-    /** A slightly firmer click — confirmations (post released, account created). */
+    /** Confirmations (saved, account created): as light as a tick. */
     public static void click(Context context) {
-        play(context, VibrationEffect.EFFECT_CLICK);
+        play(context, VibrationEffect.EFFECT_TICK);
     }
 
-    /** Double buzz — errors (wrong password, flagged content). */
+    /** Errors (a wrong password): one soft click, never a double buzz. */
     public static void reject(Context context) {
-        play(context, VibrationEffect.EFFECT_DOUBLE_CLICK);
+        play(context, VibrationEffect.EFFECT_CLICK);
     }
 
     private static void play(Context context, int effect) {

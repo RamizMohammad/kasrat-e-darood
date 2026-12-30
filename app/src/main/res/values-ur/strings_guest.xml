@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Using the app without signing in, choosing on the Tasbih tab, and the questions before something is lost. -->
+<resources>
+    <string name="si_title">اس کے لیے سائن اِن کریں</string>
+    <string name="si_later">ابھی نہیں</string>
+    <string name="si_without">بغیر سائن اِن کے استعمال کریں</string>
+    <string name="si_groups_title">اپنے خاندان کے ساتھ پڑھیں</string>
+    <string name="si_groups">اکاؤنٹ سے آپ گروپ بنا سکتے ہیں، کوڈ سے شامل ہو سکتے ہیں اور مل کر ختم پورا کر سکتے ہیں۔</string>
+    <string name="si_me_title">اپنی گنتی محفوظ رکھیں</string>
+    <string name="si_me">ابھی یہ صرف اس فون میں ہیں۔ سائن اِن کریں، تو نئے فون پر بھی آپ کے پاس رہیں گی۔</string>
+    <string name="si_news">آپ کے گروپ کے پیغام یہاں آتے ہیں۔ ان کے لیے اکاؤنٹ چاہیے۔</string>
+    <string name="si_invite">کسی نے آپ کو ساتھ پڑھنے کی دعوت دی ہے۔ شامل ہونے کے لیے سائن اِن کریں۔</string>
+    <string name="si_saved_here">یہ اس فون میں محفوظ ہے۔</string>
+    <string name="w_have">میرا اکاؤنٹ پہلے سے ہے</string>
+    <string name="gc_title">پہلے کی گنتی شامل کریں؟</string>
+    <string name="gc_body">سائن اِن سے پہلے اس فون پر %1$s گنے گئے تھے۔ اگر یہ آپ کے ہیں، تو ہم انہیں آپ کے اکاؤنٹ میں شامل کر دیں گے۔</string>
+    <string name="gc_add">ہاں، شامل کریں</string>
+    <string name="gc_leave">نہیں، یہ میرے نہیں ہیں</string>
+    <string name="gc_added">%1$s آپ کے اکاؤنٹ میں شامل ہو گئے</string>
+    <string name="lv_title">محفوظ کیے بغیر چھوڑ دیں؟</string>
+    <string name="lv_body">جو آپ نے یہاں بھرا ہے وہ مٹ جائے گا۔</string>
+    <string name="lv_stay">یہیں رہیں</string>
+    <string name="lv_leave">چھوڑ دیں</string>
+    <string name="ac_sure">%1$s شامل کریں؟</string>
+    <string name="ac_sure_body">یہ بہت زیادہ ہے۔ ایک بار تعداد دیکھ لیں۔</string>
+    <string name="ac_yes">ہاں، درست ہے</string>
+    <string name="ac_change">بدلیں</string>
+    <string name="so_waiting">%1$s ابھی بھیجے نہیں گئے۔ یہ اس فون میں رہیں گے اور دوبارہ سائن اِن کرنے پر آپ کے اکاؤنٹ میں چلے جائیں گے۔</string>
+    <string name="x_title">ایپ بند کریں؟</string>
+    <string name="x_body">آپ کی ساری گنتی محفوظ ہے۔</string>
+    <string name="x_unsaved">آپ نے %1$s گنے ہیں اور ابھی محفوظ نہیں کیے۔ واپس آنے پر یہ یہیں ملیں گے۔</string>
+    <string name="x_stay">رکیں</string>
+    <string name="x_close">بند کریں</string>
+    <string name="na_title">کیا ہم یاد دلائیں؟</string>
+    <string name="na_body">صرف وہی یاد دہانی جو آپ چنیں، جیسے دن میں ایک بار یا نماز کے بعد۔ آگے Android آپ سے پوچھے گا۔</string>
+    <string name="na_yes">ہاں، یاد دلائیں</string>
+    <string name="f_darood">درود</string>
+    <string name="f_all_darood">سب درود</string>
+    <string name="t_pick_title">آپ کیا پڑھیں گے؟</string>
+    <string name="t_pick_sub">شروع کرنے کے لیے کسی ایک کو چھوئیں۔</string>
+    <string name="t_remind">آپ %1$s پڑھنے جا رہے ہیں</string>
+    <string name="t_remind_sub">وہی جو پچھلی بار پڑھا تھا۔</string>
+    <string name="t_remind_count">آپ نے %1$s گنے تھے اور محفوظ نہیں کیے تھے۔ وہ اب بھی یہیں ہیں۔</string>
+    <string name="t_begin">شروع کریں</string>
+    <string name="t_go_on">گنتی جاری رکھیں</string>
+    <string name="t_choose_other">کوئی اور چنیں</string>
+    <string name="t_unsaved">آپ نے %1$s گنے ہیں</string>
+    <string name="t_unsaved_change">دوسرا چننے سے پہلے انہیں محفوظ کریں؟</string>
+    <string name="t_unsaved_leave">جانے سے پہلے انہیں محفوظ کریں؟</string>
+    <string name="t_save_first">محفوظ کریں، پھر چنیں</string>
+    <string name="t_save_now">محفوظ کریں</string>
+    <string name="t_keep">ابھی نہیں، گنتی رہنے دیں</string>
+    <string name="t_saved">%1$s محفوظ ہو گئے</string>
+    <string name="t_round_done">ماشاءاللہ، ایک دور پورا ہوا</string>
+</resources>

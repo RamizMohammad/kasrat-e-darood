@@ -8,13 +8,21 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrefsSync;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiErrors;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.DetailsActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.Nav;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.IsoTime;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 
 /** Shared bits of the sign-in screens: store the session, show errors. */
 final class AuthSession {
+
+    /** Made this recently: a new account (phones' clocks differ a little). */
+    private static final long NEW_MS = 60 * 60_000L;
 
     private AuthSession() { }
 
@@ -22,16 +30,24 @@ final class AuthSession {
     static void complete(@NonNull Activity activity, @NonNull dto.LoginResponse body) {
         TokenStore store = new TokenStore(activity);
         dto.UserDto u = body.user;
+        boolean before = Guest.on(activity), fresh = u != null && u.rulesVersion <= 0
+                && Math.abs(System.currentTimeMillis() - IsoTime.parse(u.createdAt)) < NEW_MS;
         store.saveSession(body.accessToken, body.refreshToken,
                 u != null ? u.id : null, u != null ? u.displayName : null, u != null ? u.email : null);
+        Guest.stop(activity);
         store.setPhotoUrl(u != null ? u.photoUrl : null);
         store.setAvatar(u != null ? u.avatar : null);
+        DetailsActivity.askAgain();
+        store.setDetails(u != null && u.needsDetails, u != null ? u.gender : null);
         in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Rules.take(activity, u);
-        if (u != null && u.preferences != null) {
-            new in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs(activity).saveServerPrefs(u.preferences);
-            in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrefsSync.take(activity, u.preferences);
-            in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.NoorMessagingService.syncTopics(activity);
+        // Used without signing in: a new account keeps what was set then, an older one brings its own.
+        if (before && !fresh) new AppPrefs(activity).clearServerPrefs();
+        if (before && fresh) PrefsSync.adopt(activity);
+        else if (u != null && u.preferences != null) {
+            new AppPrefs(activity).saveServerPrefs(u.preferences);
+            PrefsSync.take(activity, u.preferences);
         }
+        in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.NoorMessagingService.syncTopics(activity);
         in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders.sync(activity);
         in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.PushToken.register(activity);
         // Home's data starts loading while the next screen opens.

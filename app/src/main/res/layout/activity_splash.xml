@@ -39,7 +39,7 @@
             android:gravity="center"
             android:text="@string/splash_tagline"
             android:textAppearance="@style/TextAppearance.D.BodyStrong"
-            android:textColor="#CDE7E2" />
+            android:textColor="#D9FBEE" />
     </LinearLayout>
 
     <TextView

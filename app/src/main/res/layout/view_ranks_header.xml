@@ -59,7 +59,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginVertical="4dp"
                 android:textAppearance="@style/TextAppearance.K.DisplayLgMobile"
-                android:textColor="@color/amber"
+                android:textColor="@color/d_accent"
                 tools:text="24,81,930" />
 
             <TextView

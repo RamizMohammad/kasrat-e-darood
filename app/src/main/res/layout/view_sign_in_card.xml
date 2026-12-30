@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where something needs an account: what it is good for, and one button. ui/auth/SignInAsk fills it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_d_soft_20"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <ImageView
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_d_badge"
+        android:backgroundTint="@color/d_tile_reminders_icon"
+        android:importantForAccessibility="no"
+        android:padding="11dp"
+        android:src="@drawable/ic_d_user"
+        app:tint="@color/d_on_badge" />
+
+    <TextView
+        android:id="@+id/si_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:accessibilityHeading="true"
+        android:textAppearance="@style/TextAppearance.D.Title"
+        tools:text="Recite with your family" />
+
+    <TextView
+        android:id="@+id/si_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textAppearance="@style/TextAppearance.D.Body"
+        android:textColor="@color/d_text2"
+        tools:text="Sign in to make a group." />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/si_go"
+        style="@style/Widget.D.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="@string/login_sign_in" />
+</LinearLayout>

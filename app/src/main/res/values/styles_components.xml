@@ -43,6 +43,13 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <!-- Text that names no style of its own. -->
+    <style name="Widget.Kasrat.TextView" parent="android:Widget.Material.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.Kasrat.BodyMedium</item>
+        <!-- "start" would put every Urdu line at the right edge, away from its icon. -->
+        <item name="android:gravity">left|top</item>
+    </style>
+
     <!-- ── Buttons ────────────────────────────────────────────────────── -->
 
     <!-- Primary pill (Stitch): deep teal, white label-lg, 48dp (py-3.5 + 20 line). -->

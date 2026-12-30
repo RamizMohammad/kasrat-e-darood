@@ -31,6 +31,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Chosen;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.RecitationStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.LeaveGuard;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
@@ -115,7 +116,7 @@ public final class StartKhatmActivity extends BaseActivity {
             goal = savedInstanceState.getLong("goal", goal);
             end = LocalDate.ofEpochDay(savedInstanceState.getLong("end", end.toEpochDay()));
         }
-        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        LeaveGuard.on(this, findViewById(R.id.btn_back), () -> busy || !Groups.clean(name.getText()).equals(edit == null ? "" : edit.title));
         name.addTextChangedListener(new SimpleTextWatcher(t -> error.setVisibility(View.GONE)));
         if (edit == null) {
             View.OnClickListener change = v -> choose.launch(ChooseDaroodActivity.pick(this, recitationId));

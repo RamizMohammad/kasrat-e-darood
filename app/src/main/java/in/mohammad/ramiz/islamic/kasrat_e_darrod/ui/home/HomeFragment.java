@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -16,6 +17,8 @@ import androidx.fragment.app.Fragment;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -24,9 +27,13 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Cart;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.DuaNow;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.LocalStats;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.NextUp;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrayerTimes;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrefsSync;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.TimeDuas;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached;
@@ -34,6 +41,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.SignInAsk;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.HostActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRowView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.ChoiceSheet;
@@ -57,7 +65,7 @@ import retrofit2.Response;
 
 /**
  * Home: today's darood and the target, "Start tasbih", "Add a count I did by hand", the next
- * prayer, and a tile for every feature.
+ * prayer, the dua for this time of day, and a tile for every feature.
  *
  * The number is the server's total plus what is still on this phone (OfflineStore), so it is
  * right with or without internet. In Ramadan the prayer card waits for iftar and sehri instead.
@@ -74,6 +82,8 @@ public class HomeFragment extends Fragment implements Totals.Listener, OfflineSt
     @Nullable private View root;
     private SwipeRefreshLayout refresh;
     private boolean online = true;
+    @Nullable private String shownDua;       // on the card now
+    private int guestStreak;                 // without an account: from the counts on this phone
     private long waitingSince;
 
     private final Handler ticker = new Handler(Looper.getMainLooper());
@@ -82,6 +92,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, OfflineSt
             if (root == null || !isAdded()) return;
             bindDate();
             bindPrayer();
+            bindDua();
             showCount();                         // past midnight today starts at 0
             ticker.removeCallbacks(this);
             ticker.postDelayed(this, 60_000L - System.currentTimeMillis() % 60_000L + 50);
@@ -110,7 +121,11 @@ public class HomeFragment extends Fragment implements Totals.Listener, OfflineSt
             loadBell();
         });
 
-        click(R.id.today_bell, () -> startActivity(new Intent(requireContext(), NotificationsActivity.class)));
+        click(R.id.today_bell, () -> {
+            if (!SignInAsk.needed(requireContext(), R.string.si_news)) {
+                startActivity(new Intent(requireContext(), NotificationsActivity.class));
+            }
+        });
         click(R.id.today_help, () -> startActivity(new Intent(requireContext(), HelpActivity.class)));
         click(R.id.today_box, this::pickTarget);
         click(R.id.today_start, () -> openTab(MainActivity.TAB_TASBIH));
@@ -119,6 +134,18 @@ public class HomeFragment extends Fragment implements Totals.Listener, OfflineSt
             NextUp next = NextUp.get(requireContext());
             if (next == null || next.kind == NextUp.Kind.PRAYER) openTab(MainActivity.TAB_PRAYER);
             else startActivity(new Intent(requireContext(), RamadanActivity.class));
+        });
+        click(R.id.today_dua, () -> startActivity(new Intent(requireContext(), DuaActivity.class)));
+        view.findViewById(R.id.today_dua_recited).setOnClickListener(v -> {
+            DuaNow duas = DuaNow.get(requireContext());
+            TimeDuas.Dua d = duas.now();
+            // The evening began while the card still showed the afternoon's: show it, tick nothing off.
+            if (d != null && d.id.equals(shownDua)) {
+                Haptics.click(requireContext());
+                duas.recite(d);
+            }
+            bindDua();
+            Motion.slideIn(view.findViewById(R.id.today_dua_words), 1);
         });
         click(R.id.tile_qibla, () -> startActivity(new Intent(requireContext(), QiblaActivity.class)));
         click(R.id.tile_calendar, () -> startActivity(HostActivity.intent(requireContext(), HostActivity.CALENDAR)));
@@ -206,6 +233,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, OfflineSt
         else if (waitingSince == 0) waitingSince = android.os.SystemClock.uptimeMillis();
         showCount();
         showNotice();
+        countGuestStreak();
         if (w.refused > 0) tellRefused(w.refused);
     }
 
@@ -221,13 +249,25 @@ public class HomeFragment extends Fragment implements Totals.Listener, OfflineSt
                 getString(R.string.d_today_cd, Numbers.format(done), Numbers.format(goal)));
 
         Totals.Snapshot s = Totals.latest();
-        long days = s == null ? 0 : s.streak(OfflineStore.get(requireContext()).waiting().today());
+        long days = Guest.on(requireContext()) ? guestStreak : s == null ? 0 : s.streak(OfflineStore.get(requireContext()).waiting().today());
         root.findViewById(R.id.today_streak).setVisibility(days > 1 ? View.VISIBLE : View.GONE);
         ((TextView) root.findViewById(R.id.today_streak_text)).setText(
                 getResources().getQuantityString(R.plurals.d_days_row, (int) days, Numbers.format(days)));
     }
 
+    private void countGuestStreak() {
+        if (!isAdded() || !Guest.on(requireContext())) return;
+        OfflineStore.get(requireContext()).logs(logs -> {
+            guestStreak = LocalStats.of(logs, null, LocalDate.now(), ZoneId.systemDefault()).currentStreak;
+            showCount();
+        });
+    }
+
     private void loadTotals(boolean force) {
+        if (Guest.on(requireContext())) {
+            if (refresh != null) refresh.setRefreshing(false);
+            return;
+        }
         int[] version = {Totals.version()};
         android.content.Context app = requireContext().getApplicationContext();
         Cached.load(getViewLifecycleOwner(), app, Prefetch.DASHBOARD, dto.DashboardResponse.class,
@@ -278,7 +318,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, OfflineSt
         boolean show = !online || (w.logs > 0 && waited >= PATIENCE_MS);
         if (online && w.logs > 0 && !show) ticker.postDelayed(noticeLater, PATIENCE_MS - waited + 50);
         View box = root.findViewById(R.id.today_notice);
-        if (!show) {
+        if (!show || Guest.on(requireContext())) {               // nothing waits to be sent then
             box.setVisibility(View.GONE);
             return;
         }
@@ -336,6 +376,20 @@ public class HomeFragment extends Fragment implements Totals.Listener, OfflineSt
                 next == null ? getString(R.string.d_prayer_title) : next.title(requireContext()));
     }
 
+    private void bindDua() {
+        if (root == null) return;
+        DuaNow duas = DuaNow.get(requireContext());
+        int at = duas.next(0);
+        boolean done = at < 0;
+        shownDua = done ? null : duas.duas.get(at).id;
+        ((TextView) root.findViewById(R.id.today_dua_label)).setText(done
+                ? getString(R.string.du_next_when, getString(duas.slot.next().label))
+                : getString(R.string.du_card, Numbers.format(at + 1), Numbers.format(duas.duas.size())));
+        ((TextView) root.findViewById(R.id.today_dua_title)).setText(done ? R.string.du_done : duas.duas.get(at).title);
+        ((ImageView) root.findViewById(R.id.today_dua_icon)).setImageResource(done ? R.drawable.ic_d_check : R.drawable.ic_d_book);
+        root.findViewById(R.id.today_dua_recited).setVisibility(done ? View.GONE : View.VISIBLE);
+    }
+
     private void loadPrayer() {
         PrayerTimes.refresh(requireContext(), ok -> {
             if (root != null && isAdded()) bindPrayer();
@@ -344,6 +398,7 @@ public class HomeFragment extends Fragment implements Totals.Listener, OfflineSt
 
     /** A dot on the bell when something new is waiting for you. */
     private void loadBell() {
+        if (Guest.on(requireContext())) return;
         ApiClient.get(requireContext()).inbox(20).enqueue(new Callback<List<dto.InboxItem>>() {
             @Override
             public void onResponse(@NonNull Call<List<dto.InboxItem>> c, @NonNull Response<List<dto.InboxItem>> r) {

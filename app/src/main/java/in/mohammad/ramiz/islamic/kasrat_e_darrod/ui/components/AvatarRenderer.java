@@ -17,7 +17,8 @@ import androidx.core.graphics.ColorUtils;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AvatarSpec.Part;
 
 /**
- * Draws an {@link AvatarSpec} — a flat, friendly illustrated face on an aura backdrop.
+ * Draws an {@link AvatarSpec}: a flat, friendly person in Islamic dress, in front of an arch,
+ * stars, a crescent or a mosque.
  * All geometry lives in a 100 × 100 box and is scaled, so it's crisp at 28 dp and at 180 dp.
  * Bitmaps are cached by (spec, size).
  */
@@ -27,16 +28,20 @@ public final class AvatarRenderer {
 
     public static final int[] SKIN = {
             0xFFFFE0C7, 0xFFF6CBA5, 0xFFE8B184, 0xFFD39A68, 0xFFB57A4E, 0xFF94603B, 0xFF6F452A, 0xFF4E301E};
+    /** Beard and brows; the last one is henna. */
     public static final int[] HAIR = {
-            0xFF1E1B1A, 0xFF3B2A20, 0xFF6B4423, 0xFFA5652D, 0xFFD9B26F,
-            0xFFEDE0C4, 0xFF9C9AA0, 0xFFC0485A, 0xFF4A74C0, 0xFF8A63C9};
+            0xFF1E1B1A, 0xFF3B2A20, 0xFF6B4423, 0xFFA5652D, 0xFFD9B26F, 0xFFEDE6D8, 0xFF9C9AA0, 0xFFB4532A};
+    /** Caps, turbans, scarves. On the ghutra it is the colour of the checks. */
+    public static final int[] HEAD = {
+            0xFFFAFAF7, 0xFFEBDDC0, 0xFF24232B, 0xFF0B6B50, 0xFF24406B,
+            0xFF8C2438, 0xFF6B7440, 0xFFC98A9B, 0xFF8D93A0, 0xFFB98A2E};
     public static final int[] OUTFIT = {
-            0xFFE8A04C, 0xFF8FB39A, 0xFFD2553F, 0xFF6C4F8C, 0xFF2F4A6D,
-            0xFF2A2832, 0xFFEDE6DA, 0xFF3E8E8A, 0xFFD98BA3, 0xFFC9A227};
+            0xFFF4F2EC, 0xFF8FB39A, 0xFF7A3B34, 0xFF6C4F8C, 0xFF2F4A6D,
+            0xFF2A2832, 0xFFE3D3B4, 0xFF1F7A74, 0xFFC98A9B, 0xFFB98A2E};
 
     private static final int INK = 0xFF1B1A20;
     private static final int LIP = 0xFF9E3B3B;
-    private static final int TONGUE = 0xFFE07A8A;
+    private static final int GOLD = 0xFFD9A928;
 
     private static final LruCache<String, Bitmap> CACHE = new LruCache<String, Bitmap>(6 * 1024 * 1024) {
         @Override protected int sizeOf(String key, Bitmap value) { return value.getByteCount(); }
@@ -59,13 +64,30 @@ public final class AvatarRenderer {
         return bmp;
     }
 
+    /** An eight-pointed star (two squares) around (x, y), as an outline to stroke or fill. */
+    @NonNull
+    static Path star8(float x, float y, float r) {
+        Path p = new Path();
+        float in = r * 0.765f;                                             // where the two squares cross
+        for (int i = 0; i < 16; i++) {
+            double a = Math.PI * i / 8 - Math.PI / 2;
+            float d = i % 2 == 0 ? r : in;
+            float px = x + (float) Math.cos(a) * d, py = y + (float) Math.sin(a) * d;
+            if (i == 0) p.moveTo(px, py);
+            else p.lineTo(px, py);
+        }
+        p.close();
+        return p;
+    }
+
     // ── The drawing ──────────────────────────────────────────────────────────
 
     private static final class Painter {
         final AvatarSpec s;
         final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final int skin, skinShade, hair, hairShade, outfit;
+        final int skin, skinShade, hair, cloth, fold, outfit, head;
+        final boolean sister, face;
 
         Painter(AvatarSpec s) {
             this.s = s;
@@ -75,43 +97,49 @@ public final class AvatarRenderer {
             stroke.setStrokeJoin(Paint.Join.ROUND);
             skin = SKIN[s.get(Part.SKIN)];
             skinShade = ColorUtils.blendARGB(skin, Color.BLACK, 0.14f);
-            hair = HAIR[s.get(Part.HAIR_COLOR)];
-            hairShade = ColorUtils.blendARGB(hair, Color.BLACK, 0.25f);
+            sister = s.sister();
+            face = !s.faceless();
+            hair = HAIR[sister ? 1 : s.get(Part.HAIR_COLOR)];
+            cloth = HEAD[s.get(Part.HEAD_COLOR)];
+            fold = shade(cloth);
             outfit = OUTFIT[s.get(Part.OUTFIT)];
+            head = s.get(Part.HEAD);
+        }
+
+        /** Folds and seams: darker, or lighter on dark cloth. */
+        static int shade(int colour) {
+            return ColorUtils.calculateLuminance(colour) < 0.05
+                    ? ColorUtils.blendARGB(colour, Color.WHITE, 0.2f) : ColorUtils.blendARGB(colour, Color.BLACK, 0.16f);
         }
 
         void draw(Canvas c) {
             backdrop(c);
+            pattern(c);
             int save = c.save();
             c.scale(1.12f, 1.12f, 50f, 58f);                               // fill the circle like a portrait
-            hairBack(c);
             body(c);
-            // Ears + head
-            fill(skinShade);
-            c.drawCircle(29.5f, 50f, 4.6f, fill);
-            c.drawCircle(70.5f, 50f, 4.6f, fill);
+            if (head == AvatarSpec.GHUTRA) ghutraBack(c);
+            if (!sister && head != AvatarSpec.GHUTRA) {
+                fill(skinShade);
+                c.drawCircle(29.5f, 50f, 4.6f, fill);
+                c.drawCircle(70.5f, 50f, 4.6f, fill);
+            }
             fill(skin);
             c.drawOval(new RectF(29f, 23f, 71f, 72f), fill);
-            blush(c);
-            beard(c);
-            nose(c);
-            mouth(c);
-            eyes(c);
-            brows(c);
-            hairFront(c);
-            hat(c);
-            glasses(c);
+            if (face) blush(c);
+            if (!sister) beard(c);
+            if (face) {
+                nose(c);
+                mouth(c);
+                eyes(c);
+                brows(c);
+            }
+            if (sister) scarf(c);
+            else if (head == AvatarSpec.GHUTRA) ghutraFront(c);
+            else if (head == AvatarSpec.TURBAN || head == AvatarSpec.TURBAN_TAIL) turban(c);
+            else cap(c);
+            if (face) glasses(c);
             c.restoreToCount(save);
-        }
-
-        /** Beanie / cap sit on the head: tall styles are drawn as the short cut underneath. */
-        int hairStyle() {
-            int h = s.get(Part.HAIR);
-            int hat = s.get(Part.HAT);
-            boolean covering = hat == 1 || hat == 2;
-            if (covering && (h == 4 || h == 8)) return 2;
-            if (hat == 1 && h == 5) return 6;                               // bun under a beanie → long-ish
-            return h;
         }
 
         void fill(@ColorInt int color) {
@@ -124,6 +152,15 @@ public final class AvatarRenderer {
             stroke.setStrokeWidth(width);
         }
 
+        void line(Canvas c, float x0, float y0, float x1, float y1, float x2, float y2) {
+            Path p = new Path();
+            p.moveTo(x0, y0);
+            p.quadTo(x1, y1, x2, y2);
+            c.drawPath(p, stroke);
+        }
+
+        // ── Behind the person ────────────────────────────────────────────────
+
         void backdrop(Canvas c) {
             Aura a = Aura.values()[s.get(Part.BACKDROP) % Aura.values().length];
             fill.setShader(new RadialGradient(50 + a.focusX * 50, 50 + a.focusY * 50, 62,
@@ -132,7 +169,85 @@ public final class AvatarRenderer {
             fill.setShader(null);
         }
 
+        void pattern(Canvas c) {
+            int light = ColorUtils.setAlphaComponent(Color.WHITE, 60), clear = ColorUtils.setAlphaComponent(Color.WHITE, 120);
+            switch (s.get(Part.PATTERN)) {
+                case 1:                                                     // mihrab
+                    fill(light);
+                    c.drawPath(arch(0), fill);
+                    stroke(clear, 1.1f);
+                    c.drawPath(arch(4), stroke);
+                    break;
+                case 2:                                                     // eight-pointed stars
+                    stroke(clear, 1f);
+                    float[][] at = {{17, 27, 8}, {83, 27, 8}, {10, 52, 6.5f}, {90, 52, 6.5f}, {33, 9, 5.5f}, {67, 9, 5.5f}, {50, 4, 4}};
+                    for (float[] p : at) {
+                        c.drawPath(star8(p[0], p[1], p[2]), stroke);
+                        c.drawPath(star8(p[0], p[1], p[2] * 0.45f), stroke);
+                    }
+                    break;
+                case 3: {                                                   // crescent and star
+                    fill(0xFFFFE7A8);
+                    Path moon = new Path();
+                    moon.moveTo(86.5f, 21.5f);
+                    moon.cubicTo(78f, 17.5f, 70.5f, 24f, 73f, 32f);
+                    moon.cubicTo(75f, 38.5f, 83f, 40.5f, 88f, 36f);
+                    moon.cubicTo(82.5f, 36.5f, 78.5f, 33f, 78.5f, 28.5f);
+                    moon.cubicTo(78.5f, 24.5f, 82f, 21.5f, 86.5f, 21.5f);
+                    moon.close();
+                    c.drawPath(moon, fill);
+                    c.drawPath(star8(87f, 28.5f, 2.8f), fill);
+                    c.drawPath(star8(15f, 35f, 2.6f), fill);
+                    c.drawPath(star8(25f, 20f, 1.8f), fill);
+                    c.drawPath(star8(9f, 52f, 1.6f), fill);
+                    break;
+                }
+                case 4: {                                                   // mosque
+                    fill(ColorUtils.setAlphaComponent(Color.WHITE, 90));
+                    Path m = new Path();
+                    dome(m, 21, 62, 11);
+                    dome(m, 79, 62, 11);
+                    dome(m, 50, 34, 27);
+                    c.drawPath(m, fill);
+                    c.drawRect(8f, 62f, 92f, 100f, fill);
+                    for (float x : new float[]{6.5f, 93.5f}) {
+                        c.drawRect(x - 2.2f, 40f, x + 2.2f, 100f, fill);
+                        Path tip = new Path();
+                        tip.moveTo(x - 3f, 40f);
+                        tip.lineTo(x, 31f);
+                        tip.lineTo(x + 3f, 40f);
+                        tip.close();
+                        c.drawPath(tip, fill);
+                    }
+                    break;
+                }
+                default: break;
+            }
+        }
+
+        /** {@code in}: that much inside the outer arch. */
+        Path arch(float in) {
+            Path p = new Path();
+            p.moveTo(12 + in, 101);
+            p.lineTo(12 + in, 47);
+            p.cubicTo(12 + in, 28 + in * 0.5f, 36, 18 + in, 50, 4 + in * 1.6f);
+            p.cubicTo(64, 18 + in, 88 - in, 28 + in * 0.5f, 88 - in, 47);
+            p.lineTo(88 - in, 101);
+            p.close();
+            return p;
+        }
+
+        void dome(Path p, float x, float base, float r) {
+            p.moveTo(x - r, base);
+            p.cubicTo(x - r * 1.15f, base - r * 0.75f, x - r * 0.35f, base - r * 0.95f, x, base - r * 1.5f);
+            p.cubicTo(x + r * 0.35f, base - r * 0.95f, x + r * 1.15f, base - r * 0.75f, x + r, base);
+            p.close();
+        }
+
+        // ── Clothes ──────────────────────────────────────────────────────────
+
         void body(Canvas c) {
+            int seam = shade(outfit);
             fill(skinShade);
             c.drawRect(43.5f, 62f, 56.5f, 82f, fill);                        // neck
             fill(outfit);
@@ -142,26 +257,21 @@ public final class AvatarRenderer {
             p.cubicTo(72, 77, 88, 85, 88, 101);
             p.close();
             c.drawPath(p, fill);
-            fill(skinShade);                                                // collar
-            Path v = new Path();
-            v.moveTo(43.5f, 77);
-            v.lineTo(50, 85);
-            v.lineTo(56.5f, 77);
-            v.close();
-            c.drawPath(v, fill);
-            fill(ColorUtils.blendARGB(outfit, Color.BLACK, 0.18f));
-            Path seam = new Path();                                         // soft shoulder shading
-            seam.moveTo(12, 101);
-            seam.cubicTo(12, 92, 16, 87, 22, 84);
-            seam.cubicTo(20, 90, 20, 96, 21, 101);
-            seam.close();
-            c.drawPath(seam, fill);
-            Path seam2 = new Path();
-            seam2.moveTo(88, 101);
-            seam2.cubicTo(88, 92, 84, 87, 78, 84);
-            seam2.cubicTo(80, 90, 80, 96, 79, 101);
-            seam2.close();
-            c.drawPath(seam2, fill);
+            stroke(seam, 1.1f);                                             // sleeves
+            line(c, 24f, 101f, 23f, 92f, 25.5f, 87f);
+            line(c, 76f, 101f, 77f, 92f, 74.5f, 87f);
+            if (sister) return;                                             // under the scarf
+            // Kurta or thobe: a standing collar, and buttons down the front.
+            fill(outfit);
+            c.drawRoundRect(new RectF(41.5f, 73.5f, 58.5f, 80.5f), 3f, 3f, fill);
+            stroke(seam, 1.1f);
+            c.drawRoundRect(new RectF(41.5f, 73.5f, 58.5f, 80.5f), 3f, 3f, stroke);
+            c.drawLine(47.2f, 80.5f, 47.2f, 101f, stroke);
+            c.drawLine(52.8f, 80.5f, 52.8f, 101f, stroke);
+            fill(seam);
+            c.drawCircle(50f, 77f, 0.9f, fill);
+            c.drawCircle(50f, 85f, 0.9f, fill);
+            c.drawCircle(50f, 91.5f, 0.9f, fill);
         }
 
         void blush(Canvas c) {
@@ -172,22 +282,17 @@ public final class AvatarRenderer {
 
         void nose(Canvas c) {
             stroke(skinShade, 1.4f);
-            Path p = new Path();
-            p.moveTo(48.4f, 57.2f);
-            p.quadTo(50f, 59.2f, 51.6f, 57.2f);
-            c.drawPath(p, stroke);
+            line(c, 48.4f, 57.2f, 50f, 59.2f, 51.6f, 57.2f);
         }
 
         // ── Eyes / brows / mouth ─────────────────────────────────────────────
 
         void eyes(Canvas c) {
-            int style = s.get(Part.EYES);
-            switch (style) {
+            switch (s.get(Part.EYES)) {
                 case 1: roundEye(c, 41); roundEye(c, 59); break;
                 case 2: happyEye(c, 41); happyEye(c, 59); break;
-                case 3: sleepyEye(c, 41); sleepyEye(c, 59); break;
-                case 4: dotEye(c, 41, 2.7f); happyEye(c, 59); break;
-                case 5: lashEye(c, 41, -1); lashEye(c, 59, 1); break;
+                case 3: loweredEye(c, 41); loweredEye(c, 59); break;
+                case 4: lashEye(c, 41, -1); lashEye(c, 59, 1); break;
                 default: dotEye(c, 41, 2.7f); dotEye(c, 59, 2.7f); break;
             }
         }
@@ -207,18 +312,12 @@ public final class AvatarRenderer {
 
         void happyEye(Canvas c, float x) {
             stroke(INK, 1.9f);
-            Path p = new Path();
-            p.moveTo(x - 3.6f, 51.5f);
-            p.quadTo(x, 47f, x + 3.6f, 51.5f);
-            c.drawPath(p, stroke);
+            line(c, x - 3.6f, 51.5f, x, 47f, x + 3.6f, 51.5f);
         }
 
-        void sleepyEye(Canvas c, float x) {
+        void loweredEye(Canvas c, float x) {
             stroke(INK, 1.8f);
-            Path p = new Path();
-            p.moveTo(x - 3.6f, 50.5f);
-            p.quadTo(x, 53.5f, x + 3.6f, 50.5f);
-            c.drawPath(p, stroke);
+            line(c, x - 3.6f, 50.5f, x, 53.5f, x + 3.6f, 50.5f);
         }
 
         void lashEye(Canvas c, float x, int side) {
@@ -231,67 +330,33 @@ public final class AvatarRenderer {
 
         void brows(Canvas c) {
             int style = s.get(Part.BROWS);
-            int col = ColorUtils.blendARGB(hairShade, INK, 0.25f);
-            float w = style == 1 ? 2.7f : 1.7f;
-            stroke(col, w);
-            if (style == 3) {                                               // serious
-                c.drawLine(37f, 42.2f, 45f, 44.2f, stroke);
-                c.drawLine(55f, 44.2f, 63f, 42.2f, stroke);
-                return;
-            }
-            float y = style == 2 ? 40.5f : 43.5f;
+            stroke(ColorUtils.blendARGB(hair, INK, 0.35f), style == 1 ? 2.7f : 1.7f);
+            float y = style == 2 ? 41.8f : 43.5f;
             float lift = style == 2 ? 3.2f : 2.2f;
-            Path p = new Path();
-            p.moveTo(37f, y);
-            p.quadTo(41f, y - lift, 45f, y);
-            p.moveTo(55f, y);
-            p.quadTo(59f, y - lift, 63f, y);
-            c.drawPath(p, stroke);
+            line(c, 37f, y, 41f, y - lift, 45f, y);
+            line(c, 55f, y, 59f, y - lift, 63f, y);
         }
 
         void mouth(Canvas c) {
-            Path p = new Path();
+            if (head == AvatarSpec.NIQAB) return;
+            boolean bearded = !sister && s.get(Part.BEARD) >= 2;
+            // On a beard a dark line would not show.
+            stroke(bearded ? ColorUtils.blendARGB(LIP, 0xFFFFC9B8, 0.62f) : INK, bearded ? 2.1f : 1.8f);
             switch (s.get(Part.MOUTH)) {
-                case 1: {                                                   // grin
-                    p.moveTo(43.5f, 61.5f);
-                    p.quadTo(50f, 70.5f, 56.5f, 61.5f);
+                case 1: {                                                   // broad smile
+                    Path p = new Path();
+                    p.moveTo(43.5f, 62f);
+                    p.quadTo(50f, 71f, 56.5f, 62f);
                     p.close();
                     fill(LIP);
                     c.drawPath(p, fill);
                     fill(Color.WHITE);
-                    c.drawRect(45.5f, 61.5f, 54.5f, 63.4f, fill);
+                    c.drawRect(45.4f, 62f, 54.6f, 63.9f, fill);
                     break;
                 }
-                case 2:                                                     // flat
-                    stroke(INK, 1.8f);
-                    c.drawLine(45.6f, 64f, 54.4f, 64f, stroke);
-                    break;
-                case 3:                                                     // "o"
-                    fill(LIP);
-                    c.drawOval(new RectF(47.4f, 61.2f, 52.6f, 67.4f), fill);
-                    break;
-                case 4:                                                     // smirk
-                    stroke(INK, 1.8f);
-                    p.moveTo(45f, 63.6f);
-                    p.quadTo(51.5f, 66f, 56f, 61.8f);
-                    c.drawPath(p, stroke);
-                    break;
-                case 5: {                                                   // tongue out
-                    p.moveTo(43.8f, 61.8f);
-                    p.quadTo(50f, 69.5f, 56.2f, 61.8f);
-                    p.close();
-                    fill(LIP);
-                    c.drawPath(p, fill);
-                    fill(TONGUE);
-                    c.drawOval(new RectF(47.2f, 63.6f, 52.8f, 69.6f), fill);
-                    break;
-                }
-                default:                                                    // smile
-                    stroke(INK, 1.8f);
-                    p.moveTo(44.2f, 62f);
-                    p.quadTo(50f, 67.6f, 55.8f, 62f);
-                    c.drawPath(p, stroke);
-                    break;
+                case 2: c.drawLine(45.8f, 64.4f, 54.2f, 64.4f, stroke); break;    // calm
+                case 3: line(c, 46.2f, 63.6f, 50f, 66.4f, 53.8f, 63.6f); break;   // small smile
+                default: line(c, 44.2f, 62.6f, 50f, 68.2f, 55.8f, 62.6f); break;  // smile
             }
         }
 
@@ -300,243 +365,243 @@ public final class AvatarRenderer {
         void beard(Canvas c) {
             int style = s.get(Part.BEARD);
             if (style == 0) return;
-            if (style == 1) {                                               // stubble
-                fill(ColorUtils.setAlphaComponent(hair, 70));
-                Path p = new Path();
-                p.moveTo(29.5f, 52);
-                p.cubicTo(30, 70, 40, 72.5f, 50, 72.5f);
-                p.cubicTo(60, 72.5f, 70, 70, 70.5f, 52);
-                p.cubicTo(68, 63, 60, 67, 50, 67);
-                p.cubicTo(40, 67, 32, 63, 29.5f, 52);
-                p.close();
-                c.drawPath(p, fill);
-                return;
-            }
-            fill(hair);
-            if (style == 4) {                                               // full beard
-                Path p = new Path();
-                p.moveTo(29, 50);
-                p.cubicTo(28.5f, 72, 40, 79, 50, 79);
-                p.cubicTo(60, 79, 71.5f, 72, 71, 50);
-                p.cubicTo(69, 58, 65, 62, 61, 64.5f);
-                p.cubicTo(57, 61.5f, 43, 61.5f, 39, 64.5f);
-                p.cubicTo(35, 62, 31, 58, 29, 50);
-                p.close();
-                c.drawPath(p, fill);
-            }
-            if (style == 3) {                                               // goatee
-                Path g = new Path();
-                g.moveTo(45.6f, 66.6f);
-                g.quadTo(50, 68.8f, 54.4f, 66.6f);
-                g.lineTo(53.4f, 72.4f);
-                g.quadTo(50, 74.6f, 46.6f, 72.4f);
-                g.close();
-                c.drawPath(g, fill);
-            }
-            Path m = new Path();                                            // mustache (2, 3, 4)
-            m.moveTo(42.6f, 61f);
-            m.cubicTo(45.6f, 58.4f, 48.8f, 58.8f, 50f, 60.1f);
-            m.cubicTo(51.2f, 58.8f, 54.4f, 58.4f, 57.4f, 61f);
-            m.cubicTo(54.4f, 62.8f, 51.4f, 62f, 50f, 61.3f);
-            m.cubicTo(48.6f, 62f, 45.6f, 62.8f, 42.6f, 61f);
-            m.close();
-            c.drawPath(m, fill);
-        }
-
-        // ── Hair ─────────────────────────────────────────────────────────────
-
-        void hairBack(Canvas c) {
-            int style = hairStyle();
-            fill(hairShade);
+            fill(style == 1 ? ColorUtils.blendARGB(skin, hair, 0.78f) : hair);
             Path p = new Path();
-            switch (style) {
-                case 5:                                                     // bun
-                    fill(hair);
-                    c.drawCircle(50, 17, 8.5f, fill);
-                    break;
-                case 6:                                                     // long
-                    p.moveTo(26, 44);
-                    p.cubicTo(24, 23, 38, 16, 50, 16);
-                    p.cubicTo(62, 16, 76, 23, 74, 44);
-                    p.lineTo(77, 82);
-                    p.cubicTo(70, 88, 30, 88, 23, 82);
-                    p.close();
-                    c.drawPath(p, fill);
-                    break;
-                case 7:                                                     // bob
-                    p.moveTo(25, 44);
-                    p.cubicTo(24, 21, 38, 15, 50, 15);
-                    p.cubicTo(62, 15, 76, 21, 75, 44);
-                    p.lineTo(75.5f, 67);
-                    p.cubicTo(70, 71, 30, 71, 24.5f, 67);
-                    p.close();
-                    c.drawPath(p, fill);
-                    break;
-                case 9:                                                     // afro
-                    fill(hair);
-                    c.drawCircle(50, 39, 31, fill);
-                    break;
-                default:
-                    break;
-            }
-        }
-
-        void hairFront(Canvas c) {
-            int style = hairStyle();
-            fill(hair);
-            Path p = new Path();
-            switch (style) {
-                case 1:                                                     // buzz
-                    fill(ColorUtils.setAlphaComponent(hair, 215));
-                    p.moveTo(29.2f, 43);
-                    p.cubicTo(29, 27, 39, 22, 50, 22);
-                    p.cubicTo(61, 22, 71, 27, 70.8f, 43);
-                    p.cubicTo(66, 35.5f, 58, 33, 50, 33);
-                    p.cubicTo(42, 33, 34, 35.5f, 29.2f, 43);
-                    break;
-                case 2:                                                     // short
-                    p.moveTo(27.5f, 46);
-                    p.cubicTo(26, 25, 38, 18, 50, 18);
-                    p.cubicTo(63, 18, 74, 25, 72.5f, 46);
-                    p.cubicTo(70.5f, 40, 68, 35.5f, 64, 33.5f);
-                    p.cubicTo(57, 37.5f, 45, 37.5f, 37, 33.5f);
-                    p.cubicTo(32.5f, 36, 29.5f, 40, 27.5f, 46);
-                    break;
-                case 3:                                                     // side sweep
-                    p.moveTo(27.5f, 47);
-                    p.cubicTo(25.5f, 24, 40, 16, 53, 17);
-                    p.cubicTo(66, 18, 75, 27, 72.5f, 46);
-                    p.cubicTo(70, 36, 64, 30.5f, 56, 30);
-                    p.cubicTo(46, 29.5f, 35, 35, 27.5f, 47);
-                    break;
-                case 4:                                                     // curly
-                    p.moveTo(28, 45);
-                    p.cubicTo(27, 26, 39, 20, 50, 20);
-                    p.cubicTo(61, 20, 73, 26, 72, 45);
-                    p.cubicTo(66, 36, 34, 36, 28, 45);
-                    c.drawPath(p, fill);
-                    for (int i = 0; i <= 8; i++) {
-                        double a = Math.PI + Math.PI * i / 8.0;
-                        float x = 50 + (float) Math.cos(a) * 21.5f;
-                        float y = 40 + (float) Math.sin(a) * 19.5f;
-                        c.drawCircle(x, y, 6.2f, fill);
-                    }
-                    return;
-                case 5:                                                     // bun (front cap)
-                case 6:                                                     // long (centre part)
-                    p.moveTo(27.5f, 48);
-                    p.cubicTo(26, 24, 40, 18, 50, 18);
-                    p.cubicTo(60, 18, 74, 24, 72.5f, 48);
-                    p.cubicTo(70, 36, 60, 30, 50, 28.5f);
-                    p.cubicTo(40, 30, 30, 36, 27.5f, 48);
-                    break;
-                case 7:                                                     // bob fringe
-                    p.moveTo(27.5f, 46);
-                    p.cubicTo(26, 24, 38, 17, 50, 17);
-                    p.cubicTo(62, 17, 74, 24, 72.5f, 46);
-                    p.lineTo(72.5f, 39.5f);
-                    p.cubicTo(66, 36.5f, 34, 36.5f, 27.5f, 39.5f);
-                    p.close();
-                    break;
-                case 8:                                                     // spiky
-                    p.moveTo(28, 44);
-                    p.lineTo(29.5f, 30);
-                    p.lineTo(34.5f, 33);
-                    p.lineTo(37.5f, 21);
-                    p.lineTo(43, 28);
-                    p.lineTo(48, 16.5f);
-                    p.lineTo(53, 27);
-                    p.lineTo(58.5f, 18.5f);
-                    p.lineTo(62, 29);
-                    p.lineTo(67.5f, 23.5f);
-                    p.lineTo(69, 33.5f);
-                    p.lineTo(72.5f, 31.5f);
-                    p.lineTo(72, 44);
-                    p.cubicTo(66, 36, 34, 36, 28, 44);
-                    break;
-                case 9:                                                     // afro hairline (full, soft edge)
-                    p.moveTo(27.5f, 46);
-                    p.cubicTo(26, 25, 38, 19, 50, 19);
-                    p.cubicTo(62, 19, 74, 25, 72.5f, 46);
-                    p.cubicTo(69, 39, 64, 36, 58, 35.5f);
-                    p.cubicTo(54, 37.5f, 46, 37.5f, 42, 35.5f);
-                    p.cubicTo(36, 36, 31, 39, 27.5f, 46);
-                    break;
-                default:                                                    // bald
-                    return;
+            if (style == 1) {                                               // short, along the jaw
+                p.moveTo(29.2f, 49);
+                p.cubicTo(29.5f, 70, 40, 73.6f, 50, 73.6f);
+                p.cubicTo(60, 73.6f, 70.5f, 70, 70.8f, 49);
+                p.cubicTo(68.5f, 60, 62, 66, 57, 67.6f);
+                p.quadTo(50, 70, 43, 67.6f);
+                p.cubicTo(38, 66, 31.5f, 60, 29.2f, 49);
+            } else {
+                float down = style == 3 ? 91f : 79f, wide = style == 3 ? 12f : 10f;
+                p.moveTo(29, 49);
+                p.cubicTo(28.3f, 72, 50 - wide - 3, down, 50, down);
+                p.cubicTo(50 + wide + 3, down, 71.7f, 72, 71, 49);
+                p.cubicTo(69, 58, 65, 62, 61, 63);
+                p.cubicTo(57, 60.5f, 43, 60.5f, 39, 63);
+                p.cubicTo(35, 62, 31, 58, 29, 49);
             }
             p.close();
             c.drawPath(p, fill);
+            if (style == 3) {                                               // a few strands
+                stroke(shade(hair), 0.9f);
+                line(c, 44f, 73f, 44.5f, 80f, 46.5f, 85.5f);
+                line(c, 50f, 73f, 50f, 80f, 50f, 87.5f);
+                line(c, 56f, 73f, 55.5f, 80f, 53.5f, 85.5f);
+            }
         }
 
-        // ── Hats ─────────────────────────────────────────────────────────────
+        // ── Caps ─────────────────────────────────────────────────────────────
 
-        void hat(Canvas c) {
-            int style = s.get(Part.HAT);
-            if (style == 0) return;
+        /** 0 plain taqiyah, 1 embroidered, 2 tall topi. */
+        void cap(Canvas c) {
+            fill(hair);                                                     // short hair at the sides
+            for (int side = -1; side <= 1; side += 2) {
+                Path h = new Path();
+                h.moveTo(50 + side * 21.8f, 33);
+                h.lineTo(50 + side * 17.5f, 34);
+                h.quadTo(50 + side * 19.2f, 41, 50 + side * 19.6f, 48.5f);
+                h.lineTo(50 + side * 21.4f, 48.5f);
+                h.quadTo(50 + side * 23f, 41, 50 + side * 21.8f, 33);
+                h.close();
+                c.drawPath(h, fill);
+            }
             Path p = new Path();
-            switch (style) {
-                case 1: {                                                   // beanie
-                    int col = 0xFFD2553F;
-                    fill(col);
-                    p.moveTo(26, 39);
-                    p.cubicTo(26, 13, 74, 13, 74, 39);
-                    p.close();
-                    c.drawPath(p, fill);
-                    fill(ColorUtils.blendARGB(col, Color.BLACK, 0.2f));
-                    c.drawRoundRect(new RectF(24.5f, 34.5f, 75.5f, 42.5f), 4, 4, fill);
-                    fill(0xFFEDE6DA);
-                    c.drawCircle(50, 13.5f, 4.4f, fill);
-                    break;
+            if (head == 2) {
+                p.moveTo(27.6f, 38);
+                p.lineTo(31, 14.5f);
+                p.quadTo(50, 8.5f, 69, 14.5f);
+                p.lineTo(72.4f, 38);
+            } else {
+                p.moveTo(27.4f, 38);
+                p.cubicTo(27, 19, 36, 12.5f, 50, 12.5f);
+                p.cubicTo(64, 12.5f, 73, 19, 72.6f, 38);
+            }
+            p.quadTo(50, 30.5f, 27.4f, 38);
+            p.close();
+            fill(cloth);
+            c.drawPath(p, fill);
+            stroke(fold, 1.1f);
+            if (head == 2) {
+                line(c, 31.4f, 17f, 50f, 22.5f, 68.6f, 17f);                // the crease on top
+                line(c, 28.6f, 32.5f, 50f, 25f, 71.4f, 32.5f);
+                return;
+            }
+            line(c, 28f, 31.5f, 50f, 24f, 72f, 31.5f);
+            if (head == 0) {
+                line(c, 50f, 12.8f, 50f, 20f, 50f, 27.4f);
+                line(c, 43f, 13.4f, 38f, 20f, 37.4f, 28.4f);
+                line(c, 57f, 13.4f, 62f, 20f, 62.6f, 28.4f);
+                return;
+            }
+            // Embroidery: stars on the band, small arches above it.
+            int thread = s.get(Part.HEAD_COLOR) == 9 ? 0xFFFFF4D6 : GOLD;
+            stroke(thread, 1.1f);
+            line(c, 28f, 31.5f, 50f, 24f, 72f, 31.5f);
+            line(c, 27.6f, 36.6f, 50f, 29.2f, 72.4f, 36.6f);
+            fill(thread);
+            for (int i = -3; i <= 3; i++) {
+                float x = 50 + i * 6.4f, t = (x - 28) / 44f;
+                float y = 34f - 2 * t * (1 - t) * 7.4f;
+                c.drawPath(star8(x, y, 1.7f), fill);
+            }
+            for (int i = -3; i <= 3; i++) {
+                float x = 50 + i * 5.8f, y = 25.2f + i * i * 0.42f;
+                line(c, x - 2.9f, y, x, y - 5f, x + 2.9f, y);
+            }
+        }
+
+        // ── Turban ───────────────────────────────────────────────────────────
+
+        void turban(Canvas c) {
+            boolean tail = head == AvatarSpec.TURBAN_TAIL;
+            if (tail) {                                                     // hangs over the shoulder
+                Path t = new Path();
+                t.moveTo(68, 32);
+                t.cubicTo(80, 42, 78, 60, 79, 84);
+                t.quadTo(75, 87.5f, 70.5f, 85.5f);
+                t.cubicTo(71.5f, 62, 73, 50, 66, 38);
+                t.close();
+                fill(fold);
+                c.drawPath(t, fill);
+                fill(ColorUtils.blendARGB(cloth, 0xFF24232B, s.get(Part.HEAD_COLOR) == 2 ? 0f : 0.2f));   // the cap it is wound on
+                c.drawOval(new RectF(36, 9f, 64, 28), fill);
+            }
+            Path p = new Path();
+            p.moveTo(25.5f, 38.5f);
+            p.cubicTo(20, 23, 27, tail ? 14 : 9, tail ? 38 : 50, tail ? 15.5f : 7.5f);
+            if (tail) p.quadTo(50, 20.5f, 62, 15.5f);
+            p.cubicTo(73, tail ? 14 : 9, 80, 23, 74.5f, 38.5f);
+            p.quadTo(50, 28.5f, 25.5f, 38.5f);
+            p.close();
+            fill(cloth);
+            c.drawPath(p, fill);
+            stroke(fold, 1.2f);
+            line(c, 24.4f, 31.5f, 40f, 22f, 60f, 32f);
+            line(c, 75.6f, 31.5f, 62f, 23f, 47f, 28.5f);
+            line(c, 25.6f, 24f, 42f, 15f, 68f, 26.4f);
+            line(c, 74.6f, 24f, 64f, 16.5f, 50f, 20f);
+            if (!tail) {
+                line(c, 32f, 15.6f, 44f, 9.5f, 60f, 17.6f);
+                line(c, 68f, 15.6f, 60f, 11f, 52f, 13.4f);
+            }
+        }
+
+        // ── Ghutra (keffiyeh) with its black cord ────────────────────────────
+
+        void ghutraBack(Canvas c) {
+            Path p = new Path();
+            p.moveTo(50, 11.5f);
+            p.cubicTo(28, 11.5f, 22, 26, 22.5f, 44);
+            p.cubicTo(22, 62, 19, 74, 13, 90);
+            p.quadTo(25, 97, 37, 91);
+            p.cubicTo(38, 82, 41, 76, 43, 70);
+            p.lineTo(57, 70);
+            p.cubicTo(59, 76, 62, 82, 63, 91);
+            p.quadTo(75, 97, 87, 90);
+            p.cubicTo(81, 74, 78, 62, 77.5f, 44);
+            p.cubicTo(78, 26, 72, 11.5f, 50, 11.5f);
+            p.close();
+            checked(c, p);
+        }
+
+        void ghutraFront(Canvas c) {
+            Path p = new Path();
+            p.moveTo(22.8f, 50);
+            p.cubicTo(20.5f, 24, 30, 11.5f, 50, 11.5f);
+            p.cubicTo(70, 11.5f, 79.5f, 24, 77.2f, 50);
+            p.cubicTo(77, 60, 74, 66, 69, 72);
+            p.cubicTo(71.5f, 58, 72, 47, 68, 38.5f);
+            p.quadTo(50, 28.5f, 32, 38.5f);
+            p.cubicTo(28, 47, 28.5f, 58, 31, 72);
+            p.cubicTo(26, 66, 23, 60, 22.8f, 50);
+            p.close();
+            checked(c, p);
+            stroke(0xFF17161C, 2.7f);
+            line(c, 25.6f, 30f, 50f, 17.5f, 74.4f, 30f);
+            line(c, 24.6f, 34f, 50f, 22f, 75.4f, 34f);
+        }
+
+        void checked(Canvas c, Path p) {
+            int colour = s.get(Part.HEAD_COLOR);
+            fill(colour == 0 || colour == 1 ? cloth : 0xFFFAFAF7);
+            c.drawPath(p, fill);
+            if (colour > 1) {
+                int save = c.save();
+                c.clipPath(p);
+                stroke(ColorUtils.setAlphaComponent(cloth, 205), 1.15f);
+                for (float k = -100; k <= 200; k += 4.6f) {
+                    c.drawLine(k, 0, k + 100, 100, stroke);
+                    c.drawLine(k, 100, k + 100, 0, stroke);
                 }
-                case 2: {                                                   // cap
-                    int col = 0xFF2F4A6D;
-                    fill(col);
-                    p.moveTo(27, 39);
-                    p.cubicTo(27, 15, 73, 15, 73, 39);
-                    p.close();
-                    c.drawPath(p, fill);
-                    fill(ColorUtils.blendARGB(col, Color.BLACK, 0.25f));
-                    Path brim = new Path();
-                    brim.moveTo(48, 38);
-                    brim.lineTo(80, 39.5f);
-                    brim.cubicTo(84, 41.5f, 81, 44.5f, 75, 44);
-                    brim.lineTo(48, 41.5f);
-                    brim.close();
-                    c.drawPath(brim, fill);
-                    fill(0xFFE8A04C);
-                    c.drawCircle(50, 17.6f, 1.8f, fill);
-                    break;
-                }
-                case 3: {                                                   // headphones
-                    stroke(0xFF2A2832, 3.6f);
-                    RectF arc = new RectF(25, 19, 75, 69);
-                    c.drawArc(arc, 190, 160, false, stroke);
-                    fill(0xFF2A2832);
-                    c.drawRoundRect(new RectF(22, 41, 31, 58), 4, 4, fill);
-                    c.drawRoundRect(new RectF(69, 41, 78, 58), 4, 4, fill);
-                    fill(0xFFE8A04C);
-                    c.drawRoundRect(new RectF(23.5f, 44, 29.5f, 55), 3, 3, fill);
-                    c.drawRoundRect(new RectF(70.5f, 44, 76.5f, 55), 3, 3, fill);
-                    break;
-                }
-                default: {                                                  // headband + flower
-                    fill(0xFF8FB39A);
-                    p.moveTo(28, 37);
-                    p.cubicTo(36, 30, 64, 30, 72, 37);
-                    p.lineTo(72.5f, 40.5f);
-                    p.cubicTo(64, 34, 36, 34, 27.5f, 40.5f);
-                    p.close();
-                    c.drawPath(p, fill);
-                    fill(0xFFF6C76A);
-                    for (int i = 0; i < 5; i++) {
-                        double a = Math.PI * 2 * i / 5;
-                        c.drawCircle(35 + (float) Math.cos(a) * 2.6f, 33.5f + (float) Math.sin(a) * 2.6f, 2.2f, fill);
-                    }
-                    fill(0xFFD2553F);
-                    c.drawCircle(35, 33.5f, 1.6f, fill);
-                    break;
-                }
+                c.restoreToCount(save);
+            }
+            stroke(colour > 1 ? ColorUtils.setAlphaComponent(cloth, 230) : fold, 1f);
+            c.drawPath(p, stroke);
+        }
+
+        // ── Hijab, khimar, niqab ─────────────────────────────────────────────
+
+        void scarf(Canvas c) {
+            boolean long_ = head == AvatarSpec.KHIMAR || head == AvatarSpec.NIQAB;
+            Path p = new Path();
+            p.setFillType(Path.FillType.EVEN_ODD);
+            p.moveTo(50, 11);
+            p.cubicTo(29, 11, 22, 27, 23, 46);
+            if (long_) {
+                p.cubicTo(23.5f, 62, 20, 72, 9, 101);
+                p.lineTo(91, 101);
+                p.cubicTo(80, 72, 76.5f, 62, 77, 46);
+            } else {
+                p.cubicTo(23.5f, 60, 26, 70, 19, 83);
+                p.quadTo(32, 94, 50, 94);
+                p.quadTo(68, 94, 81, 83);
+                p.cubicTo(74, 70, 76.5f, 60, 77, 46);
+            }
+            p.cubicTo(78, 27, 71, 11, 50, 11);
+            p.close();
+            boolean niqab = head == AvatarSpec.NIQAB;
+            if (niqab) p.addRoundRect(new RectF(32f, 39.5f, 68f, 56.5f), 8f, 8f, Path.Direction.CW);
+            else p.addOval(new RectF(32.4f, 30.5f, 67.6f, 71.2f), Path.Direction.CW);
+            fill(cloth);
+            c.drawPath(p, fill);
+            stroke(fold, 1.2f);
+            if (niqab) {
+                line(c, 25.2f, 38f, 50f, 32.5f, 74.8f, 38f);                // where the veil is tied
+                line(c, 38f, 60f, 36f, 76f, 30f, 95f);
+                line(c, 50f, 60f, 50f, 78f, 50f, 97f);
+                line(c, 62f, 60f, 64f, 76f, 70f, 95f);
+                return;
+            }
+            if (head == AvatarSpec.HIJAB_BAND) {                            // the cap under it shows
+                Path band = new Path();
+                band.moveTo(33.6f, 42.5f);
+                band.cubicTo(36, 32.5f, 43, 30.4f, 50, 30.4f);
+                band.cubicTo(57, 30.4f, 64, 32.5f, 66.4f, 42.5f);
+                band.cubicTo(62, 36.6f, 56, 35, 50, 35);
+                band.cubicTo(44, 35, 38, 36.6f, 33.6f, 42.5f);
+                band.close();
+                fill(ColorUtils.calculateLuminance(cloth) < 0.05 ? 0xFFEBDDC0 : ColorUtils.blendARGB(cloth, Color.BLACK, 0.42f));
+                c.drawPath(band, fill);
+            }
+            if (long_) {
+                line(c, 33f, 62f, 40f, 78f, 50f, 80f);
+                line(c, 67f, 62f, 60f, 78f, 50f, 80f);
+                line(c, 27f, 60f, 27f, 80f, 19f, 98f);
+                line(c, 73f, 60f, 73f, 80f, 81f, 98f);
+                line(c, 50f, 80f, 50.5f, 90f, 49f, 100f);
+                return;
+            }
+            // One end drawn across under the chin and over the shoulder.
+            line(c, 31.5f, 58f, 38f, 77f, 74.5f, 80f);
+            line(c, 29f, 65f, 40f, 84f, 71f, 87f);
+            line(c, 68.6f, 58f, 67f, 70f, 58f, 75.4f);
+            line(c, 30f, 25f, 36f, 16f, 47f, 15f);
+            if (head == AvatarSpec.HIJAB_BAND) {                            // a pin
+                fill(GOLD);
+                c.drawPath(star8(67.5f, 78.6f, 2.5f), fill);
             }
         }
 
@@ -545,17 +610,6 @@ public final class AvatarRenderer {
         void glasses(Canvas c) {
             int style = s.get(Part.GLASSES);
             if (style == 0) return;
-            if (style == 3) {                                               // sunglasses
-                fill(0xF0141318);
-                c.drawRoundRect(new RectF(33.5f, 45.5f, 47.5f, 55.5f), 4, 4, fill);
-                c.drawRoundRect(new RectF(52.5f, 45.5f, 66.5f, 55.5f), 4, 4, fill);
-                stroke(0xFF141318, 1.6f);
-                c.drawLine(47.5f, 48f, 52.5f, 48f, stroke);
-                fill(ColorUtils.setAlphaComponent(Color.WHITE, 90));
-                c.drawRoundRect(new RectF(35.5f, 47f, 40f, 49f), 1, 1, fill);
-                c.drawRoundRect(new RectF(54.5f, 47f, 59f, 49f), 1, 1, fill);
-                return;
-            }
             stroke(INK, 1.5f);
             if (style == 1) {                                               // round
                 c.drawCircle(41, 50.5f, 6f, stroke);
@@ -565,10 +619,7 @@ public final class AvatarRenderer {
                 c.drawRoundRect(new RectF(52.4f, 45.5f, 65.8f, 55.5f), 2.5f, 2.5f, stroke);
             }
             float l = style == 1 ? 47f : 47.6f, r = style == 1 ? 53f : 52.4f;
-            Path bridge = new Path();
-            bridge.moveTo(l, 50f);
-            bridge.quadTo(50, 48f, r, 50f);
-            c.drawPath(bridge, stroke);
+            line(c, l, 50f, 50f, 48f, r, 50f);
         }
     }
 }

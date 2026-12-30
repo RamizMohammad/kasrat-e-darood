@@ -12,12 +12,15 @@ import androidx.core.content.ContextCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.LocalStats;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore;
@@ -39,6 +42,7 @@ public final class HistoryActivity extends BaseActivity implements OfflineStore.
     private static final int DAYS = 7;
 
     private SwipeRefreshLayout refresh;
+    private boolean guest;                                          // no account: only what is on this phone
     @Nullable private dto.MyStats stats;
 
     @Override
@@ -48,6 +52,8 @@ public final class HistoryActivity extends BaseActivity implements OfflineStore.
         EdgeInsets.padSystemBars(findViewById(R.id.root), false);
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         findViewById(R.id.hist_every).setOnClickListener(v -> startActivity(SubmissionsActivity.intent(this, null)));
+        guest = Guest.on(this);
+        findViewById(R.id.hist_every).setVisibility(guest ? View.GONE : View.VISIBLE);
         findViewById(R.id.hist_retry).setOnClickListener(v -> load(true));
         refresh = findViewById(R.id.hist_refresh);
         refresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.d_accent));
@@ -81,6 +87,14 @@ public final class HistoryActivity extends BaseActivity implements OfflineStore.
 
     private void load(boolean force) {
         findViewById(R.id.hist_error).setVisibility(View.GONE);
+        if (guest) {
+            OfflineStore.get(this).logs(logs -> {
+                stats = LocalStats.of(logs, null, LocalDate.now(), ZoneId.systemDefault());
+                refresh.setRefreshing(false);
+                if (!isFinishing()) show();
+            });
+            return;
+        }
         Cached.load(this, this, Prefetch.MY_STATS, dto.MyStats.class, Cached.FRESH_SHORT, force,
                 () -> ApiClient.get(this).myStats(), new Cached.Result<dto.MyStats>() {
                     @Override
@@ -109,7 +123,7 @@ public final class HistoryActivity extends BaseActivity implements OfflineStore.
             }
         }
         LocalDate today = LocalDate.now();
-        long waiting = OfflineStore.get(this).waiting().today(), sum = 0;
+        long waiting = guest ? 0 : OfflineStore.get(this).waiting().today(), sum = 0;
         if (waiting > 0) totals.merge(today, waiting, Long::sum);
         TextView note = findViewById(R.id.hist_waiting);
         note.setText(getString(R.string.h_waiting, Numbers.format(waiting)));
@@ -128,7 +142,8 @@ public final class HistoryActivity extends BaseActivity implements OfflineStore.
             ((TextView) v.findViewById(R.id.day_date)).setText(i < 2 ? weekday : date(day, "d MMMM"));
             ((TextView) v.findViewById(R.id.day_total)).setText(number);
             v.setContentDescription(getString(R.string.h_day_cd, name, number));
-            v.setOnClickListener(x -> startActivity(SubmissionsActivity.intent(this, day)));
+            if (guest) v.setClickable(false);
+            else v.setOnClickListener(x -> startActivity(SubmissionsActivity.intent(this, day)));
             box.addView(v);
         }
         ((TextView) findViewById(R.id.hist_total)).setText(Numbers.format(sum));

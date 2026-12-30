@@ -13,13 +13,18 @@ import androidx.annotation.Nullable;
 
 import com.google.android.material.button.MaterialButton;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Chosen;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.LocalStats;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.RecitationStore;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
@@ -87,7 +92,7 @@ public class RecitationDetailActivity extends BaseActivity {
     private void bind(@NonNull dto.RecitationDto r, boolean animate) {
         rec = r;
         String title = RecitationStore.title(r, lang);
-        text(R.id.detail_category, r.category);
+        text(R.id.detail_category, RecitationStore.category(r, lang));
         text(R.id.detail_arabic, r.arabicName);
         text(R.id.detail_transliteration, r.transliteration);
         text(R.id.detail_name, title);
@@ -118,11 +123,19 @@ public class RecitationDetailActivity extends BaseActivity {
     private void bindHeart() {
         boolean fav = new in.mohammad.ramiz.islamic.kasrat_e_darrod.util.Favourites(this).has(rec.id);
         heart.setIconTint(android.content.res.ColorStateList.valueOf(
-                androidx.core.content.ContextCompat.getColor(this, fav ? R.color.amber : R.color.text_muted)));
+                androidx.core.content.ContextCompat.getColor(this, fav ? R.color.d_accent : R.color.text_muted)));
         heart.setContentDescription(getString(fav ? R.string.recite_fav_remove : R.string.recite_fav_add));
     }
 
     private void loadYours(@NonNull String id) {
+        if (Guest.on(this)) {
+            OfflineStore.get(this).logs(logs -> {
+                if (isFinishing()) return;
+                dto.MyStats s = LocalStats.of(logs, id, LocalDate.now(), ZoneId.systemDefault());
+                yours(s.lifetime, s.week, LocalStats.best(s), R.string.detail_stat_total);
+            });
+            return;
+        }
         ApiClient.get(this).recentSubmissions(100).enqueue(new Callback<List<dto.MySubmissionDto>>() {
             @Override
             public void onResponse(@NonNull Call<List<dto.MySubmissionDto>> call,
@@ -142,16 +155,19 @@ public class RecitationDetailActivity extends BaseActivity {
                 }
                 long best = 0;
                 for (long v : byDay.values()) best = Math.max(best, v);
-                ((TextView) findViewById(R.id.detail_stat_total)).setText(Numbers.format(total));
-                ((TextView) findViewById(R.id.detail_stat_week)).setText(Numbers.format(week));
-                ((TextView) findViewById(R.id.detail_stat_best)).setText(Numbers.format(best));
-                ((TextView) findViewById(R.id.detail_stat_total_label)).setText(
-                        r.body().size() >= 100 ? R.string.detail_stat_recent : R.string.detail_stat_total);
+                yours(total, week, best, r.body().size() >= 100 ? R.string.detail_stat_recent : R.string.detail_stat_total);
             }
 
             @Override
             public void onFailure(@NonNull Call<List<dto.MySubmissionDto>> call, @NonNull Throwable t) { }
         });
+    }
+
+    private void yours(long total, long week, long best, int label) {
+        ((TextView) findViewById(R.id.detail_stat_total)).setText(Numbers.format(total));
+        ((TextView) findViewById(R.id.detail_stat_week)).setText(Numbers.format(week));
+        ((TextView) findViewById(R.id.detail_stat_best)).setText(Numbers.format(best));
+        ((TextView) findViewById(R.id.detail_stat_total_label)).setText(label);
     }
 
     /** Start of the current week: the last Friday 00:00 (boards close every Friday). */

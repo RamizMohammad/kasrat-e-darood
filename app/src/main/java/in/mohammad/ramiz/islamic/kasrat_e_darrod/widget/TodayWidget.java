@@ -22,11 +22,13 @@ import java.time.ZoneId;
 import java.util.Map;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.LocalStats;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.NextUp;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrayerTimes;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.ReminderReceiver;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.PendingOpen;
@@ -55,9 +57,18 @@ public final class TodayWidget extends AppWidgetProvider {
 
     @MainThread
     private static void keep(@NonNull Context app) {
-        String user = new TokenStore(app).userId();
+        String user = Guest.owner(app);
         if (user == null) return;
         OfflineStore store = OfflineStore.get(app);
+        if (Guest.ID.equals(user)) {                                 // every number is on this phone
+            store.logs(logs -> {
+                dto.MyStats s = LocalStats.of(logs, null, LocalDate.now(), ZoneId.systemDefault());
+                prefs(app).edit().putString("user", user).putString("day", LocalDate.now().toString())
+                        .putLong("count", s.today).putLong("streak", s.currentStreak).apply();
+                refresh(app);
+            });
+            return;
+        }
         Totals.Snapshot s = Totals.latest();
         SharedPreferences p = prefs(app);
         String today = LocalDate.now().toString();
@@ -155,7 +166,7 @@ public final class TodayWidget extends AppWidgetProvider {
     private static RemoteViews count(@NonNull Context app, @NonNull Context c, @LayoutRes int layout, int days) {
         RemoteViews v = new RemoteViews(app.getPackageName(), layout);
         v.setOnClickPendingIntent(R.id.widget_count_box, PendingOpen.tap(app, 21, PendingOpen.TASBIH));
-        String user = new TokenStore(app).userId();
+        String user = Guest.owner(app);
         boolean in = user != null;
         v.setTextViewText(R.id.widget_label, c.getString(in ? R.string.p_widget_today : R.string.p_widget_sign_in));
         v.setViewVisibility(R.id.widget_count, in ? View.VISIBLE : View.GONE);

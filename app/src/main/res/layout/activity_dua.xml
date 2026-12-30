@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Duas for now, one at a time: ui/home/DuaActivity. After the last one: "Done for now". -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/d_ground"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="88dp"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/home_duas_title"
+            android:textAppearance="@style/TextAppearance.D.ButtonSmall" />
+        <TextView
+            android:id="@+id/btn_back"
+            style="@style/D.Back" />
+    </FrameLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/dua_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/dua_column"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="20dp">
+
+            <LinearLayout
+                android:id="@+id/dua_steps"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginHorizontal="4dp"
+                android:importantForAccessibility="noHideDescendants"
+                android:orientation="horizontal" />
+
+            <TextView
+                android:id="@+id/dua_place"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginHorizontal="4dp"
+                tools:text="Night · 1 of 4"
+                android:textAppearance="@style/TextAppearance.D.Small"
+                android:textColor="@color/d_text2" />
+            <TextView
+                android:id="@+id/dua_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:layout_marginHorizontal="4dp"
+                android:accessibilityHeading="true"
+                tools:text="Before sleeping"
+                android:textAppearance="@style/TextAppearance.D.Display" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_d_teal_28"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="26dp">
+                <TextView
+                    android:id="@+id/dua_arabic"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:lineHeight="60sp"
+                    android:textSize="32sp"
+                    tools:text="بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا"
+                    android:textAppearance="@style/TextAppearance.K.ArabicLg"
+                    android:textColor="@color/d_on_teal" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_d_fill_20"
+                android:orientation="vertical"
+                android:padding="18dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/du_say"
+                    android:textAppearance="@style/TextAppearance.D.Label"
+                    android:textColor="@color/d_accent" />
+                <TextView
+                    android:id="@+id/dua_translit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    tools:text="Bismika Allāhumma amūtu wa aḥyā"
+                    android:textAppearance="@style/TextAppearance.D.BodyStrong" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/du_meaning"
+                    android:textAppearance="@style/TextAppearance.D.Label"
+                    android:textColor="@color/d_accent" />
+                <TextView
+                    android:id="@+id/dua_meaning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    tools:text="In Your name, O Allah, I die and I live."
+                    android:textAppearance="@style/TextAppearance.D.Body" />
+                <TextView
+                    android:id="@+id/dua_ref"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    tools:text="Sahih al-Bukhari 6324"
+                    android:textAppearance="@style/TextAppearance.D.Small"
+                    android:textColor="@color/d_text2" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/dua_copy"
+                style="@style/Widget.D.Button.Link"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/du_copy"
+                app:icon="@drawable/ic_d_copy" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:id="@+id/dua_footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/d_ground"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/dua_recited"
+            style="@style/Widget.D.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/du_recited"
+            app:icon="@drawable/ic_d_check" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/dua_previous"
+                style="@style/Widget.D.Button.Link"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/du_previous" />
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/dua_following"
+                style="@style/Widget.D.Button.Link"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/du_next" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/dua_done"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:visibility="gone">
+        <ImageView
+            android:id="@+id/dua_done_tick"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:background="@drawable/bg_d_gold_disc"
+            android:importantForAccessibility="no"
+            android:padding="25dp"
+            android:src="@drawable/ic_d_check"
+            app:tint="@color/d_on_gold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:text="@string/du_done"
+            android:textAppearance="@style/TextAppearance.D.Display" />
+        <TextView
+            android:id="@+id/dua_done_sub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            tools:text="You recited all of them. Next duas: Morning."
+            android:textAppearance="@style/TextAppearance.D.Body"
+            android:textColor="@color/d_text2" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/dua_done_footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/dua_home"
+            style="@style/Widget.D.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/du_home" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/dua_again"
+            style="@style/Widget.D.Button.Soft"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/du_again" />
+    </LinearLayout>
+</LinearLayout>

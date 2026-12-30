@@ -16,6 +16,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.databinding.ActivityRegisterBinding;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.LeaveGuard;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.PasswordStrength;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
@@ -54,7 +55,7 @@ public class RegisterActivity extends BaseActivity {
         if (!TextUtils.isEmpty(email)) b.inputEmail.setText(email);
 
         StrengthMeter.attach(b.inputPassword, b.strengthRow, b.strengthBar, b.strengthLabel);
-        b.btnBack.setOnClickListener(v -> finish());
+        LeaveGuard.on(this, b.btnBack, () -> busy || b.inputPassword.length() > 0);
         b.linkLogin.setOnClickListener(v -> finish());
         b.btnCreate.setOnClickListener(v -> attempt());
         b.inputPassword.setOnEditorActionListener((v, actionId, e) -> {

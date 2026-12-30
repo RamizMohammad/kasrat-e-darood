@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Using the app without signing in, choosing on the Tasbih tab, and the questions before something is lost. -->
+<resources>
+    <string name="si_title">Sign in for this</string>
+    <string name="si_later">Not now</string>
+    <string name="si_without">Use without signing in</string>
+    <string name="si_groups_title">Recite with your family</string>
+    <string name="si_groups">With an account you can make a group, join one with a code, and finish a khatm together.</string>
+    <string name="si_me_title">Keep your counts safe</string>
+    <string name="si_me">Now they are only on this phone. Sign in, and they stay yours on a new phone too.</string>
+    <string name="si_news">Messages from your groups come here. They need an account.</string>
+    <string name="si_invite">Someone invited you to recite together. Sign in to join them.</string>
+    <string name="si_saved_here">It is saved on this phone.</string>
+    <string name="w_have">I already have an account</string>
+    <string name="gc_title">Add your earlier counts?</string>
+    <string name="gc_body">Before you signed in, %1$s were counted on this phone. If they are yours, we add them to your account.</string>
+    <string name="gc_add">Yes, add them</string>
+    <string name="gc_leave">No, they are not mine</string>
+    <string name="gc_added">%1$s added to your account</string>
+    <string name="lv_title">Leave without saving?</string>
+    <string name="lv_body">What you filled in here will be lost.</string>
+    <string name="lv_stay">Stay here</string>
+    <string name="lv_leave">Leave</string>
+    <string name="ac_sure">Add %1$s?</string>
+    <string name="ac_sure_body">That is a lot. Please check the number once.</string>
+    <string name="ac_yes">Yes, it is right</string>
+    <string name="ac_change">Change it</string>
+    <string name="so_waiting">%1$s are not sent yet. They stay on this phone and go to your account when you sign in again.</string>
+    <string name="x_title">Close the app?</string>
+    <string name="x_body">Everything you counted is safe.</string>
+    <string name="x_unsaved">You counted %1$s and did not save them yet. They will still be here when you come back.</string>
+    <string name="x_stay">Stay</string>
+    <string name="x_close">Close</string>
+    <string name="na_title">Shall we remind you?</string>
+    <string name="na_body">Only the reminders you choose, like once a day or after a prayer. Android will ask you next.</string>
+    <string name="na_yes">Yes, remind me</string>
+    <string name="f_darood">Darood</string>
+    <string name="f_all_darood">All darood</string>
+    <string name="t_pick_title">What will you recite?</string>
+    <string name="t_pick_sub">Tap one to start.</string>
+    <string name="t_remind">You are going to recite %1$s</string>
+    <string name="t_remind_sub">The same as last time.</string>
+    <string name="t_remind_count">You had counted %1$s and not saved them. They are still here.</string>
+    <string name="t_begin">Start</string>
+    <string name="t_go_on">Go on counting</string>
+    <string name="t_choose_other">Choose another</string>
+    <string name="t_unsaved">You counted %1$s</string>
+    <string name="t_unsaved_change">Save them before you choose another?</string>
+    <string name="t_unsaved_leave">Save them before you go?</string>
+    <string name="t_save_first">Save, then choose</string>
+    <string name="t_save_now">Save them</string>
+    <string name="t_keep">Not yet, keep the count</string>
+    <string name="t_saved">%1$s saved</string>
+    <string name="t_round_done">MashaAllah, one round is done</string>
+</resources>

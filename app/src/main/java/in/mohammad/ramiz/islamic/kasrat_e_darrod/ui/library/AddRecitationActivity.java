@@ -17,6 +17,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.ArrayList;
 import java.util.List;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.LeaveGuard;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
@@ -51,7 +52,7 @@ public class AddRecitationActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_recitation);
         EdgeInsets.padSystemBars(findViewById(R.id.root), true);
-        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        LeaveGuard.on(this, findViewById(R.id.btn_back), () -> !text(arabic).isEmpty() || !text(name).isEmpty() || !text(meaning).isEmpty());
 
         arabicL = findViewById(R.id.add_arabic_layout);
         nameL = findViewById(R.id.add_name_layout);

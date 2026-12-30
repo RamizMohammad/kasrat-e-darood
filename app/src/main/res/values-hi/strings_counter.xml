@@ -10,8 +10,4 @@
     <string name="home_counter_add_cd">%1$d जोड़ें</string>
     <string name="home_counter_none">एक बार Recite खोलें ताकि काउंटर को पता हो कौन सा दरूद सेव करना है।</string>
     <string name="home_counter_failed">आपकी गिनती अभी सेव नहीं हुई। फिर से भेजी जाएगी।</string>
-    <string name="dua_mark_recited">पढ़ ली</string>
-    <string name="dua_recited">पढ़ी गई</string>
-    <string name="dua_bookmark_cd">यह दुआ बुकमार्क करें</string>
-    <string name="dua_unbookmark_cd">बुकमार्क हटाएँ</string>
 </resources>

@@ -42,6 +42,9 @@
         <package android:name="org.lsposed.lspatch" />
     </queries>
 
+    <!-- supportsRtl is off on purpose: in Urdu the words change, the screens stay as they are. Words
+         still run right to left. (textDirection, textAlignment and -ldrtl resources do nothing with it.)
+         configChanges: ui/base/Restart and BaseActivity bring in a new language or theme. -->
     <application
         android:name=".NoorApp"
         android:allowBackup="true"
@@ -52,7 +55,8 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="true"
+        android:supportsRtl="false"
+        tools:replace="android:supportsRtl"
         android:enableOnBackInvokedCallback="true"
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.KasrateDarrod">
@@ -105,71 +109,91 @@
 
         <activity
             android:name=".ui.settings.SettingsActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.settings.DeleteAccountActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.profile.HistoryActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.help.HelpActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.profile.SubmissionsActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.profile.WeekReportActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.ranks.HallOfFameActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.groups.GroupActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.groups.JoinCircleActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.groups.JoinPreviewActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.groups.CreateGroupActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.groups.GroupSettingsActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.groups.InviteActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.groups.FindGroupsActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.groups.StartKhatmActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.groups.KhatmActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.groups.ReportActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.groups.ReportsActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.profile.DeveloperInfoActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.notifications.NotificationsActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <!-- Shares week report images (cache/shared/) with other apps. -->
         <provider
@@ -183,32 +207,41 @@
         </provider>
         <activity
             android:name=".ui.library.RecitationDetailActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.library.ChooseDaroodActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.library.AddCountActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.library.SavedActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.base.HostActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.home.QiblaActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.home.RamadanActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.home.CityActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.library.AddRecitationActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
@@ -236,34 +269,52 @@
         <!-- v3 entry (P1) -->
         <activity
             android:name=".ui.entry.LanguageActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.entry.WelcomeActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.entry.RulesActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
+            android:exported="false" />
+        <activity
+            android:name=".ui.entry.DetailsActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.home.DuaActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.entry.GoalActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
         <activity
             android:name=".ui.avatar.AvatarStudioActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false" />
 
         <activity
             android:name=".ui.auth.LoginActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.auth.RegisterActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.auth.ForgotPasswordActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".MainActivity"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

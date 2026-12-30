@@ -12,7 +12,7 @@ import androidx.core.content.res.ResourcesCompat;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 
-/** A group's badge: the first letters of its name on a soft square of its colour. */
+/** A group's badge: the first letters of its name in white on a square of its colour. */
 public final class GroupAvatarView extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -22,7 +22,7 @@ public final class GroupAvatarView extends View {
 
     public GroupAvatarView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
-        text.setTypeface(ResourcesCompat.getFont(context, R.font.jakarta_extrabold));
+        text.setTypeface(ResourcesCompat.getFont(context, R.font.poppins_extrabold));
         text.setTextAlign(Paint.Align.CENTER);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         colours(2);

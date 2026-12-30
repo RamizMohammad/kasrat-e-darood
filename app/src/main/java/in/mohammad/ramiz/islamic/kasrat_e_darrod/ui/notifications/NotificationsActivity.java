@@ -269,13 +269,13 @@ public class NotificationsActivity extends BaseActivity {
     @NonNull
     private static Look look(@Nullable String type) {
         String t = type == null ? "" : type;
-        if (t.startsWith("week.")) return new Look(R.drawable.ic_d_report, R.color.d_tile_reminders, R.color.d_tile_reminders_icon);
+        if (t.startsWith("week.")) return new Look(R.drawable.ic_d_report, R.color.d_tile_reminders_icon, R.color.d_on_badge);
         if (t.contains("goal") || t.startsWith("khatm.") || t.contains("milestone") || t.contains("achievement"))
-            return new Look(R.drawable.ic_d_check, R.color.d_tile_qibla, R.color.d_tile_qibla_icon);
-        if (t.contains("streak")) return new Look(R.drawable.ic_d_flame, R.color.d_tile_qibla, R.color.d_tile_qibla_icon);
-        if (t.contains("rank")) return new Look(R.drawable.ic_d_ranks, R.color.d_tile_groups, R.color.d_tile_groups_icon);
-        if (t.startsWith("group.") || t.contains("member")) return new Look(R.drawable.ic_d_groups, R.color.d_tile_groups, R.color.d_tile_groups_icon);
-        return new Look(R.drawable.ic_d_bell, R.color.d_tile_reminders, R.color.d_tile_reminders_icon);
+            return new Look(R.drawable.ic_d_check, R.color.d_tile_qibla_icon, R.color.d_on_badge);
+        if (t.contains("streak")) return new Look(R.drawable.ic_d_flame, R.color.d_tile_qibla_icon, R.color.d_on_badge);
+        if (t.contains("rank")) return new Look(R.drawable.ic_d_ranks, R.color.d_tile_groups_icon, R.color.d_on_badge);
+        if (t.startsWith("group.") || t.contains("member")) return new Look(R.drawable.ic_d_groups, R.color.d_tile_groups_icon, R.color.d_on_badge);
+        return new Look(R.drawable.ic_d_bell, R.color.d_tile_reminders_icon, R.color.d_on_badge);
     }
 
     /** Today: "18 min ago"; yesterday: "Yesterday · 4:10 PM"; earlier: "22 Nov". */

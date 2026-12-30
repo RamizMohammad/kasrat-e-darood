@@ -72,7 +72,7 @@ public class HallOfFameActivity extends BaseActivity {
             }
         });
         refresh = findViewById(R.id.hall_refresh);
-        refresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.amber));
+        refresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.d_accent));
         refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(this, R.color.surface_raised));
         refresh.setOnRefreshListener(this::reload);
         skeleton = findViewById(R.id.hall_skeleton);
@@ -250,7 +250,7 @@ public class HallOfFameActivity extends BaseActivity {
                 nameView.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
                 totalView.setVisibility(View.GONE);
                 ((ViewGroup.MarginLayoutParams) ((View) nameView.getParent()).getLayoutParams())
-                        .setMarginStart((int) (8 * dp));
+                        .leftMargin = (int) (8 * dp);
             }
             top.addView(row);
             cd.append(". ").append(getString(R.string.ranks_row_cd, RankRows.rankText(e), name, Numbers.format(e.total)));

@@ -122,6 +122,7 @@
                     android:textSize="40sp"
                     android:lineHeight="50sp"
                     android:textAppearance="@style/TextAppearance.D.Display"
+                    android:textColor="@color/d_accent"
                     tools:text="84,848" />
                 <TextView
                     android:id="@+id/preview_of"

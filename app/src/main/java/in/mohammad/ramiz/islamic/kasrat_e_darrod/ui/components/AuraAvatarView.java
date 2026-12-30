@@ -34,7 +34,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.StoryRings;
 
 /**
- * Circular generative avatar ("aura"). Usage:
+ * Circular generative avatar ("aura"): a soft glow with an eight-pointed star. Usage:
  *
  * <pre>
  * &lt;in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AuraAvatarView
@@ -64,6 +64,8 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint grain = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path clip = new Path();
+    private final Path star = new Path();
+    private final Paint starLine = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private Aura aura = Aura.AURA_04;
     private boolean selectedRing = false;
@@ -111,9 +113,12 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
 
         ring.setStyle(Paint.Style.STROKE);
         ring.setStrokeWidth(RING_WIDTH_DP * density);
-        ring.setColor(ContextCompat.getColor(context, R.color.amber));
+        ring.setColor(ContextCompat.getColor(context, R.color.d_accent));
 
         grain.setStyle(Paint.Style.FILL);
+        starLine.setStyle(Paint.Style.STROKE);
+        starLine.setStrokeJoin(Paint.Join.ROUND);
+        starLine.setColor(Color.argb(150, 255, 255, 255));
         storyPaint.setStyle(Paint.Style.STROKE);
         storyPaint.setStrokeCap(Paint.Cap.ROUND);
 
@@ -312,7 +317,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     }
 
     private void updateStoryPaint(float glowPad) {
-        int amber = ContextCompat.getColor(getContext(), R.color.amber);
+        int amber = ContextCompat.getColor(getContext(), R.color.d_accent);
         storyPaint.setStrokeWidth(storyStroke);
         if (drawnState == StoryRings.UNSEEN) {
             int gold = ContextCompat.getColor(getContext(), R.color.story_gold);
@@ -448,6 +453,10 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
 
         clip.reset();
         clip.addCircle(cx, cy, r, Path.Direction.CW);
+        star.reset();
+        star.addPath(AvatarRenderer.star8(cx, cy, r * 0.64f));
+        star.addPath(AvatarRenderer.star8(cx, cy, r * 0.34f));
+        starLine.setStrokeWidth(Math.max(density, r * 0.045f));
         if (customSpec != null) renderCustom();
         updatePhotoShader();
 
@@ -503,6 +512,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
             canvas.drawCircle(grainPoints[i * 2], grainPoints[i * 2 + 1], dot, grain);
         }
         canvas.restoreToCount(save);
+        canvas.drawPath(star, starLine);
 
         canvas.drawCircle(cx, cy, r - rim.getStrokeWidth() / 2f, rim);
 

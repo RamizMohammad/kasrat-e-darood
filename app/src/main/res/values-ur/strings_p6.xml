@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "About you" (dt_) and the duas for now (du_). -->
+<resources>
+    <string name="dt_title">آپ کے بارے میں</string>
+    <string name="dt_mine">میری معلومات</string>
+    <string name="dt_sub">یہ صرف آپ کو نظر آتی ہے۔ دوسروں کو صرف آپ کا نام نظر آتا ہے۔</string>
+    <string name="dt_name_hint">جیسے علی خان</string>
+    <string name="dt_born">تاریخِ پیدائش</string>
+    <string name="dt_born_choose">چننے کے لیے چھوئیں</string>
+    <string name="dt_born_sub">اکاؤنٹ 13 سال یا اس سے بڑے لوگوں کے لیے ہے۔</string>
+    <string name="dt_day">دن</string>
+    <string name="dt_month">مہینہ</string>
+    <string name="dt_year">سال</string>
+    <string name="dt_gender">میں ہوں</string>
+    <string name="dt_male">مرد</string>
+    <string name="dt_female">عورت</string>
+    <string name="dt_unsaid">بتانا نہیں چاہتے</string>
+    <string name="dt_phone">فون نمبر (اگر چاہیں)</string>
+    <string name="dt_phone_hint">اسے خالی چھوڑ سکتے ہیں</string>
+    <string name="dt_phone_sub">تاکہ اکاؤنٹ کے بارے میں آپ سے بات ہو سکے۔</string>
+    <string name="dt_city">شہر، نماز کے وقت کے لیے (اگر چاہیں)</string>
+    <string name="dt_city_choose">چننے کے لیے چھوئیں</string>
+    <string name="dt_later">بعد میں</string>
+    <string name="dt_saved">محفوظ ہو گیا</string>
+    <string name="dt_err_born">اپنی تاریخِ پیدائش چنیں۔</string>
+    <string name="dt_err_born_wrong">اپنی تاریخِ پیدائش دیکھ لیں۔</string>
+    <string name="dt_err_gender">ایک چنیں: مرد، عورت یا بتانا نہیں چاہتے۔</string>
+    <string name="dt_err_phone">فون نمبر دیکھ لیں، یا خالی چھوڑ دیں۔</string>
+    <string name="dt_young_title">کیا آپ کی پیدائش %1$s کو ہوئی؟</string>
+    <string name="dt_young_body">اکاؤنٹ 13 سال یا اس سے بڑے لوگوں کے لیے ہے۔ اگر یہ تاریخ صحیح ہے تو ہم نیا اکاؤنٹ حذف کر دیں گے۔ آپ ایپ بغیر اکاؤنٹ کے استعمال کر سکتے ہیں۔</string>
+    <string name="dt_young_edit">اکاؤنٹ 13 سال یا اس سے بڑے لوگوں کے لیے ہے۔ تاریخ دیکھ لیں۔</string>
+    <string name="dt_young_change">تاریخ بدلیں</string>
+    <string name="dt_young_yes">ہاں، بغیر اکاؤنٹ کے استعمال کریں</string>
+    <string name="du_card">ابھی کی دعا · %2$s میں سے %1$s</string>
+    <string name="du_place">%1$s · %3$s میں سے %2$s</string>
+    <string name="du_recited">میں نے پڑھ لی</string>
+    <string name="du_done">ابھی کے لیے مکمل</string>
+    <string name="du_done_sub">آپ نے ساری دعائیں پڑھ لیں۔ اگلی دعائیں: %1$s۔</string>
+    <string name="du_next_when">اگلی دعائیں: %1$s</string>
+    <string name="du_say">ایسے پڑھیں</string>
+    <string name="du_meaning">مطلب</string>
+    <string name="du_copy">یہ دعا کاپی کریں</string>
+    <string name="du_previous">‹ پچھلی دعا</string>
+    <string name="du_next">اگلی دعا ›</string>
+    <string name="du_home">ہوم پر جائیں</string>
+    <string name="du_again">پھر سے پڑھیں</string>
+</resources>

@@ -17,8 +17,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 
 /**
@@ -29,7 +29,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
  * connection (SyncWorker, even with the app closed). Screens add
  * {@link #waiting} to the server's totals, so nobody ever sees a count vanish.
  *
- * Rows belong to the account that made them. They stay when it signs out and go
+ * Rows belong to the account that made them, or to the guest (data/Guest) when there is none. They stay when it signs out and go
  * to the server when it signs in again.
  */
 public final class OfflineStore {
@@ -90,7 +90,7 @@ public final class OfflineStore {
     private OfflineDao dao() { return OfflineDb.get(app).dao(); }
 
     @Nullable
-    private String user() { return new TokenStore(app).userId(); }
+    private String user() { return Guest.owner(app); }
 
     // ── Accounts ────────────────────────────────────────────────────────────
 
@@ -110,6 +110,50 @@ public final class OfflineStore {
 
     /** Signed out: nothing on screen, but the rows stay for that account. */
     public void detach() { main.post(() -> show(Waiting.NONE)); }
+
+    /** Counted without signing in, for {@link #give}. */
+    public static final class Earlier {
+        public final long total;
+        public final boolean anything;
+
+        Earlier(long total, boolean anything) {
+            this.total = total;
+            this.anything = anything;
+        }
+    }
+
+    public void earlier(@NonNull Got<Earlier> cb) {
+        disk.execute(() -> {
+            long total = dao().waitingSince(Guest.ID, 0);
+            boolean tasbih = false;
+            for (TasbihCount t : dao().tasbihs(Guest.ID)) tasbih |= t.count > 0;
+            Earlier e = new Earlier(total, total > 0 || tasbih);
+            main.post(() -> cb.got(e));
+        });
+    }
+
+    /** What was counted without signing in goes to this account, and on to the server. */
+    public void give(@NonNull String userId, @NonNull Runnable done) {
+        disk.execute(() -> {
+            dao().give(Guest.ID, userId);
+            Waiting w = read(userId);
+            main.post(() -> {
+                set(userId, w);
+                done.run();
+            });
+            SyncWorker.enqueue(app);
+            sync();
+        });
+    }
+
+    /** Every count kept here for whoever is using the phone. Complete only without an account. */
+    public void logs(@NonNull Got<List<LocalLog>> cb) {
+        String userId = user();
+        disk.execute(() -> {
+            List<LocalLog> all = userId == null ? Collections.emptyList() : dao().logs(userId);
+            main.post(() -> cb.got(all));
+        });
+    }
 
     /** The account was deleted. */
     public void erase(@NonNull String userId) {

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tasbih's Start, setting the compass right, and the pictures. -->
+<resources>
+    <string name="t_locked_cd">पहले शुरू करें दबाएँ, फिर गिनें।</string>
+    <string name="q_cal_title">पहले कम्पास ठीक करें</string>
+    <string name="q_cal_sub">फ़ोन को कुछ बार 8 के आकार में घुमाएँ।</string>
+    <string name="q_cal_again">अभी नहीं हुआ। फिर से करें, धीरे-धीरे।</string>
+    <string name="q_cal_skip">फिर भी तीर दिखाएँ</string>
+    <string name="q_cal_ready">कम्पास तैयार है। फ़ोन को सीधा लिटाकर रखें, जैसे थाली।</string>
+    <string name="q_unsure">कम्पास को यक़ीन नहीं है, इसलिए दिशा थोड़ी ग़लत हो सकती है।</string>
+    <string name="q_magnet">पास में लोहा या चुंबक है। उससे दूर जाएँ, या फ़ोन का कवर उतार दें।</string>
+    <string name="q_fix">ग़लत लगता है? यहाँ छुएँ</string>
+    <string name="avs_brother">भाई</string>
+    <string name="avs_sister">बहन</string>
+    <string name="avs_head">टोपी या हिजाब</string>
+    <string name="avs_head_color">उसका रंग</string>
+    <string name="avs_face">चेहरा</string>
+    <string name="avs_beard_color">दाढ़ी का रंग</string>
+    <string name="avs_pattern">आपके पीछे</string>
+</resources>

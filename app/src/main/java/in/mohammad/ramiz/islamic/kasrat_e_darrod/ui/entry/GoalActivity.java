@@ -14,6 +14,7 @@ import java.time.format.FormatStyle;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders;
@@ -96,7 +97,7 @@ public final class GoalActivity extends BaseActivity {
         reminder.addProperty("time", p.reminders.time);
         inner.add("reminders", reminder);
         body.add("preferences", inner);
-        ApiClient.get(getApplicationContext()).updatePreferences(body).enqueue(new Callback<dto.UserDto>() {
+        if (!Guest.on(this)) ApiClient.get(getApplicationContext()).updatePreferences(body).enqueue(new Callback<dto.UserDto>() {
             @Override public void onResponse(@NonNull Call<dto.UserDto> c, @NonNull Response<dto.UserDto> r) { }
             @Override public void onFailure(@NonNull Call<dto.UserDto> c, @NonNull Throwable t) { }
         });

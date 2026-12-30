@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.RecitationStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
@@ -366,8 +367,8 @@ public class SubmissionsActivity extends BaseActivity {
 
     @NonNull
     private String name(@NonNull dto.MySubmissionDto s) {
-        if ("ur".equals(lang) && !TextUtils.isEmpty(s.urduName)) return s.urduName;
-        return s.recitationName != null ? s.recitationName : getString(R.string.subs_recitation);
+        String name = RecitationStore.inLanguage(lang, s.recitationName, s.hindiName, s.urduName);
+        return name != null ? name : getString(R.string.subs_recitation);
     }
 
     // ── Time and prayer ─────────────────────────────────────────────────────

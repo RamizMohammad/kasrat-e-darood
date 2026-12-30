@@ -20,7 +20,7 @@
     <string name="h_dots">Each dot is a day. Darker means more darood.</string>
     <string name="h_dots_dark">Each dot is a day. Brighter means more darood.</string>
     <string name="h_day_cd">%1$s, %2$s darood</string>
-    <string name="h_waiting">%1$s of today's darood are still on this phone. We send them when there is internet.</string>
+    <string name="h_waiting">%1$s of today\'s darood are still on this phone. We send them when there is internet.</string>
     <string name="h_month_total">%1$s, on %2$s</string>
     <string name="h_after">%1$s, after %2$s</string>
     <string name="h_before">%1$s, before %2$s</string>
@@ -75,7 +75,7 @@
     <string name="hp_sub">Tap one and we will take you there.</string>
     <string name="hp_count">Count darood on my phone</string>
     <string name="hp_add">Add darood I counted by hand</string>
-    <string name="hp_join">Join my family's group</string>
+    <string name="hp_join">Join my family\'s group</string>
     <string name="hp_qibla">Find the Qibla</string>
     <string name="hp_prayer">See prayer times</string>
     <string name="hp_text">Make the words bigger</string>
@@ -95,8 +95,8 @@
     <string name="w_2_sub">Tap the screen to count. The beads fill up as you recite, just like your tasbih. It works without internet too.</string>
     <string name="w_2_of">of 33</string>
     <string name="w_3">Recite with your family</string>
-    <string name="w_3_sub">Make a group with your family and see everyone's darood in one place.</string>
-    <string name="w_3_of">of this week's target</string>
+    <string name="w_3_sub">Make a group with your family and see everyone\'s darood in one place.</string>
+    <string name="w_3_of">of this week\'s target</string>
     <string name="w_start">Get started</string>
     <string name="w_page_cd">Page %1$d of 3</string>
     <string name="a_or_email">or use your email</string>

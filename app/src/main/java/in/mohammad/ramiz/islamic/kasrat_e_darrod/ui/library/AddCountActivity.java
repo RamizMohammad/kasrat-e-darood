@@ -23,8 +23,10 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.RecitationStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KasratDialog;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.LeaveGuard;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Numbers;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
@@ -53,7 +55,9 @@ public final class AddCountActivity extends BaseActivity {
     @Nullable private String id, khatm, khatmTitle;
     @Nullable private dto.RecitationDto rec;
     private int count = 100;
-    private boolean saving;
+    private boolean saving, changed;
+    /** From here on "is this right?": one zero too many is easy to type. */
+    private static final int MANY = 10_000;
 
     private final ActivityResultLauncher<Intent> choose = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), r -> {
@@ -68,7 +72,7 @@ public final class AddCountActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_count);
         EdgeInsets.padSystemBars(findViewById(R.id.root), false);
-        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        LeaveGuard.on(this, findViewById(R.id.btn_back), () -> changed && !saving);
         name = findViewById(R.id.add_name);
         number = findViewById(R.id.add_count);
         save = findViewById(R.id.add_save);
@@ -99,7 +103,7 @@ public final class AddCountActivity extends BaseActivity {
             q.setText(Numbers.format(n));
             q.setOnClickListener(v -> set(n, true));
         }
-        save.setOnClickListener(v -> save());
+        save.setOnClickListener(v -> check());
         render();
         load();
         if (savedInstanceState == null) Motion.enterStack(findViewById(R.id.add_column));
@@ -138,6 +142,7 @@ public final class AddCountActivity extends BaseActivity {
         if (saving) return;
         int next = Math.max(1, Math.min(MAX, n));
         if (next != count) Haptics.tick(this);
+        changed |= next != count;
         count = next;
         render();
         if (pop) Fx.beat(number, false);
@@ -157,6 +162,19 @@ public final class AddCountActivity extends BaseActivity {
         save.setEnabled(rec != null && !saving);
         save.setText(getString(Chosen.isDarood(rec) ? R.string.d_save_count : R.string.d_save_count_any,
                 Numbers.format(count)));
+    }
+
+    private void check() {
+        if (count < MANY || rec == null || saving) {
+            save();
+            return;
+        }
+        KasratDialog.with(this).title(getString(R.string.ac_sure, Numbers.format(count))).body(R.string.ac_sure_body)
+                .primary(R.string.ac_yes, d -> {
+                    d.dismiss();
+                    save();
+                })
+                .secondary(R.string.ac_change, null).show();
     }
 
     private void save() {

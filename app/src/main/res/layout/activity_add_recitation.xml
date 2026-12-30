@@ -108,6 +108,7 @@
                     android:id="@+id/add_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="left|center_vertical"
                     android:inputType="textCapWords"
                     android:maxLength="80" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -139,6 +140,7 @@
                     android:id="@+id/add_translit"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="left|center_vertical"
                     android:inputType="textMultiLine" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -153,6 +155,7 @@
                     android:id="@+id/add_meaning"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="left|center_vertical"
                     android:inputType="textMultiLine|textCapSentences" />
             </com.google.android.material.textfield.TextInputLayout>
 

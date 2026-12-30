@@ -26,6 +26,9 @@ public final class HostActivity extends BaseActivity {
         return new Intent(ctx, HostActivity.class).putExtra(EXTRA, screen);
     }
 
+    /** The calendar is only this phone's; everyone's board is not. */
+    boolean needsAccount() { return EVERYONE.equals(getIntent().getStringExtra(EXTRA)); }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -33,7 +36,7 @@ public final class HostActivity extends BaseActivity {
         EdgeInsets.padTop(findViewById(R.id.bar));
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         if (savedInstanceState == null) {
-            Fragment f = EVERYONE.equals(getIntent().getStringExtra(EXTRA))
+            Fragment f = needsAccount()
                     ? new RanksFragment() : new IslamicCalendarFragment();
             getSupportFragmentManager().beginTransaction().replace(R.id.host, f).commitNow();
         }

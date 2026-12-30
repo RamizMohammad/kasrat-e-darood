@@ -25,6 +25,7 @@ public class TokenStore {
     private static final String KEY_USER_EMAIL = "user_email";
     private static final String KEY_USER_PHOTO = "user_photo";
     private static final String KEY_USER_AVATAR = "user_avatar";
+    private static final String KEY_NEEDS_DETAILS = "needs_details", KEY_SISTER = "sister";
 
     // Process-wide memo of the decrypted tokens ("" = known to be absent).
     @Nullable private static volatile String accessMemo, refreshMemo;
@@ -90,6 +91,17 @@ public class TokenStore {
     /** Illustrated avatar spec ("av1:…") or null. */
     public String avatar() { return prefs.getString(KEY_USER_AVATAR, null); }
     public void setAvatar(String spec) { prefs.edit().putString(KEY_USER_AVATAR, spec).apply(); }
+
+    /** A new account that hasn't answered "About you" (ui/entry/DetailsActivity). */
+    public boolean needsDetails() { return prefs.getBoolean(KEY_NEEDS_DETAILS, false); }
+
+    /** Of "About you" only this stays on the phone: which picture to start with. */
+    public boolean sister() { return prefs.getBoolean(KEY_SISTER, false); }
+
+    public void setDetails(boolean needed, @Nullable String gender) {
+        prefs.edit().putBoolean(KEY_NEEDS_DETAILS, needed).putBoolean(KEY_SISTER, "female".equals(gender)).apply();
+    }
+
     public boolean isLoggedIn() { return accessToken() != null; }
 
     /**

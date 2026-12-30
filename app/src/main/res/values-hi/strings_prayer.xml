@@ -91,7 +91,7 @@
     <string name="p_widget_name">आज का दरूद</string>
     <string name="p_widget_about">आज का दरूद, लगातार दिन और अगली नमाज़। गिनने के लिए दबाएँ।</string>
     <string name="p_widget_today">आज का दरूद</string>
-    <string name="p_widget_sign_in">साइन इन के लिए ऐप खोलें</string>
+    <string name="p_widget_sign_in">शुरू करने के लिए ऐप खोलें</string>
     <string name="p_widget_city">नमाज़ के समय देखें</string>
     <string name="p_widget_cd">आज %1$s दरूद, आपका लक्ष्य %2$s। गिनने के लिए दबाएँ।</string>
     <string name="p_widget_add">मेरी गिनती होम स्क्रीन पर लगाएँ</string>

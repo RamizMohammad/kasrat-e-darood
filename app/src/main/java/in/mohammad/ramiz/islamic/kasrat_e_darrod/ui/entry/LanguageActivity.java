@@ -5,6 +5,7 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.Restart;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
@@ -38,8 +39,8 @@ public class LanguageActivity extends BaseActivity {
         EdgeInsets.padSystemBars(b.root, false);
 
         AppPrefs prefs = new AppPrefs(this);
-        // After the locale switch the activity is recreated: savedInstanceState keeps the pick.
-        picked = savedInstanceState != null ? savedInstanceState.getString(STATE_PICK) : null;
+        // The screen that comes back in the new language still has the pick (Restart takes the intent along).
+        picked = savedInstanceState != null ? savedInstanceState.getString(STATE_PICK) : getIntent().getStringExtra(STATE_PICK);
 
         b.langEn.setOnClickListener(v -> pick("en"));
         b.langHi.setOnClickListener(v -> pick("hi"));
@@ -57,13 +58,16 @@ public class LanguageActivity extends BaseActivity {
 
     private void pick(String tag) {
         Haptics.tick(this);
-        boolean changed = !tag.equals(picked);
         picked = tag;
         render();
-        if (changed) {
-            // Recreates every activity in the new language; savedInstanceState keeps the pick.
-            new AppPrefs(this).setLang(tag);
+        AppPrefs prefs = new AppPrefs(this);
+        String shown = getResources().getConfiguration().getLocales().get(0).getLanguage();
+        if (tag.equals(shown)) {
+            prefs.setLang(tag);                                     // already in it, maybe only because the phone is
+            return;
         }
+        getIntent().putExtra(STATE_PICK, tag);
+        Restart.after(this, () -> prefs.setLang(tag));
     }
 
     private void render() {

@@ -28,6 +28,14 @@
                 android:paddingBottom="10dp"
                 android:text="@string/g_title"
                 android:textAppearance="@style/TextAppearance.D.Display" />
+            <include
+                android:id="@+id/groups_sign_in"
+                layout="@layout/view_sign_in_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="4dp"
+                android:visibility="gone" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -98,11 +106,14 @@
                 android:paddingVertical="10dp"
                 android:stateListAnimator="@animator/k_button_press">
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_d_badge"
+                    android:backgroundTint="@color/d_tile_groups_icon"
                     android:importantForAccessibility="no"
+                    android:padding="9dp"
                     android:src="@drawable/ic_d_search"
-                    app:tint="@color/d_tile_groups_icon" />
+                    app:tint="@color/d_on_badge" />
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -183,11 +194,14 @@
                 android:paddingVertical="10dp"
                 android:stateListAnimator="@animator/k_button_press">
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_d_badge"
+                    android:backgroundTint="@color/d_tile_qibla_icon"
                     android:importantForAccessibility="no"
+                    android:padding="9dp"
                     android:src="@drawable/ic_d_ranks"
-                    app:tint="@color/d_tile_qibla_icon" />
+                    app:tint="@color/d_on_badge" />
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"

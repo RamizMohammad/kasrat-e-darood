@@ -34,6 +34,24 @@ public final class PrefsSync {
         push(ctx);
     }
 
+    /** A new account takes over what was set on this phone before signing in: these, the daily reminder and prayer times. */
+    public static void adopt(@NonNull Context ctx) {
+        Context app = ctx.getApplicationContext();
+        changed(app);
+        AppPrefs p = new AppPrefs(app);
+        JsonObject reminder = new JsonObject(), all = new JsonObject(), body = new JsonObject();
+        reminder.addProperty("enabled", p.reminderOn());
+        reminder.addProperty("time", p.reminderTime());
+        all.add("reminders", reminder);
+        all.addProperty("prayer_method", p.prayerMethod());
+        all.addProperty("prayer_school", p.prayerSchool());
+        body.add("preferences", all);
+        ApiClient.get(app).updatePreferences(body).enqueue(new Callback<dto.UserDto>() {
+            @Override public void onResponse(@NonNull Call<dto.UserDto> c, @NonNull Response<dto.UserDto> r) { }
+            @Override public void onFailure(@NonNull Call<dto.UserDto> c, @NonNull Throwable t) { }
+        });
+    }
+
     /** Sends the choices if the server doesn't have them yet. */
     public static void push(@NonNull Context ctx) {
         Context app = ctx.getApplicationContext();

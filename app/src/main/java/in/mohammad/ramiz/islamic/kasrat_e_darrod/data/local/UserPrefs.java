@@ -55,7 +55,7 @@ public final class UserPrefs {
         Context app = ctx.getApplicationContext();
         String userId = new TokenStore(app).userId();
         for (String name : COUNTS) {
-            if (userId != null) claim(app, name, userId);
+            if (userId != null) claim(app, name, name, userId);
             else app.deleteSharedPreferences(name);
         }
         if (userId != null) claimSaved(app, userId);
@@ -63,12 +63,15 @@ public final class UserPrefs {
 
     /** After a sign-in. */
     static void claimSaved(@NonNull Context app, @NonNull String userId) {
-        for (String name : SAVED) claim(app, name, userId);
+        for (String name : SAVED) claim(app, name, name, userId);
+        // Favourites and the chosen darood of someone who used the app before signing in.
+        for (String name : new String[]{FAVOURITES, DUAS, CHOSEN}) claim(app, name + "." + NOBODY, name, userId);
     }
 
+    /** {@code from}: the file to move into this account's own, unless that has something already. */
     @SuppressWarnings("unchecked")
-    private static void claim(@NonNull Context app, @NonNull String name, @NonNull String userId) {
-        SharedPreferences shared = app.getSharedPreferences(name, Context.MODE_PRIVATE);
+    private static void claim(@NonNull Context app, @NonNull String from, @NonNull String name, @NonNull String userId) {
+        SharedPreferences shared = app.getSharedPreferences(from, Context.MODE_PRIVATE);
         Map<String, ?> all = shared.getAll();
         if (all.isEmpty()) return;
         SharedPreferences mine = file(app, name, userId);
@@ -85,7 +88,7 @@ public final class UserPrefs {
             }
             if (!e.commit()) return;               // not saved: keep the original
         }
-        app.deleteSharedPreferences(name);
+        app.deleteSharedPreferences(from);
     }
 
     /** The account was deleted: remove its files from this phone. */

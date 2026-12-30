@@ -289,10 +289,9 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:fontFeatureSettings="tnum"
-                            android:gravity="end"
+                            android:gravity="right"
                             android:maxLines="1"
                             android:text="—"
-                            android:textAlignment="viewEnd"
                             android:textAppearance="@style/TextAppearance.K.LabelLg"
                             android:textColor="@color/text_primary"
                             android:textDirection="firstStrong" />
@@ -311,7 +310,7 @@
                             android:layout_height="20dp"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_ph_flame"
-                            app:tint="@color/amber" />
+                            app:tint="@color/d_accent" />
 
                         <TextView
                             android:id="@+id/report_streak_label"
@@ -330,10 +329,9 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:fontFeatureSettings="tnum"
-                            android:gravity="end"
+                            android:gravity="right"
                             android:maxLines="1"
                             android:text="—"
-                            android:textAlignment="viewEnd"
                             android:textAppearance="@style/TextAppearance.K.LabelLg"
                             android:textColor="@color/text_primary"
                             android:textDirection="firstStrong" />
@@ -371,10 +369,9 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:fontFeatureSettings="tnum"
-                            android:gravity="end"
+                            android:gravity="right"
                             android:maxLines="1"
                             android:text="—"
-                            android:textAlignment="viewEnd"
                             android:textAppearance="@style/TextAppearance.K.LabelLg"
                             android:textColor="@color/text_primary"
                             android:textDirection="firstStrong" />

@@ -8,6 +8,7 @@ import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
@@ -94,6 +95,13 @@ public interface ApiService {
     Call<dto.MyStats> myStats();
 
     /** Body {"version": 1}: agreed to that version of the rules. */
+    @PUT("api/v1/users/me/details")
+    Call<dto.UserDto> saveDetails(@Body dto.DetailsRequest body);
+
+    /** Under 13: the server deletes the new account at once. */
+    @POST("api/v1/users/me/too-young")
+    Call<dto.OkResponse> tooYoung();
+
     @POST("api/v1/users/me/rules")
     Call<dto.OkResponse> agreeToRules(@Body com.google.gson.JsonObject body);
 

@@ -40,5 +40,6 @@
         android:layout_marginStart="12dp"
         android:fontFeatureSettings="tnum"
         android:textAppearance="@style/TextAppearance.D.Title"
+        android:textColor="@color/d_accent"
         tools:text="1,000" />
 </LinearLayout>

@@ -60,7 +60,8 @@
                     android:fontFeatureSettings="tnum"
                     android:paddingHorizontal="16dp"
                     android:text="–"
-                    android:textAppearance="@style/TextAppearance.D.Count" />
+                    android:textAppearance="@style/TextAppearance.D.Count"
+                    android:textColor="@color/d_accent" />
                 <TextView
                     android:id="@+id/hist_waiting"
                     android:layout_width="match_parent"

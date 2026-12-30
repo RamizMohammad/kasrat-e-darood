@@ -48,6 +48,7 @@
             android:id="@+id/find_search"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="left|center_vertical"
             android:layout_marginStart="10dp"
             android:background="@null"
             android:hint="@string/g_find_hint"

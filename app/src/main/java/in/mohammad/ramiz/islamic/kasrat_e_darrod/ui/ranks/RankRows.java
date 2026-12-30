@@ -70,7 +70,7 @@ public final class RankRows {
             int by = Math.abs(e.previousRank - e.rank);
             move.setText(ctx.getString(change > 0 ? R.string.rank_up : R.string.rank_down, by));
             move.setTextColor(androidx.core.content.ContextCompat.getColor(ctx,
-                    change > 0 ? R.color.amber : R.color.brick));
+                    change > 0 ? R.color.d_accent : R.color.brick));
         }
 
         View frame = row.findViewById(R.id.rank_avatar_frame);

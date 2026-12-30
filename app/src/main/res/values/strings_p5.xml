@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tasbih's Start, setting the compass right, and the pictures. -->
+<resources>
+    <string name="t_locked_cd">Press Start, then count.</string>
+    <string name="q_cal_title">Set the compass right first</string>
+    <string name="q_cal_sub">Move your phone in the shape of an 8, a few times.</string>
+    <string name="q_cal_again">Not yet. Do it again, slowly.</string>
+    <string name="q_cal_skip">Show the arrow anyway</string>
+    <string name="q_cal_ready">The compass is ready. Hold your phone flat, like a plate.</string>
+    <string name="q_unsure">The compass is not sure, so this may be a little wrong.</string>
+    <string name="q_magnet">Metal or a magnet is near. Move away from it, or take off the phone cover.</string>
+    <string name="q_fix">Looks wrong? Touch here</string>
+    <string name="avs_brother">Brother</string>
+    <string name="avs_sister">Sister</string>
+    <string name="avs_head">Cap or scarf</string>
+    <string name="avs_head_color">Its colour</string>
+    <string name="avs_face">Face</string>
+    <string name="avs_beard_color">Beard colour</string>
+    <string name="avs_pattern">Behind you</string>
+</resources>

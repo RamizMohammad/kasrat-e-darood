@@ -33,11 +33,11 @@ public final class WeekReportPdf {
     private static final int PAGE_H = 842;
     private static final int MARGIN = 48;
 
-    private static final int EMERALD = Color.parseColor("#0F5E55");
-    private static final int EMERALD_LIGHT = Color.parseColor("#E6F3F1");
-    private static final int GOLD = Color.parseColor("#C9A24B");
+    private static final int EMERALD = Color.parseColor("#007A5A");
+    private static final int EMERALD_LIGHT = Color.parseColor("#D5F5E7");
+    private static final int GOLD = Color.parseColor("#EBAE14");
     private static final int INK = Color.parseColor("#000000");
-    private static final int MUTED = Color.parseColor("#3D3D3D");
+    private static final int MUTED = Color.parseColor("#27322E");
     private static final int TRACK = Color.parseColor("#EFEAE2");
 
     private WeekReportPdf() {}

@@ -66,7 +66,6 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="@string/report_k_salawat_ar"
-            android:textAlignment="center"
             android:textAppearance="@style/TextAppearance.K.ArabicLg"
             android:textColor="@color/text_primary" />
 
@@ -74,7 +73,7 @@
             android:layout_width="48dp"
             android:layout_height="1dp"
             android:layout_marginTop="24dp"
-            android:background="#99C9A24B" />
+            android:background="#99EBAE14" />
 
         <TextView
             android:id="@+id/story_total"
@@ -91,7 +90,7 @@
             android:layout_marginTop="6dp"
             android:text="@string/report_k_recited"
             android:textAppearance="@style/TextAppearance.K.HeadlineSm"
-            android:textColor="@color/amber" />
+            android:textColor="@color/d_accent" />
 
         <TextView
             android:id="@+id/story_pill"

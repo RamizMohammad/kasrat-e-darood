@@ -16,7 +16,13 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 /** Which recitation is being counted, and the few used lately. Per account, on this phone. */
 public final class Chosen {
     private static final String KEY = "recent";
+    private static final String USED = "used_at";
     private static final int KEEP = 5;
+    /** Back after this long: say what is going to be recited. After {@link #FORGET_MS}: the list again. */
+    static final long REMIND_MS = 60 * 60_000L, FORGET_MS = 3 * 24 * 60 * 60_000L;
+
+    /** What the Tasbih tab does when it opens. */
+    public enum Open { LIST, REMIND, COUNT }
 
     private Chosen() { }
 
@@ -38,7 +44,42 @@ public final class Chosen {
         ids.remove(id);
         ids.add(0, id);
         while (ids.size() > KEEP) ids.remove(ids.size() - 1);
-        prefs(ctx).edit().putString(KEY, String.join(",", ids)).apply();
+        prefs(ctx).edit().putString(KEY, String.join(",", ids))
+                .putLong(USED, System.currentTimeMillis()).apply();
+    }
+
+    /** Still reciting it. */
+    public static void touch(@NonNull Context ctx) {
+        prefs(ctx).edit().putLong(USED, System.currentTimeMillis()).apply();
+    }
+
+    /** Since it was last recited; very long when that is not known. */
+    public static long gap(@NonNull Context ctx) {
+        long at = prefs(ctx).getLong(USED, 0), now = System.currentTimeMillis();
+        return at <= 0 ? REMIND_MS : Math.max(0, now - at);           // chosen in a version that didn't note it
+    }
+
+    /** A count that isn't saved is never put behind the list. */
+    @NonNull
+    public static Open open(boolean picked, long gapMs, int unsaved) {
+        if (!picked) return Open.LIST;
+        if (gapMs >= FORGET_MS && unsaved == 0) return Open.LIST;
+        return gapMs >= REMIND_MS ? Open.REMIND : Open.COUNT;
+    }
+
+    /** What they chose themselves, or null: then the Tasbih tab shows the list. */
+    @Nullable
+    public static dto.RecitationDto picked(@NonNull Context ctx, @NonNull List<dto.RecitationDto> all) {
+        for (String id : recent(ctx)) {
+            dto.RecitationDto r = find(all, id);
+            if (r != null) return r;
+        }
+        return find(all, UserPrefs.open(ctx, UserPrefs.HOME_PAD).getString("rec", null));
+    }
+
+    /** Nothing was ever chosen on this phone. */
+    public static boolean never(@NonNull Context ctx) {
+        return recent(ctx).isEmpty() && UserPrefs.open(ctx, UserPrefs.HOME_PAD).getString("rec", null) == null;
     }
 
     /** Used once without becoming the current choice ("Add a count"). */
@@ -57,12 +98,8 @@ public final class Chosen {
     /** The current choice; the first time, the darood Home's old counter used, else the first darood. */
     @Nullable
     public static dto.RecitationDto current(@NonNull Context ctx, @NonNull List<dto.RecitationDto> all) {
-        for (String id : recent(ctx)) {
-            dto.RecitationDto r = find(all, id);
-            if (r != null) return r;
-        }
-        dto.RecitationDto old = find(all, UserPrefs.open(ctx, UserPrefs.HOME_PAD).getString("rec", null));
-        if (old != null) return old;
+        dto.RecitationDto own = picked(ctx, all);
+        if (own != null) return own;
         for (dto.RecitationDto r : all) if (isDarood(r)) return r;
         return all.isEmpty() ? null : all.get(0);
     }

@@ -13,8 +13,11 @@ import androidx.annotation.Nullable;
 import java.util.List;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.SignInAsk;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.SplashActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.groups.GroupActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.groups.GroupSettingsActivity;
@@ -33,6 +36,7 @@ public final class PendingOpen {
     private static final String INVITE = "invite", KHATM = "khatm.link";
     /** Screens that a reminder or the widget opens. */
     public static final String TASBIH = "open.tasbih", PRAYER = "open.prayer", RAMADAN = "open.ramadan";
+    private static final String ASKED = "asked";
     private static final long KEEP_MS = 24 * 60 * 60 * 1000L;
 
     private PendingOpen() { }
@@ -61,12 +65,13 @@ public final class PendingOpen {
         } catch (RuntimeException e) {               // another app sent extras we can't read
             return false;
         }
-        if (forPush(ctx, type, id) == null || !new TokenStore(ctx).isLoggedIn()) return false;
+        if (forPush(ctx, type, id) == null || !(isLocal(type) ? Guest.owner(ctx) != null
+                : new TokenStore(ctx).isLoggedIn())) return false;
         return save(ctx, type, id);
     }
 
     private static boolean save(@NonNull Context ctx, @NonNull String type, @Nullable String id) {
-        prefs(ctx).edit().putString("type", type).putString("id", id)
+        prefs(ctx).edit().remove(ASKED).putString("type", type).putString("id", id)
                 .putLong("at", System.currentTimeMillis()).apply();
         return true;
     }
@@ -77,10 +82,20 @@ public final class PendingOpen {
         String type = p.getString("type", null), id = p.getString("id", null);
         if (type == null) return;
         boolean fresh = Math.abs(System.currentTimeMillis() - p.getLong("at", 0)) < KEEP_MS;
+        if (fresh && !isLocal(type) && Guest.on(a)) {                // kept: it opens right after the sign-in
+            if (!p.getBoolean(ASKED, false)) SignInAsk.needed(a, R.string.si_invite);
+            p.edit().putBoolean(ASKED, true).apply();
+            return;
+        }
         p.edit().clear().apply();
         if (!fresh) return;
         Intent i = INVITE.equals(type) && id != null ? JoinCircleActivity.fromLink(a, id) : forPush(a, type, id);
         if (i != null) a.startActivity(i);
+    }
+
+    /** Needs nothing but this phone. */
+    private static boolean isLocal(@Nullable String type) {
+        return TASBIH.equals(type) || PRAYER.equals(type) || RAMADAN.equals(type);
     }
 
     /** Which field of a push says what it is about. */

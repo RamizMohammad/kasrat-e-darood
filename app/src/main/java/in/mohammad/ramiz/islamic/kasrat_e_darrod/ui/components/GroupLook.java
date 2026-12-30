@@ -31,10 +31,6 @@ public final class GroupLook {
     public static final int COLOURS = 5;
     private static final Pattern CODE = Pattern.compile("^grp1:(?:[a-z][0-9]{1,2}\\.)*h([0-9]{1,2})(?:\\.|$)");
     private static final int[] GROUND = {R.color.d_group_0, R.color.d_group_1, R.color.d_group_2, R.color.d_group_3, R.color.d_group_4};
-    private static final int[] BADGE = {R.color.d_tile_calendar, R.color.d_tile_groups, R.color.d_tile_reminders,
-            R.color.d_tile_history, R.color.d_tile_darood};
-    private static final int[] LETTERS = {R.color.d_tile_calendar_icon, R.color.d_tile_groups_icon, R.color.d_tile_reminders_icon,
-            R.color.d_tile_history_icon, R.color.d_tile_darood_icon};
     static final int[] NAMES = {R.string.g_colour_0, R.string.g_colour_1, R.string.g_colour_2, R.string.g_colour_3, R.string.g_colour_4};
 
     private GroupLook() { }
@@ -80,10 +76,10 @@ public final class GroupLook {
     public static int ground(@NonNull Context ctx, int colour) { return ContextCompat.getColor(ctx, GROUND[colour]); }
 
     @ColorInt
-    static int badge(@NonNull Context ctx, int colour) { return ContextCompat.getColor(ctx, BADGE[colour]); }
+    static int badge(@NonNull Context ctx, int colour) { return ground(ctx, colour); }
 
     @ColorInt
-    static int letters(@NonNull Context ctx, int colour) { return ContextCompat.getColor(ctx, LETTERS[colour]); }
+    static int letters(@NonNull Context ctx, int colour) { return ContextCompat.getColor(ctx, R.color.white); }
 
     /** Fills a page's top with a colour, rounded at the bottom. */
     public static void hero(@NonNull View v, @ColorInt int color) {

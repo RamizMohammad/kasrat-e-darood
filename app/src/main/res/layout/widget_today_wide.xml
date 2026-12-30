@@ -35,7 +35,7 @@
             android:autoSizeMinTextSize="18sp"
             android:autoSizeTextType="uniform"
             android:fontFamily="sans-serif-black"
-            android:gravity="center_vertical|start"
+            android:gravity="center_vertical|left"
             android:maxLines="1"
             android:text="@string/p_widget_sample"
             android:textColor="@color/d_text" />
@@ -118,7 +118,7 @@
             android:autoSizeMaxTextSize="21sp"
             android:autoSizeMinTextSize="13sp"
             android:autoSizeTextType="uniform"
-            android:gravity="center_vertical|start"
+            android:gravity="center_vertical|left"
             android:maxLines="1"
             android:text="@string/p_widget_sample_time"
             android:textColor="@color/d_on_teal"

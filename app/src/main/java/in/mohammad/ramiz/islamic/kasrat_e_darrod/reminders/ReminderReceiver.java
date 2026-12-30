@@ -15,9 +15,9 @@ import java.time.Instant;
 import java.util.Locale;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.NextUp;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrayerTimes;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.PendingOpen;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.widget.TodayWidget;
@@ -31,7 +31,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     public void onReceive(Context ctx, Intent intent) {
         String action = intent == null || intent.getAction() == null ? "" : intent.getAction();
         AppPrefs prefs = new AppPrefs(ctx);
-        if (new TokenStore(ctx).userId() != null) {
+        if (Guest.owner(ctx) != null) {
             Context c = localized(ctx, prefs.lang());
             if (Reminders.DAILY.equals(action) && prefs.reminderOn()) {
                 show(ctx, c, 11, PendingOpen.TASBIH, 0, c.getString(R.string.reminder_daily_title), c.getString(R.string.reminder_daily_body));

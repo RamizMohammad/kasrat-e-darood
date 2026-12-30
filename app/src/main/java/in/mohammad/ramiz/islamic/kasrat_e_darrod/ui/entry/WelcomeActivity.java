@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRingView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupLook;
@@ -17,7 +18,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 
-/** Three short pages the first time, before signing in. Skip and the last page go on to sign in. */
+/** Three short pages the first time. They lead into the app without signing in; who has an account can sign in. */
 public final class WelcomeActivity extends BaseActivity {
 
     private static final int[] TITLES = {R.string.w_1, R.string.w_2, R.string.w_3};
@@ -38,11 +39,12 @@ public final class WelcomeActivity extends BaseActivity {
         GroupLook.lightBars(this, false);
         ((BeadRingView) findViewById(R.id.art_beads)).setCount(24, 33, false);
         ((BeadRingView) findViewById(R.id.art_family)).setCount(85, 100, false);
-        findViewById(R.id.btn_skip).setOnClickListener(v -> done());
+        findViewById(R.id.btn_skip).setOnClickListener(v -> done(false));
+        findViewById(R.id.btn_have).setOnClickListener(v -> done(true));
         findViewById(R.id.btn_next).setOnClickListener(v -> {
             Haptics.tick(this);
             if (page < TITLES.length - 1) show(page + 1, true);
-            else done();
+            else done(false);
         });
         getOnBackPressedDispatcher().addCallback(this, back);
         show(savedInstanceState == null ? 0 : savedInstanceState.getInt("page"), false);
@@ -71,8 +73,9 @@ public final class WelcomeActivity extends BaseActivity {
         title.announceForAccessibility(title.getText());
     }
 
-    private void done() {
+    private void done(boolean signIn) {
         new AppPrefs(this).markWelcomeSeen();
+        if (!signIn) Guest.start(this);
         Nav.next(this);
         finish();
     }

@@ -23,10 +23,12 @@ import java.util.Locale;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.SignInAsk;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.HostActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRowView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupAvatarView;
@@ -77,7 +79,18 @@ public final class GroupsFragment extends Fragment implements MainActivity.NavSp
     @Override
     public void onResume() {
         super.onResume();
+        if (guest()) return;
         load(false);
+    }
+
+    /** Without an account there is only the title and why to sign in. */
+    private boolean guest() {
+        if (scroll == null || !Guest.on(requireContext())) return false;
+        LinearLayout column = scroll.findViewById(R.id.groups_column);
+        for (int i = 1; i < column.getChildCount(); i++) column.getChildAt(i).setVisibility(View.GONE);
+        SignInAsk.card(scroll.findViewById(R.id.groups_sign_in), R.string.si_groups_title, R.string.si_groups);
+        refresh.setEnabled(false);
+        return true;
     }
 
     private void load(boolean force) {

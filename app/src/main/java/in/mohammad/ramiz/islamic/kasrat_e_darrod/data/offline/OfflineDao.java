@@ -55,6 +55,11 @@ public interface OfflineDao {
     @Query("UPDATE logs SET state = 2, reason = :reason WHERE uuid = :uuid")
     void markRejected(@NonNull String uuid, @Nullable String reason);
 
+    /** Everything that counts, waiting or sent. */
+    @NonNull
+    @Query("SELECT * FROM logs WHERE user_id = :userId AND state != 2 ORDER BY recited_at")
+    List<LocalLog> logs(@NonNull String userId);
+
     @Query("DELETE FROM logs WHERE uuid = :uuid")
     void delete(@NonNull String uuid);
 
@@ -87,6 +92,28 @@ public interface OfflineDao {
         for (TasbihCount t : counts) {
             if (tasbih(t.userId, t.recitationId) == null) keep(t);
         }
+    }
+
+    // ── Counted before signing in ───────────────────────────────────────────
+
+    @NonNull
+    @Query("SELECT * FROM tasbih WHERE user_id = :userId")
+    List<TasbihCount> tasbihs(@NonNull String userId);
+
+    @Query("UPDATE logs SET user_id = :to WHERE user_id = :from")
+    void giveLogs(@NonNull String from, @NonNull String to);
+
+    /** Both kinds or neither. A tasbih the account is already counting on is not touched. */
+    @Transaction
+    default void give(@NonNull String from, @NonNull String to) {
+        giveLogs(from, to);
+        for (TasbihCount t : tasbihs(from)) {
+            TasbihCount mine = tasbih(to, t.recitationId);
+            if (t.count > 0 && (mine == null || mine.count == 0)) {
+                keep(TasbihCount.of(to, t.recitationId, t.count, t.target));
+            }
+        }
+        eraseTasbih(from);
     }
 
     // ── The account was deleted ─────────────────────────────────────────────

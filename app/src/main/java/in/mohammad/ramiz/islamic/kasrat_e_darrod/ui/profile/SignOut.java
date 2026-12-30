@@ -7,9 +7,15 @@ import android.content.Intent;
 import androidx.annotation.NonNull;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.AfterSignOut;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.UserPrefs;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.LoginActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KasratDialog;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.Nav;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Numbers;
 
 /** "Sign out?" and, on yes, forget the session and the Me copy, then go to sign in. */
 public final class SignOut {
@@ -17,13 +23,28 @@ public final class SignOut {
     private SignOut() { }
 
     public static void confirm(@NonNull Activity a) {
+        long waiting = OfflineStore.get(a).waiting().total;
         KasratDialog.with(a).icon(R.drawable.ic_ph_sign_out).title(R.string.me_logout_title)
-                .body(R.string.me_logout_body).danger()
+                .body(waiting > 0 ? a.getString(R.string.so_waiting, Numbers.format(waiting))
+                        : a.getString(R.string.me_logout_body)).danger()
                 .primary(R.string.me_menu_logout, d -> {
                     d.dismiss();
                     now(a);
                 })
                 .secondary(R.string.cancel, null).show();
+    }
+
+    /** The account is gone from the server (ui/entry/DetailsActivity): the app goes on without one. */
+    public static void withoutAccount(@NonNull Activity a) {
+        TokenStore store = new TokenStore(a);
+        String userId = store.userId();
+        store.clear();
+        AfterSignOut.run(a, null);
+        UserPrefs.erase(a, userId);
+        a.getSharedPreferences(MeFragment.PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+        Guest.start(a);
+        Nav.next(a);
+        a.finish();
     }
 
     public static void now(@NonNull Activity a) {

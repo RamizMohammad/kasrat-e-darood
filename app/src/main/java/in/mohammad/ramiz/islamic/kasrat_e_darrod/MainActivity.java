@@ -12,6 +12,7 @@ import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -26,17 +27,24 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Chosen;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.HiddenPeople;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrefsSync;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Rules;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.databinding.ActivityMainBinding;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.NoorMessagingService;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.PushToken;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.GuestCounts;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.Restart;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.Router;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KasratDialog;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.DetailsActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.groups.GroupsFragment;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.home.HomeFragment;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.home.PrayerFragment;
@@ -45,16 +53,18 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.PendingOpen;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.profile.MeFragment;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Numbers;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.TextSize;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import java.util.List;
 
 /**
  * Shell: Home · Tasbih · Prayer · Groups · Me. The bar is always there with a word under every
  * picture. Swiping moves between tabs too, except on Tasbih, where a tap that slides a little
- * must still count and never change the page.
+ * must still count and never change the page. It opens without signing in too (data/Guest).
  *
  * The Islamic calendar and everyone's board, once tabs, open from Home and Groups (HostActivity).
  */
@@ -77,6 +87,12 @@ public class MainActivity extends BaseActivity {
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     }
 
+    private static int lastTab = TAB_HOME;
+
+    /** For ui/base/Restart: opens on the tab that was open. */
+    @NonNull
+    public static Intent onLastTab(@NonNull Intent main) { return main.putExtra(EXTRA_TAB, lastTab); }
+
     private ActivityMainBinding b;
     private View[] tabs;
     private ImageView[] icons;
@@ -90,7 +106,7 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (!Rules.agreed(this)) {                    // opened past the splash, before agreeing
+        if (!Rules.agreed(this) || DetailsActivity.needed(this)) {      // opened past the splash, before that
             startActivity(Router.start(this));
             finish();
             return;
@@ -99,11 +115,9 @@ public class MainActivity extends BaseActivity {
         setContentView(b.getRoot());
         placeBottomBar();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                && ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
-            notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS);
-        }
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { back(); }
+        });
 
         tabs = new View[]{b.bottomBar.tabHome, b.bottomBar.tabTasbih, b.bottomBar.tabPrayer,
                 b.bottomBar.tabGroups, b.bottomBar.tabMe};
@@ -143,14 +157,33 @@ public class MainActivity extends BaseActivity {
         HiddenPeople.refresh(this);
         fetchServerPrefs();
         // An invite link or a tapped notification that started the app.
-        if (savedInstanceState == null) PendingOpen.open(this);
+        if (savedInstanceState == null && !Restart.now()) {
+            PendingOpen.open(this);
+            GuestCounts.offer(this);
+            askAboutNotifications();
+        }
+    }
+
+    /** Says what for, once, before Android asks. */
+    private void askAboutNotifications() {
+        AppPrefs prefs = new AppPrefs(this);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || prefs.notificationsAsked()
+                || ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) return;
+        prefs.markNotificationsAsked();
+        KasratDialog.with(this).icon(R.drawable.ic_d_bell).title(R.string.na_title).body(R.string.na_body)
+                .primary(R.string.na_yes, d -> {
+                    d.dismiss();
+                    notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS);
+                })
+                .secondary(R.string.si_later, null).show();
     }
 
     /** Signed in before 3.0.5: the reminder and push switches are only on the server. Read them once. */
     private void fetchServerPrefs() {
         Context app = getApplicationContext();
         AppPrefs prefs = new AppPrefs(app);
-        if (prefs.serverPrefsKnown()) return;
+        if (prefs.serverPrefsKnown() || Guest.on(app)) return;
         ApiClient.get(app).me().enqueue(new Callback<dto.UserDto>() {
             @Override
             public void onResponse(@NonNull Call<dto.UserDto> c, @NonNull Response<dto.UserDto> r) {
@@ -179,7 +212,7 @@ public class MainActivity extends BaseActivity {
     /** Paints the bar for the tab on screen (the pager has already moved). */
     private void select(int index) {
         boolean moved = current >= 0 && index != current;
-        current = index;
+        current = lastTab = index;
         applyNavPadding();
         int on = ContextCompat.getColor(this, R.color.d_accent), off = ContextCompat.getColor(this, R.color.d_text2);
         for (int i = 0; i < tabs.length; i++) {
@@ -194,9 +227,7 @@ public class MainActivity extends BaseActivity {
 
         boolean tasbih = index == TAB_TASBIH;
         pager.setUserInputEnabled(!tasbih);
-        // Tasbih is teal up to the top of the screen: light clock and battery there.
-        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        bars.setAppearanceLightStatusBars(!tasbih && !AppPrefs.isDark(this));
+        paintBars();
         if (tasbih && new AppPrefs(this).keepScreenOn()) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         } else {
@@ -204,12 +235,44 @@ public class MainActivity extends BaseActivity {
         }
     }
 
+    /** While counting, the Tasbih tab is green up to the top of the screen: light clock and battery there. */
+    public void paintBars() {
+        Fragment f = current == TAB_TASBIH ? shown(TAB_TASBIH) : null;
+        boolean green = f instanceof TasbihFragment && ((TasbihFragment) f).counting();
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        bars.setAppearanceLightStatusBars(!green && !AppPrefs.isDark(this));
+    }
+
+    // ── Back ────────────────────────────────────────────────────────────────
+
+    /** Never straight out of the app: first what is open on this tab, then Home, then "Close the app?". */
+    private void back() {
+        Fragment f = shown(current);
+        if (current == TAB_TASBIH && f instanceof TasbihFragment
+                && ((TasbihFragment) f).back(() -> openTab(TAB_HOME))) return;
+        if (current != TAB_HOME) {
+            openTab(TAB_HOME);
+            return;
+        }
+        List<String> recent = Chosen.recent(this);
+        if (recent.isEmpty()) askToClose(0);
+        else OfflineStore.get(this).tasbih(recent.get(0), t -> askToClose(t == null ? 0 : t.count));
+    }
+
+    private void askToClose(int unsaved) {
+        if (isFinishing() || isDestroyed()) return;
+        KasratDialog.with(this).title(R.string.x_title)
+                .body(unsaved > 0 ? getString(R.string.x_unsaved, Numbers.format(unsaved)) : getString(R.string.x_body))
+                .primary(R.string.x_stay, KasratDialog::dismiss)
+                .secondary(R.string.x_close, this::finish).show();
+    }
+
     /** Volume keys count on the Tasbih tab, so the phone can stay in a pocket. */
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (current == TAB_TASBIH && (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)) {
             Fragment f = shown(TAB_TASBIH);
-            if (f instanceof TasbihFragment) {
+            if (f instanceof TasbihFragment && ((TasbihFragment) f).takesKeys()) {
                 if (event.getRepeatCount() == 0) ((TasbihFragment) f).tap();
                 return true;
             }
@@ -220,7 +283,9 @@ public class MainActivity extends BaseActivity {
     /** Without this the volume panel still appears when the key is let go. */
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
-        if (current == TAB_TASBIH && (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+        Fragment f = current == TAB_TASBIH ? shown(TAB_TASBIH) : null;
+        if (f instanceof TasbihFragment && ((TasbihFragment) f).takesKeys()
+                && (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)) {
             return true;
         }
         return super.onKeyUp(keyCode, event);

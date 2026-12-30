@@ -239,7 +239,7 @@ public final class ChoiceSheet {
     }
 
     private void mark(@NonNull List<ItemChoiceOptionBinding> rows, int index) {
-        int amber = ContextCompat.getColor(ctx, R.color.amber);
+        int amber = ContextCompat.getColor(ctx, R.color.d_accent);
         int plain = ContextCompat.getColor(ctx, R.color.text_secondary);
         for (int i = 0; i < rows.size(); i++) {
             ItemChoiceOptionBinding r = rows.get(i);

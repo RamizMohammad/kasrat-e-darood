@@ -8,7 +8,9 @@ import androidx.annotation.NonNull;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.SignInAsk;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.Restart;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.groups.JoinCircleActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.home.QiblaActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.library.AddCountActivity;
@@ -29,13 +31,17 @@ public final class HelpActivity extends BaseActivity {
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         go(R.id.help_count, () -> startActivity(MainActivity.tab(this, MainActivity.TAB_TASBIH)));
         go(R.id.help_add, () -> startActivity(AddCountActivity.intent(this, null)));
-        go(R.id.help_join, () -> startActivity(new Intent(this, JoinCircleActivity.class)));
+        go(R.id.help_join, () -> {
+            if (!SignInAsk.needed(this, R.string.si_groups)) startActivity(new Intent(this, JoinCircleActivity.class));
+        });
         go(R.id.help_qibla, () -> startActivity(new Intent(this, QiblaActivity.class)));
         go(R.id.help_prayer, () -> startActivity(MainActivity.tab(this, MainActivity.TAB_PRAYER)));
         go(R.id.help_text, () -> startActivity(new Intent(this, SettingsActivity.class)));
         go(R.id.help_language, () -> Languages.pick(this));
         go(R.id.help_write, () -> Links.write(this));
-        if (savedInstanceState == null) Motion.enterStack(findViewById(R.id.help_column));
+        if (savedInstanceState != null) return;
+        Motion.enterStack(findViewById(R.id.help_column));
+        Restart.scrollBack(findViewById(R.id.help_scroll));
     }
 
     private void go(int id, @NonNull Runnable open) {

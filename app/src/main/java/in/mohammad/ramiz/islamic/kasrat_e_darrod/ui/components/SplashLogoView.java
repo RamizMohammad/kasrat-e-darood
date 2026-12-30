@@ -30,7 +30,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 public class SplashLogoView extends View {
 
     /** The system splash's background; the activity uses it for the window too. */
-    public static final int GROUND = 0xFF0F5E55;
+    public static final int GROUND = 0xFF007A5A;
 
     private static final int BEADS = 33;
     private static final long DURATION = 2100;
@@ -117,7 +117,7 @@ public class SplashLogoView extends View {
         float gap = 44f, a0 = 90 + gap / 2f, a1 = 450 - gap / 2f;
         float ix = cx, iy = cy + R;
         stroke.setStrokeWidth(2.5f * k);
-        stroke.setColor(0xFF5E9F96);
+        stroke.setColor(0xFF45A98A);
         path.reset();
         path.addArc(cx - R, cy - R, cx + R, cy + R, a0, a1 - a0);
         c.drawPath(path, stroke);

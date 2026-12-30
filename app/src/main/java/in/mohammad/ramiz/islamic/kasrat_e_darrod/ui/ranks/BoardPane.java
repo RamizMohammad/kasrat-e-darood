@@ -88,7 +88,7 @@ public final class BoardPane implements BoardAdapter.Listener {
         pinned = root.findViewById(R.id.board_pinned);
         pinnedRow = root.findViewById(R.id.board_pinned_row);
 
-        refresh.setColorSchemeColors(ContextCompat.getColor(ctx, R.color.amber));
+        refresh.setColorSchemeColors(ContextCompat.getColor(ctx, R.color.d_accent));
         refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(ctx, R.color.surface_raised));
         refresh.setOnRefreshListener(() -> load(scope));
 

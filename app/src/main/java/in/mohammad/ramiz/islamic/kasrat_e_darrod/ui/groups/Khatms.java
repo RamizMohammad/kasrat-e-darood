@@ -86,8 +86,8 @@ public final class Khatms {
         dto.RecitationDto r = RecitationStore.get(ctx).byId(k.recitationId);
         String lang = new AppPrefs(ctx).lang();
         if (r != null) return RecitationStore.title(r, lang);
-        return "ur".equals(lang) && k.urduName != null && !k.urduName.isEmpty() ? k.urduName
-                : k.recitationName == null ? "" : k.recitationName;
+        String name = RecitationStore.inLanguage(lang, k.recitationName, k.hindiName, k.urduName);
+        return name == null ? "" : name;
     }
 
     static void share(@NonNull Context ctx, @NonNull dto.Khatm k) {

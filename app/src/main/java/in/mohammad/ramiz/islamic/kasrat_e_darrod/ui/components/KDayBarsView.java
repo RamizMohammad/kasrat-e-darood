@@ -37,7 +37,7 @@ public class KDayBarsView extends View {
 
     public KDayBarsView(@NonNull Context c, @Nullable AttributeSet a) {
         super(c, a);
-        TEAL = androidx.core.content.ContextCompat.getColor(c, R.color.amber);
+        TEAL = androidx.core.content.ContextCompat.getColor(c, R.color.d_accent);
         GOLD = androidx.core.content.ContextCompat.getColor(c, R.color.k_milestone);
         HAIRLINE = androidx.core.content.ContextCompat.getColor(c, R.color.hairline);
         GREY = androidx.core.content.ContextCompat.getColor(c, R.color.text_muted);
@@ -46,7 +46,7 @@ public class KDayBarsView extends View {
         label.setTextAlign(Paint.Align.CENTER);
         label.setTextSize(14 * Math.min(getResources().getDisplayMetrics().scaledDensity, 1.3f * getResources().getDisplayMetrics().density));
         try {
-            Typeface t = ResourcesCompat.getFont(c, R.font.jakarta);
+            Typeface t = ResourcesCompat.getFont(c, R.font.poppins);
             if (t != null) label.setTypeface(t);
         } catch (RuntimeException ignored) { }
     }

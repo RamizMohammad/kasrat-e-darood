@@ -66,8 +66,8 @@ public class HijriMonthView extends View {
         cOnGreen2 = ContextCompat.getColor(c, R.color.d_on_teal2);
         cDay = ContextCompat.getColor(c, R.color.d_notice);
         cFast = ContextCompat.getColor(c, R.color.d_soft);
-        Typeface jakarta = ResourcesCompat.getFont(c, R.font.jakarta);
-        Typeface face = jakarta == null ? Typeface.DEFAULT : jakarta;
+        Typeface base = ResourcesCompat.getFont(c, R.font.poppins);
+        Typeface face = base == null ? Typeface.DEFAULT : base;
         text.setTextAlign(Paint.Align.CENTER);
         text.setTextSize(17 * sp);
         text.setTypeface(Typeface.create(face, 700, false));

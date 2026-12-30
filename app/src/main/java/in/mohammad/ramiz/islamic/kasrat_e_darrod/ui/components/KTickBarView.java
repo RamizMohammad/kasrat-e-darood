@@ -31,7 +31,7 @@ public class KTickBarView extends View {
         super(c, a);
         dp = getResources().getDisplayMetrics().density;
         track.setColor(androidx.core.content.ContextCompat.getColor(c, in.mohammad.ramiz.islamic.kasrat_e_darrod.R.color.hairline));
-        fill.setColor(androidx.core.content.ContextCompat.getColor(c, in.mohammad.ramiz.islamic.kasrat_e_darrod.R.color.amber));
+        fill.setColor(androidx.core.content.ContextCompat.getColor(c, in.mohammad.ramiz.islamic.kasrat_e_darrod.R.color.d_accent));
         tick.setColor(androidx.core.content.ContextCompat.getColor(c, in.mohammad.ramiz.islamic.kasrat_e_darrod.R.color.k_tick));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }

@@ -184,9 +184,23 @@ public final class RecitationStore {
     /** Name to show for a recitation in the current language. */
     @NonNull
     public static String title(@NonNull dto.RecitationDto r, @NonNull String lang) {
-        if ("ur".equals(lang) && r.urduName != null && !r.urduName.isEmpty()) return r.urduName;
-        if (r.englishName != null && !r.englishName.isEmpty()) return r.englishName;
+        String name = inLanguage(lang, r.englishName, r.hindiName, r.urduName);
+        if (name != null && !name.isEmpty()) return name;
         return r.arabicName != null ? r.arabicName : "";
+    }
+
+    /** The name of its group (Surah, Zikr…) in the current language. */
+    @Nullable
+    public static String category(@NonNull dto.RecitationDto r, @NonNull String lang) {
+        return inLanguage(lang, r.category, r.categoryHindi, r.categoryUrdu);
+    }
+
+    /** The Hindi or Urdu one if there is one, else the English one. */
+    @Nullable
+    public static String inLanguage(@NonNull String lang, @Nullable String english, @Nullable String hindi,
+                                    @Nullable String urdu) {
+        String own = "hi".equals(lang) ? hindi : "ur".equals(lang) ? urdu : null;
+        return own != null && !own.isEmpty() ? own : english;
     }
 
     public static int step(@NonNull dto.RecitationDto r) {

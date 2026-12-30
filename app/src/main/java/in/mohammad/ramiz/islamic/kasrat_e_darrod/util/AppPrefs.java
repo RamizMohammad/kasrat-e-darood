@@ -48,6 +48,10 @@ public final class AppPrefs {
     public boolean onboardingDone() { return prefs.getBoolean(KEY_ONBOARDED, false); }
     public void markOnboardingDone() { prefs.edit().putBoolean(KEY_ONBOARDED, true).apply(); }
 
+    private static final String KEY_NOTIF_ASKED = "notifications_asked";
+    public boolean notificationsAsked() { return prefs.getBoolean(KEY_NOTIF_ASKED, false); }
+    public void markNotificationsAsked() { prefs.edit().putBoolean(KEY_NOTIF_ASKED, true).apply(); }
+
     // --- Text size (util/TextSize): 0 normal, 1 large, 2 largest ---
     public int textSize() { return prefs.getInt(KEY_TEXT, 0); }
     public void setTextSize(int size) { prefs.edit().putInt(KEY_TEXT, size).apply(); }
@@ -77,7 +81,7 @@ public final class AppPrefs {
         applyTheme(mode);
     }
 
-    /** Sets AppCompat's night mode; open screens recreate themselves in the new theme. */
+    /** Sets AppCompat's night mode. For a screen on show use ui/base/Restart around it. */
     public static void applyTheme(int mode) {
         AppCompatDelegate.setDefaultNightMode(mode == THEME_DARK ? AppCompatDelegate.MODE_NIGHT_YES
                 : mode == THEME_SYSTEM ? AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
@@ -164,8 +168,8 @@ public final class AppPrefs {
     public int tasbihTarget() { return prefs.getInt(KEY_TASBIH_TARGET, 33); }
     public void setTasbihTarget(int n) { prefs.edit().putInt(KEY_TASBIH_TARGET, n).apply(); }
 
-    /** A soft click on each tasbih count. */
-    public boolean sound() { return prefs.getBoolean(KEY_SOUND, true); }
+    /** A click on each tasbih count. Off unless wanted: counting is quiet. */
+    public boolean sound() { return prefs.getBoolean(KEY_SOUND, false); }
     public void setSound(boolean on) { prefs.edit().putBoolean(KEY_SOUND, on).apply(); }
 
     /** Vibration on taps, logs and errors. */

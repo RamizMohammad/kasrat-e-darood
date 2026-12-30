@@ -3,24 +3,15 @@
     <string name="avs_title">My picture</string>
     <string name="avs_shuffle">Surprise me</string>
     <string name="avs_use">Use this picture</string>
-    <string name="avs_design">Design your avatar</string>
-    <string name="avs_edit">Edit your avatar</string>
-    <string name="avs_use_aura">Use aura</string>
-    <string name="avs_label">Avatar</string>
-    <string name="avs_name">Your avatar</string>
-    <string name="avs_note">Make a little you. No photos needed: your avatar shows next to your name on boards.</string>
     <string name="avs_option_cd">%1$s %2$d</string>
     <string name="avs_discard_title">Leave without saving this picture?</string>
 
     <string name="avs_skin">Skin</string>
-    <string name="avs_hair">Hair</string>
-    <string name="avs_hair_color">Hair colour</string>
     <string name="avs_eyes">Eyes</string>
     <string name="avs_brows">Eyebrows</string>
     <string name="avs_mouth">Mouth</string>
     <string name="avs_beard">Beard</string>
     <string name="avs_glasses">Glasses</string>
-    <string name="avs_hat">Cap or scarf</string>
     <string name="avs_outfit">Clothes</string>
     <string name="avs_backdrop">Background</string>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- KasratDialog: icon disc · serif title · a line · (password) · amber button · quiet cancel. -->
+<!-- KasratDialog: icon · title · a line · (password) · green button · a quieter one. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/card"
@@ -8,9 +8,9 @@
     android:background="@drawable/bg_dialog"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingHorizontal="24dp"
+    android:paddingHorizontal="20dp"
     android:paddingTop="28dp"
-    android:paddingBottom="@dimen/space_md">
+    android:paddingBottom="20dp">
 
     <FrameLayout
         android:id="@+id/iconDisc"
@@ -24,7 +24,7 @@
             android:layout_height="26dp"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
-            app:tint="@color/amber" />
+            app:tint="@color/d_accent" />
     </FrameLayout>
 
     <TextView
@@ -33,7 +33,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_md"
         android:gravity="center"
-        android:textAppearance="@style/TextAppearance.K.HeadlineSm"
+        android:textAppearance="@style/TextAppearance.D.Title"
         android:textColor="@color/text_primary" />
 
     <TextView
@@ -42,7 +42,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
         android:gravity="center"
-        android:textAppearance="@style/TextAppearance.K.BodySm"
+        android:textAppearance="@style/TextAppearance.D.Body"
         android:textColor="@color/text_secondary"
         android:visibility="gone" />
 
@@ -58,6 +58,7 @@
             android:id="@+id/field"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="left|center_vertical"
             android:imeOptions="actionDone"
             android:importantForAutofill="no"
             android:inputType="textPassword"
@@ -67,16 +68,16 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/primary"
-        style="@style/Widget.K.Button.Hero"
+        style="@style/Widget.D.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_lg" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/secondary"
-        style="@style/Widget.K.Button.Quiet"
+        style="@style/Widget.D.Button.Soft"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
+        android:layout_marginTop="8dp"
         android:text="@string/action_cancel" />
 </LinearLayout>

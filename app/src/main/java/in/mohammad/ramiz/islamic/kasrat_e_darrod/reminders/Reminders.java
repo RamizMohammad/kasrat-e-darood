@@ -15,10 +15,10 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.function.Predicate;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrayerTimes;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrayerWorker;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Ramadan;
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.widget.TodayWidget;
 
@@ -46,7 +46,7 @@ public final class Reminders {
     public static void sync(@NonNull Context ctx) {
         Context app = ctx.getApplicationContext();
         AppPrefs prefs = new AppPrefs(app);
-        boolean on = new TokenStore(app).userId() != null;
+        boolean on = Guest.owner(app) != null;
         ZonedDateTime now = ZonedDateTime.now();
         set(app, DAILY, on && prefs.reminderOn() ? nextDaily(now, prefs.reminderTime(), prefs.reminderDays()) : null, null);
         set(app, FRIDAY, on && prefs.fridayReminder() ? nextFriday(now) : null, null);

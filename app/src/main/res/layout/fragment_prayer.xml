@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Prayer: the city, the next prayer, today's five with a reminder each, Qibla and calendar, duas for now.
+<!-- Prayer: the city, the next prayer, today's five with a reminder each, Qibla and calendar.
      Until a city is known it asks for one instead. -->
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -313,11 +313,14 @@
                     android:padding="16dp"
                     android:stateListAnimator="@animator/k_button_press">
                     <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_d_badge"
+                        android:backgroundTint="@color/d_tile_qibla_icon"
                         android:importantForAccessibility="no"
+                        android:padding="9dp"
                         android:src="@drawable/ic_d_qibla"
-                        app:tint="@color/d_tile_qibla_icon" />
+                        app:tint="@color/d_on_badge" />
                     <Space
                         android:layout_width="0dp"
                         android:layout_height="8dp"
@@ -350,11 +353,14 @@
                     android:padding="16dp"
                     android:stateListAnimator="@animator/k_button_press">
                     <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_d_badge"
+                        android:backgroundTint="@color/d_tile_calendar_icon"
                         android:importantForAccessibility="no"
+                        android:padding="9dp"
                         android:src="@drawable/ic_d_calendar"
-                        app:tint="@color/d_tile_calendar_icon" />
+                        app:tint="@color/d_on_badge" />
                     <Space
                         android:layout_width="0dp"
                         android:layout_height="8dp"
@@ -372,34 +378,6 @@
                         android:textColor="@color/d_text2" />
                 </LinearLayout>
             </LinearLayout>
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:accessibilityHeading="true"
-                android:paddingHorizontal="16dp"
-                android:text="@string/home_duas_title"
-                android:textAppearance="@style/TextAppearance.D.Section" />
-            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.NestedScrollableHost
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp">
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:clipToPadding="false"
-                    android:overScrollMode="never"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="8dp"
-                    android:scrollbars="none">
-                    <LinearLayout
-                        android:id="@+id/home_duas_row"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:clipChildren="false"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
-            </in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.NestedScrollableHost>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

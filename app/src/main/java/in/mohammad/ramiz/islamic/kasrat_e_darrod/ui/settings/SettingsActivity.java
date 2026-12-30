@@ -3,6 +3,8 @@ package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.settings;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
@@ -19,6 +21,7 @@ import androidx.annotation.StringRes;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.widget.NestedScrollView;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
@@ -33,6 +36,7 @@ import java.util.function.IntConsumer;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.BuildConfig;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.HiddenPeople;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrayerTimes;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrefsSync;
@@ -41,13 +45,16 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.NoorMessagingService;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.LoginActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.Restart;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AskNumber;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.ChoiceSheet;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.KasratDialog;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.MoonChoice;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SegmentRow;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SettingRows;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.DetailsActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.RulesActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.groups.ReportsActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.home.CityActivity;
@@ -92,7 +99,7 @@ public class SettingsActivity extends BaseActivity {
 
     private AppPrefs app;
     private dto.Preferences prefs = new dto.Preferences();
-    private boolean loaded, more, admin;                            // admin: looks after reports
+    private boolean loaded, more, admin, guest;                     // admin: looks after reports
     private int saving;
     private LinearLayout rows;
     @Nullable private View remindersAt;
@@ -116,14 +123,22 @@ public class SettingsActivity extends BaseActivity {
         findViewById(R.id.settings_end).setVisibility(more ? View.GONE : View.VISIBLE);
         findViewById(R.id.settings_more).setOnClickListener(v -> startActivity(
                 new Intent(this, SettingsActivity.class).putExtra(MORE, true)));
-        findViewById(R.id.settings_signout).setOnClickListener(v -> SignOut.confirm(this));
+        guest = Guest.on(this);
+        MaterialButton out = findViewById(R.id.settings_signout);
+        if (guest) out.setText(R.string.login_sign_in);
+        out.setOnClickListener(v -> {
+            if (guest) startActivity(LoginActivity.fromGuest(this));
+            else SignOut.confirm(this);
+        });
+        findViewById(R.id.settings_delete).setVisibility(guest ? View.GONE : View.VISIBLE);
         findViewById(R.id.settings_delete).setOnClickListener(v ->
                 startActivity(new Intent(this, DeleteAccountActivity.class)));
         render();
         load();
         if (savedInstanceState != null) return;
         Motion.enterStack(findViewById(R.id.settings_column));
-        if (getIntent().getBooleanExtra(REMINDERS, false)) showReminders();
+        Restart.scrollBack(findViewById(R.id.settings_scroll));
+        if (!Restart.now() && getIntent().getBooleanExtra(REMINDERS, false)) showReminders();
     }
 
     @Override
@@ -144,6 +159,11 @@ public class SettingsActivity extends BaseActivity {
 
     private void load() {
         findViewById(R.id.settings_error).setVisibility(View.GONE);
+        if (guest) {                                                // everything offered is this phone's
+            loaded = true;
+            render();
+            return;
+        }
         busy(+1);
         ApiClient.get(this).me().enqueue(new Callback<dto.UserDto>() {
             @Override
@@ -216,19 +236,30 @@ public class SettingsActivity extends BaseActivity {
 
         g = SettingRows.group(rows, R.string.st_app);
         String name = new TokenStore(this).userName();
-        line(g, R.string.hint_name, name, v -> EditMe.name(this, this::render));
+        if (!guest) line(g, R.string.hint_name, name, v -> EditMe.name(this, this::render));
+        if (!guest) line(g, R.string.dt_mine, null, v -> startActivity(DetailsActivity.edit(this)));
         line(g, R.string.set_k_language, getString(Languages.name(this)), v -> Languages.pick(this));
         SettingRows.toggle(g, getString(R.string.st_dark), null, AppPrefs.isDark(this),
-                on -> app.setTheme(on ? AppPrefs.THEME_DARK : AppPrefs.THEME_LIGHT));       // draws every screen again
+                on -> theme(on ? AppPrefs.THEME_DARK : AppPrefs.THEME_LIGHT));
         PrayerTimes.Place place = PrayerTimes.place(this);
         line(g, R.string.st_city, place == null ? getString(R.string.st_city_none)
                         : place.name == null ? getString(R.string.st_city_here) : place.name,
                 v -> startActivity(CityActivity.intent(this, false)));
         line(g, R.string.st_islamic_date, moonNow(), v -> pickMoon());
-        online(SettingRows.toggle(g, getString(R.string.st_show_name), getString(R.string.st_show_name_sub),
+        if (!guest) online(SettingRows.toggle(g, getString(R.string.st_show_name), getString(R.string.st_show_name_sub),
                 !prefs.hideOnBoards, on -> save(field("hide_on_boards", !on),
                         () -> prefs.hideOnBoards = !on, () -> prefs.hideOnBoards = on)));
     }
+
+    private void theme(int mode) {
+        int phone = Resources.getSystem().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        boolean dark = mode == AppPrefs.THEME_SYSTEM ? phone == Configuration.UI_MODE_NIGHT_YES : mode == AppPrefs.THEME_DARK;
+        if (dark == AppPrefs.isDark(this)) app.setTheme(mode);      // looks the same: nothing to draw again
+        else Restart.after(this, () -> app.setTheme(mode));
+    }
+
+    /** The "More settings" page. */
+    public boolean isMore() { return more; }
 
     private void textSize() {
         SettingRows.group(rows, R.string.st_text_size);
@@ -237,8 +268,7 @@ public class SettingsActivity extends BaseActivity {
         sizes.set(new CharSequence[]{getString(R.string.st_normal), getString(R.string.st_large), getString(R.string.st_largest)},
                 i -> {
                     if (i == app.textSize()) return;
-                    app.setTextSize(i);
-                    recreate();                                     // the screens below follow when you go back
+                    Restart.after(this, () -> app.setTextSize(i));
                 });
         sizes.pick(app.textSize());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -264,18 +294,20 @@ public class SettingsActivity extends BaseActivity {
         SettingRows.line(g, 0, getString(R.string.st_method), methodName(prefs.prayerMethod), null, v -> pickMethod());
         line(g, R.string.r_settings, null, v -> startActivity(new Intent(this, RamadanActivity.class)));
 
-        g = SettingRows.group(rows, R.string.st_news);
-        dto.Notify n = prefs.notify;
-        news(g, R.string.st_news_groups, "groups", n.groups, on -> n.groups = on);
-        news(g, R.string.st_news_streak, "streak", n.streak, on -> n.streak = on);
-        news(g, R.string.st_news_others, "activity", n.activity, on -> n.activity = on);
-        news(g, R.string.st_news_app, "system", n.system, on -> n.system = on);
+        if (!guest) {
+            g = SettingRows.group(rows, R.string.st_news);
+            dto.Notify n = prefs.notify;
+            news(g, R.string.st_news_groups, "groups", n.groups, on -> n.groups = on);
+            news(g, R.string.st_news_streak, "streak", n.streak, on -> n.streak = on);
+            news(g, R.string.st_news_others, "activity", n.activity, on -> n.activity = on);
+            news(g, R.string.st_news_app, "system", n.system, on -> n.system = on);
+        }
 
         g = SettingRows.group(rows, R.string.st_app);
         SettingRows.toggle(g, getString(R.string.st_dark_phone), null, app.theme() == AppPrefs.THEME_SYSTEM,
-                on -> app.setTheme(on ? AppPrefs.THEME_SYSTEM
+                on -> theme(on ? AppPrefs.THEME_SYSTEM
                         : AppPrefs.isDark(this) ? AppPrefs.THEME_DARK : AppPrefs.THEME_LIGHT));
-        line(g, R.string.st_hidden, null, v -> showHiddenAgain());
+        if (!guest) line(g, R.string.st_hidden, null, v -> showHiddenAgain());
 
         g = SettingRows.group(rows, R.string.st_about);
         if (admin) line(g, R.string.ad_title, null, v -> startActivity(new Intent(this, ReportsActivity.class)));
@@ -445,6 +477,7 @@ public class SettingsActivity extends BaseActivity {
     private void save(@NonNull JsonObject body, @NonNull Runnable apply, @NonNull Runnable undo) {
         apply.run();
         keepOnPhone();
+        if (guest) return;
         busy(+1);
         ApiClient.get(this).updatePreferences(body).enqueue(new Callback<dto.UserDto>() {
             @Override

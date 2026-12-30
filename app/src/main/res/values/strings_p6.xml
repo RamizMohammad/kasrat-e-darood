@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "About you" (dt_) and the duas for now (du_). -->
+<resources>
+    <string name="dt_title">About you</string>
+    <string name="dt_mine">My details</string>
+    <string name="dt_sub">Only you see this. Other people see only your name.</string>
+    <string name="dt_name_hint">For example Ali Khan</string>
+    <string name="dt_born">Date of birth</string>
+    <string name="dt_born_choose">Touch to choose</string>
+    <string name="dt_born_sub">Accounts are for people of 13 or older.</string>
+    <string name="dt_day">Day</string>
+    <string name="dt_month">Month</string>
+    <string name="dt_year">Year</string>
+    <string name="dt_gender">I am</string>
+    <string name="dt_male">Male</string>
+    <string name="dt_female">Female</string>
+    <string name="dt_unsaid">Rather not say</string>
+    <string name="dt_phone">Phone number (if you like)</string>
+    <string name="dt_phone_hint">You can leave this empty</string>
+    <string name="dt_phone_sub">So we can reach you about your account.</string>
+    <string name="dt_city">City, for prayer times (if you like)</string>
+    <string name="dt_city_choose">Touch to choose</string>
+    <string name="dt_later">Later</string>
+    <string name="dt_saved">Saved</string>
+    <string name="dt_err_born">Please choose your date of birth.</string>
+    <string name="dt_err_born_wrong">Please check your date of birth.</string>
+    <string name="dt_err_gender">Please choose one: male, female or rather not say.</string>
+    <string name="dt_err_phone">Please check the phone number, or leave it empty.</string>
+    <string name="dt_young_title">Were you born on %1$s?</string>
+    <string name="dt_young_body">Accounts are for people of 13 or older. If this date is right, we delete the new account. You can use the app without one.</string>
+    <string name="dt_young_edit">Accounts are for people of 13 or older. Please check the date.</string>
+    <string name="dt_young_change">Change the date</string>
+    <string name="dt_young_yes">Yes, use the app without an account</string>
+    <string name="du_card">Dua for now · %1$s of %2$s</string>
+    <string name="du_place">%1$s · %2$s of %3$s</string>
+    <string name="du_recited">I have recited it</string>
+    <string name="du_done">Done for now</string>
+    <string name="du_done_sub">You recited all of them. Next duas: %1$s.</string>
+    <string name="du_next_when">Next duas: %1$s</string>
+    <string name="du_say">How to say it</string>
+    <string name="du_meaning">What it means</string>
+    <string name="du_copy">Copy this dua</string>
+    <string name="du_previous">‹ The one before</string>
+    <string name="du_next">The next one ›</string>
+    <string name="du_home">Back to Home</string>
+    <string name="du_again">Read them again</string>
+</resources>

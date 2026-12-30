@@ -16,7 +16,7 @@ Replaced files are copied to `_to_delete/pN_replaced/` before each phase.
 | 8 | Screens with no Stitch design (register, forgot password, add recitation, avatar studio, delete account, developer info), dark-mode pass, legacy-resource cleanup | — | |
 
 ## Phase 1 notes
-- `amber` (old primary name) now = deep teal `#0F5E55`; night accent = gold `#C9A24B`.
+- 31 Dec 2026: Poppins everywhere, emerald `#007A5A`, stronger tile colours, solid icon badges (`bg_d_badge`). `amber` = the button green; words and icons use `d_accent`, brighter in the dark theme.
 - Kit tokens by their own names: `@color/k_*`, `@dimen/k_*`, `TextAppearance.K.*`.
 - Icons: existing `ic_*` redrawn from Phosphor Light (same names); new ones as `ic_ph_*`.
 - Fraunces is the variable font (`font/fraunces_var*.ttf`); each style sets `opsz`.

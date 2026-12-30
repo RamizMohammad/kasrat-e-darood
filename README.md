@@ -29,11 +29,9 @@ wired to the backend contract and ready to swap in. Set the backend address in
 Open in Android Studio and Run. Package `in.mohammad.ramiz.islamic.kasrat_e_darrod`,
 minSdk 31.
 
-### Swapping in the exact Stitch fonts
-Type currently maps to system `serif` (Source Serif 4 role) and `sans-serif`
-(Plus Jakarta Sans role) so it builds with no assets. To ship the exact fonts,
-drop the TTFs into `app/src/main/res/font/` and change the `android:fontFamily`
-values in `res/values/type.xml` to `@font/...`.
+### Fonts
+Poppins for all English and Hindi words, Amiri for Arabic, Noto Nastaliq for Urdu (`app/src/main/res/font/`,
+licences in `docs/font-licenses/`).
 
 ## Backend (`backend/`)
 Clean-architecture FastAPI service (routes → services → repositories → Mongo).

@@ -38,7 +38,7 @@ public final class RamadanDaysView extends View {
         gap = 4 * dp;
         text.setTextAlign(Paint.Align.CENTER);
         text.setTextSize(15 * dp * scale);
-        Typeface face = ResourcesCompat.getFont(c, R.font.jakarta);
+        Typeface face = ResourcesCompat.getFont(c, R.font.poppins);
         text.setTypeface(Typeface.create(face == null ? Typeface.DEFAULT : face, 700, false));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }

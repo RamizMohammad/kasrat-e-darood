@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Noor typography. "Display" roles use a scholarly serif (Source Serif 4),
-  functional UI uses Plus Jakarta Sans. To ship the exact Stitch fonts, drop
+  functional UI uses Poppins. To ship the exact Stitch fonts, drop
   the TTFs into res/font/ and change the fontFamily values below to @font/...
   (see app README). System serif / sans-serif are used as faithful fallbacks.
 -->

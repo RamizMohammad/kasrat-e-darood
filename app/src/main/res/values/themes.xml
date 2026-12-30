@@ -49,8 +49,9 @@
         <item name="android:enforceNavigationBarContrast">false</item>
 
         <!-- Type -->
-        <item name="android:fontFamily">@font/jakarta</item>
-        <item name="fontFamily">@font/jakarta</item>
+        <!-- No fontFamily here: AppCompat reads the theme's font after a view's textAppearance and
+             drops the weight, so every bold word turned thin. The text styles name the font. -->
+        <item name="android:textViewStyle">@style/Widget.Kasrat.TextView</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
         <item name="android:textColorHint">@color/text_hint</item>

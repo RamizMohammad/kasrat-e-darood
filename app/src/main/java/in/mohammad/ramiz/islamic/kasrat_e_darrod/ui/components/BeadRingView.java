@@ -46,8 +46,8 @@ public final class BeadRingView extends View {
         if (anim != null) anim.cancel();
         swell = 1f;
         if (animate && grew && Motion.enabled()) {
-            anim = android.animation.ValueAnimator.ofFloat(1.7f, 1f);
-            anim.setDuration(180);
+            anim = android.animation.ValueAnimator.ofFloat(1.3f, 1f);
+            anim.setDuration(420);
             anim.addUpdateListener(x -> {
                 swell = (float) x.getAnimatedValue();
                 invalidate();

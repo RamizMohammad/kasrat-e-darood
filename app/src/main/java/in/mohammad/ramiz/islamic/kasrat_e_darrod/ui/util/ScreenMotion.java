@@ -12,6 +12,8 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.LoginActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.SplashActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.Restart;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.DetailsActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.GoalActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.LanguageActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.RulesActivity;
@@ -20,11 +22,11 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.WelcomeActivity;
 /**
  * Screen-to-screen motion for every activity, set up once in NoorApp:
  *
- *  - Inside a flow (Home → circle → settings…): the new screen slides in
- *    from the end edge over the old one, which drifts back a quarter and dims;
- *    Back reverses it. Mirrored automatically in Urdu (anim-ldrtl/).
+ *  - Inside a flow (Home → group → settings…): the new screen drifts in a little
+ *    way from the right while it appears; Back reverses it.
  *  - Between flows (sign-in → Home, sign-out → sign-in, onboarding): a quick
  *    fade-through, since nothing "goes back" there.
+ *  - A new language, theme or text size (ui/base/Restart): a crossfade, nothing moves.
  *
  * Android 12–13 read the theme's windowAnimationStyle; Android 14+ needs
  * overrideActivityTransition per activity (also used by predictive Back).
@@ -42,7 +44,8 @@ public final class ScreenMotion implements Application.ActivityLifecycleCallback
     private static boolean isFlowRoot(@NonNull Activity a) {
         return a instanceof MainActivity || a instanceof LoginActivity
                 || a instanceof LanguageActivity || a instanceof WelcomeActivity
-                || a instanceof RulesActivity || a instanceof GoalActivity;
+                || a instanceof RulesActivity || a instanceof GoalActivity
+                || a instanceof DetailsActivity;
     }
 
     // Double-tap guard: the same screen with the same extras, opened twice
@@ -65,7 +68,8 @@ public final class ScreenMotion implements Application.ActivityLifecycleCallback
 
     @Override
     public void onActivityCreated(@NonNull Activity a, @Nullable Bundle saved) {
-        if (saved == null && !(a instanceof SplashActivity)) {
+        boolean restart = Restart.now();                   // the same screen on purpose: not a double tap
+        if (saved == null && !restart && !(a instanceof SplashActivity)) {
             String sig = signature(a);
             long now = android.os.SystemClock.elapsedRealtime();
             if (sig.equals(lastOpen) && now - lastOpenAt < DOUBLE_OPEN_MS) {
@@ -83,7 +87,9 @@ public final class ScreenMotion implements Application.ActivityLifecycleCallback
         }
         if (a instanceof SplashActivity) return;           // the SplashScreen API animates its own exit
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return;   // theme handles 12–13
-        if (isFlowRoot(a)) {
+        if (restart) {
+            a.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, R.anim.look_in, R.anim.look_under);
+        } else if (isFlowRoot(a)) {
             a.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN,
                     R.anim.screen_fade_in, R.anim.screen_fade_out);
         } else {

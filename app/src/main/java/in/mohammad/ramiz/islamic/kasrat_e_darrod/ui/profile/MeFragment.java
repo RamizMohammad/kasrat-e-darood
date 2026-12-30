@@ -31,6 +31,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.time.format.TextStyle;
@@ -44,13 +45,17 @@ import java.util.function.Supplier;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.LocalStats;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.SignInAsk;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.avatar.AvatarStudioActivity;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.Restart;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AuraAvatarView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.ChoiceSheet;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SettingRows;
@@ -98,7 +103,7 @@ public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         root = view;
-        EdgeInsets.padTop(view.findViewById(R.id.me_hero));
+        EdgeInsets.padTop(view.findViewById(R.id.me_column));
         refresh = view.findViewById(R.id.me_refresh);
         refresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.d_accent));
         refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(requireContext(), R.color.d_fill));
@@ -108,6 +113,7 @@ public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
         if (getActivity() instanceof MainActivity) onNavSpace(((MainActivity) getActivity()).navSpace());
         week(null);
         if (savedInstanceState == null) Motion.enterStack(view.findViewById(R.id.me_column));
+        Restart.scrollBack(view.findViewById(R.id.me_scroll));
     }
 
     @Override
@@ -133,6 +139,14 @@ public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
 
     private void load(boolean force) {
         Context app = requireContext().getApplicationContext();
+        if (Guest.on(app)) {
+            OfflineStore.get(app).logs(logs -> {
+                stats = LocalStats.of(logs, null, LocalDate.now(), ZoneId.systemDefault());
+                numbers();
+                if (root != null) refresh.setRefreshing(false);
+            });
+            return;
+        }
         loading = 2;
         Cached.load(getViewLifecycleOwner(), app, Prefetch.MY_STATS, dto.MyStats.class, Cached.FRESH_SHORT, force,
                 () -> ApiClient.get(app).myStats(), new Cached.Result<dto.MyStats>() {
@@ -194,17 +208,19 @@ public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
         dto.MyStats s = stats;
         if (root == null || s == null) return;
         root.findViewById(R.id.me_error).setVisibility(View.GONE);
-        OfflineStore.Waiting waiting = OfflineStore.get(requireContext()).waiting();
-        boolean today = s.today > 0 || waiting.today() > 0;
+        OfflineStore.Waiting w = OfflineStore.get(requireContext()).waiting();
+        boolean guest = Guest.on(requireContext());                  // its counts are all in the numbers already
+        long waiting = guest ? 0 : w.total, waitingToday = guest ? 0 : w.today();
+        boolean today = s.today > 0 || waitingToday > 0;
         // The server doesn't know yet about a day that is only on this phone.
-        int row = s.today == 0 && waiting.today() > 0 ? s.currentStreak + 1 : s.currentStreak;
+        int row = s.today == 0 && waitingToday > 0 ? s.currentStreak + 1 : s.currentStreak;
         put(R.id.me_streak, Numbers.format(row));
         put(R.id.me_streak_label, getResources().getQuantityString(R.plurals.m_in_a_row, row));
         int best = Math.max(s.bestStreak, row);
         put(R.id.me_best, best == 0 ? getString(R.string.me_k_log_to_start)
                 : getString(R.string.m_best, getResources().getQuantityString(R.plurals.me_k_days, best, best)));
-        put(R.id.me_week_total, Numbers.format(s.week + waiting.total));
-        put(R.id.me_lifetime, Numbers.format(s.lifetime + waiting.total));
+        put(R.id.me_week_total, Numbers.format(s.week + waiting));
+        put(R.id.me_lifetime, Numbers.format(s.lifetime + waiting));
         Set<LocalDate> days = new HashSet<>();
         if (s.days != null) {
             for (dto.DayTotal d : s.days) {
@@ -258,6 +274,12 @@ public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
 
     private void identity() {
         if (root == null) return;
+        if (Guest.on(requireContext())) {
+            root.findViewById(R.id.me_hero).setVisibility(View.GONE);
+            root.findViewById(R.id.me_circles_box).setVisibility(View.GONE);
+            SignInAsk.card(root.findViewById(R.id.me_sign_in), R.string.si_me_title, R.string.si_me);
+            return;
+        }
         TokenStore store = new TokenStore(requireContext());
         String name = TextUtils.isEmpty(store.userName()) ? getString(R.string.home_friend) : store.userName();
         put(R.id.me_name, name);
@@ -289,7 +311,7 @@ public class MeFragment extends Fragment implements MainActivity.NavSpaceAware {
             } catch (RuntimeException ignored) { }
         }
         line(box, R.drawable.ic_d_history, R.string.d_tile_history, null, () -> new Intent(ctx, HistoryActivity.class));
-        line(box, R.drawable.ic_d_report, R.string.m_report, null, () -> new Intent(ctx, WeekReportActivity.class));
+        if (!Guest.on(ctx)) line(box, R.drawable.ic_d_report, R.string.m_report, null, () -> new Intent(ctx, WeekReportActivity.class));
         line(box, R.drawable.ic_d_heart, R.string.m_favourites, null, () -> ChooseDaroodActivity.open(ctx));
         line(box, R.drawable.ic_d_bell, R.string.d_tile_reminders, reminder, () -> SettingsActivity.reminders(ctx));
         SettingRows.line(box, R.drawable.ic_d_globe, getString(R.string.set_k_language), null,

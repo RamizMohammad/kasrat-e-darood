@@ -19,6 +19,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.LeaveGuard;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -47,7 +48,7 @@ public final class ReportActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_report);
         EdgeInsets.padSystemBars(findViewById(R.id.root), true);
-        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        LeaveGuard.on(this, findViewById(R.id.btn_back), () -> busy || picked >= 0);
         ((TextView) findViewById(R.id.rp_what)).setText(getString(R.string.rp_what, getIntent().getStringExtra(NAME)));
         send = findViewById(R.id.rp_send);
         words = findViewById(R.id.rp_words);

@@ -34,21 +34,14 @@
     <string name="d_tap_to_count">Tap here to count</string>
     <string name="d_round_total">Round %1$s, %2$s in all</string>
     <string name="d_tasbih_cd">Tap to count. %1$s of %2$s.</string>
-    <string name="d_one_round">One round</string>
-    <string name="d_round_other">Other</string>
     <string name="d_undo_one">Undo one</string>
     <string name="d_start_again">Start again</string>
     <string name="d_start_again_title">Start again from 0?</string>
     <string name="d_start_again_body">You counted %1$s and have not saved them. They will be cleared.</string>
-    <string name="d_save_n">Save my %1$s darood</string>
-    <string name="d_save_n_any">Save my count of %1$s</string>
-    <string name="d_save_none">Count first, then save</string>
     <string name="d_change">Change</string>
     <string name="d_choose">Choose</string>
-    <string name="d_read_full_cd">%1$s. Tap to read it in full.</string>
     <string name="d_search">Search by name</string>
     <string name="d_recent">Used recently</string>
-    <string name="d_more">More</string>
     <string name="d_favourites">Favourites</string>
     <string name="d_now_cd">%1$s, chosen now</string>
     <string name="d_nothing">Nothing found</string>
@@ -84,4 +77,16 @@
         <item quantity="one">%1$s day in a row</item>
         <item quantity="other">%1$s days in a row</item>
     </plurals>
+
+    <!-- Tasbih screen -->
+    <string name="t_options">Options</string>
+    <string name="t_reciting">You are reciting</string>
+    <string name="t_change_cd">You are reciting %1$s. Tap to change.</string>
+    <string name="t_of">of %1$s</string>
+    <string name="t_round">Beads in one round</string>
+    <string name="t_round_now">Now %1$s</string>
+    <string name="t_read">Read it in full</string>
+    <string name="t_read_sub">Arabic and the meaning</string>
+    <string name="t_again_sub">Clears the count to 0</string>
+    <string name="t_other_number">Another number</string>
 </resources>

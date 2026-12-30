@@ -22,6 +22,7 @@ import java.util.List;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch;
@@ -108,8 +109,13 @@ public final class SavedActivity extends BaseActivity implements Totals.Listener
         ((TextView) findViewById(R.id.saved_today)).setText(
                 getString(R.string.d_saved_today, Numbers.format(today), Numbers.format(goal)));
         ((BeadRowView) findViewById(R.id.saved_beads)).setProgress(today, goal);
-        boolean here = !Net.online(this) && OfflineStore.get(this).waiting().logs > 0;
         TextView note = findViewById(R.id.saved_note);
+        if (Guest.on(this)) {
+            note.setText(R.string.si_saved_here);
+            note.setVisibility(View.VISIBLE);
+            return;
+        }
+        boolean here = !Net.online(this) && OfflineStore.get(this).waiting().logs > 0;
         String khatm = getIntent().getStringExtra(KHATM);
         if (here) note.setText(R.string.d_saved_later);
         else if (khatm != null) note.setText(getString(R.string.k_saved, khatm));

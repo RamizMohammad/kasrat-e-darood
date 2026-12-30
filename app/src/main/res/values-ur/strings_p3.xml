@@ -95,7 +95,7 @@
     <string name="about_developer">ڈیولپر</string>
     <string name="about_website">ویب سائٹ</string>
     <string name="about_no_app">اس فون پر اسے کھولنے والی کوئی ایپ نہیں۔</string>
-    <string name="about_privacy">ہم آپ کا نام، ای میل، تصویر اور گنے ہوئے درود رکھتے ہیں۔ ہم ان میں سے کچھ نہیں بیچتے۔ سیٹنگز میں آپ اپنا نام چھپا سکتے ہیں یا اکاؤنٹ حذف کر سکتے ہیں۔</string>
+    <string name="about_privacy">ہم آپ کا نام، ای میل، تصویر، تاریخِ پیدائش، جنس، فون نمبر (اگر لکھا ہو) اور گنے ہوئے درود رکھتے ہیں۔ ہم ان میں سے کچھ نہیں بیچتے۔ سیٹنگز میں آپ اپنا نام چھپا سکتے ہیں یا اکاؤنٹ حذف کر سکتے ہیں۔</string>
     <string name="about_credits">نماز کے اوقات AlAdhan سے۔ ہجری تاریخیں اُم القریٰ کیلنڈر سے۔</string>
     <plurals name="me_streak">
         <item quantity="one">%d دن کا سلسلہ</item>

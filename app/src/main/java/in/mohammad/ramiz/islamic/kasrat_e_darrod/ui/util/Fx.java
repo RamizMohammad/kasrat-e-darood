@@ -34,7 +34,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
  *
  *   decorate(root)   haptic tick on every tappable card under root
  *   glow(card, …)    a soft colour glow in the card's top corner (category / brand)
- *   pop(view)        a quick bounce for a tapped control (+33, heart, plus)
+ *   pop(view)        a small swell for a tapped control (+33, heart, plus)
  *   beat(view, lap)  the tasbih ring on each count, bigger when a lap ends
  *   breathe(view)    a slow pulse for a hero glow (start in onStart, cancel in onStop)
  *   tile(…)          a tinted rounded icon tile for Settings rows
@@ -123,25 +123,25 @@ public final class Fx {
 
     // ── Motion ──────────────────────────────────────────────────────────────
 
-    /** A quick bounce, for the control that was just tapped. */
+    /** A small swell, for the control that was just tapped. */
     public static void pop(@NonNull View v) {
         if (!Motion.enabled()) return;
         v.animate().cancel();
-        v.setScaleX(0.86f);
-        v.setScaleY(0.86f);
-        v.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(320)
-                .setInterpolator(new OvershootInterpolator(3.2f)).start();
+        v.setScaleX(0.94f);
+        v.setScaleY(0.94f);
+        v.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(380)
+                .setInterpolator(new FastOutSlowInInterpolator()).start();
     }
 
     /** One count on the tasbih: the ring gives a little under the finger; a finished lap swells. */
     public static void beat(@NonNull View v, boolean lapDone) {
         if (!Motion.enabled()) return;
         v.animate().cancel();
-        float from = lapDone ? 1.06f : 0.98f;
+        float from = lapDone ? 1.05f : 0.985f;
         v.setScaleX(from);
         v.setScaleY(from);
-        v.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(lapDone ? 460 : 140)
-                .setInterpolator(new OvershootInterpolator(lapDone ? 3f : 1f)).start();
+        v.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(lapDone ? 900 : 260)
+                .setInterpolator(new FastOutSlowInInterpolator()).start();
     }
 
     /** Slow pulse of a glow's opacity. Keep the returned animator; cancel it in onStop. */
@@ -149,7 +149,7 @@ public final class Fx {
     public static ValueAnimator breathe(@NonNull View v, float low, float high) {
         if (!Motion.enabled()) return null;
         ObjectAnimator a = ObjectAnimator.ofFloat(v, View.ALPHA, low, high);
-        a.setDuration(3200);
+        a.setDuration(4200);                 // about one slow breath
         a.setRepeatMode(ValueAnimator.REVERSE);
         a.setRepeatCount(ValueAnimator.INFINITE);
         a.setInterpolator(new FastOutSlowInInterpolator());

@@ -65,11 +65,14 @@
                 android:paddingVertical="12dp"
                 android:stateListAnimator="@animator/k_button_press">
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_d_badge"
+                    android:backgroundTint="@color/d_tile_reminders_icon"
                     android:importantForAccessibility="no"
+                    android:padding="9dp"
                     android:src="@drawable/ic_d_tasbih"
-                    app:tint="@color/d_tile_reminders_icon" />
+                    app:tint="@color/d_on_badge" />
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -101,11 +104,14 @@
                 android:paddingVertical="12dp"
                 android:stateListAnimator="@animator/k_button_press">
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_d_badge"
+                    android:backgroundTint="@color/d_tile_history_icon"
                     android:importantForAccessibility="no"
+                    android:padding="9dp"
                     android:src="@drawable/ic_d_pencil"
-                    app:tint="@color/d_tile_history_icon" />
+                    app:tint="@color/d_on_badge" />
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -137,11 +143,14 @@
                 android:paddingVertical="12dp"
                 android:stateListAnimator="@animator/k_button_press">
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_d_badge"
+                    android:backgroundTint="@color/d_tile_groups_icon"
                     android:importantForAccessibility="no"
+                    android:padding="9dp"
                     android:src="@drawable/ic_d_groups"
-                    app:tint="@color/d_tile_groups_icon" />
+                    app:tint="@color/d_on_badge" />
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -173,11 +182,14 @@
                 android:paddingVertical="12dp"
                 android:stateListAnimator="@animator/k_button_press">
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_d_badge"
+                    android:backgroundTint="@color/d_tile_qibla_icon"
                     android:importantForAccessibility="no"
+                    android:padding="9dp"
                     android:src="@drawable/ic_d_qibla"
-                    app:tint="@color/d_tile_qibla_icon" />
+                    app:tint="@color/d_on_badge" />
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -209,11 +221,14 @@
                 android:paddingVertical="12dp"
                 android:stateListAnimator="@animator/k_button_press">
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_d_badge"
+                    android:backgroundTint="@color/d_tile_calendar_icon"
                     android:importantForAccessibility="no"
+                    android:padding="9dp"
                     android:src="@drawable/ic_d_prayer"
-                    app:tint="@color/d_tile_calendar_icon" />
+                    app:tint="@color/d_on_badge" />
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -245,11 +260,14 @@
                 android:paddingVertical="12dp"
                 android:stateListAnimator="@animator/k_button_press">
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_d_badge"
+                    android:backgroundTint="@color/d_tile_darood_icon"
                     android:importantForAccessibility="no"
+                    android:padding="9dp"
                     android:src="@drawable/ic_d_text"
-                    app:tint="@color/d_tile_darood_icon" />
+                    app:tint="@color/d_on_badge" />
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -281,11 +299,14 @@
                 android:paddingVertical="12dp"
                 android:stateListAnimator="@animator/k_button_press">
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_d_badge"
+                    android:backgroundTint="@color/d_tile_reminders_icon"
                     android:importantForAccessibility="no"
+                    android:padding="9dp"
                     android:src="@drawable/ic_d_globe"
-                    app:tint="@color/d_tile_reminders_icon" />
+                    app:tint="@color/d_on_badge" />
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"

@@ -65,7 +65,7 @@
         android:layout_marginStart="10dp"
         android:fontFeatureSettings="tnum"
         android:textAppearance="@style/TextAppearance.K.LabelSm"
-        android:textColor="@color/amber"
+        android:textColor="@color/d_accent"
         android:visibility="gone"
         tools:text="↑2"
         tools:visibility="visible" />

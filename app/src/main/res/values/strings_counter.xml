@@ -10,8 +10,4 @@
     <string name="home_counter_add_cd">Add %1$d</string>
     <string name="home_counter_none">Open Recite once so the counter knows which darood to save.</string>
     <string name="home_counter_failed">Couldn\'t save your counts yet. They\'ll be sent again.</string>
-    <string name="dua_mark_recited">Mark recited</string>
-    <string name="dua_recited">Recited</string>
-    <string name="dua_bookmark_cd">Bookmark this dua</string>
-    <string name="dua_unbookmark_cd">Remove bookmark</string>
 </resources>

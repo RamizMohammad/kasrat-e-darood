@@ -61,7 +61,7 @@
                     android:alpha="0.7"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_ph_quotes"
-                    app:tint="@color/amber" />
+                    app:tint="@color/d_accent" />
             </LinearLayout>
 
             <TextView

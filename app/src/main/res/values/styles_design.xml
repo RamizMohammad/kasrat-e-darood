@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Type of the redesign: Plus Jakarta Sans, heavy numbers, nothing smaller than 14sp. -->
+<!-- Type of the redesign: Poppins, extra-bold titles and numbers, bold headings, medium notes; nothing smaller than 14sp. -->
 <resources>
     <style name="TextAppearance.D" parent="TextAppearance.Material3.BodyLarge">
-        <item name="android:fontFamily">@font/jakarta</item>
-        <item name="fontFamily">@font/jakarta</item>
+        <item name="android:fontFamily">@font/poppins</item>
+        <item name="fontFamily">@font/poppins</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textColor">@color/d_text</item>
     </style>
@@ -12,40 +12,40 @@
         <item name="android:lineHeight">100sp</item>
         <item name="lineHeight">100sp</item>
         <item name="android:textFontWeight">800</item>
-        <item name="android:letterSpacing">-0.05</item>
+        <item name="android:letterSpacing">-0.04</item>
     </style>
     <style name="TextAppearance.D.Count">
-        <item name="android:textSize">68sp</item>
-        <item name="android:lineHeight">76sp</item>
-        <item name="lineHeight">76sp</item>
+        <item name="android:textSize">70sp</item>
+        <item name="android:lineHeight">78sp</item>
+        <item name="lineHeight">78sp</item>
         <item name="android:textFontWeight">800</item>
-        <item name="android:letterSpacing">-0.05</item>
+        <item name="android:letterSpacing">-0.04</item>
     </style>
     <style name="TextAppearance.D.Display">
         <item name="android:textSize">32sp</item>
         <item name="android:lineHeight">40sp</item>
         <item name="lineHeight">40sp</item>
         <item name="android:textFontWeight">800</item>
-        <item name="android:letterSpacing">-0.03</item>
+        <item name="android:letterSpacing">-0.02</item>
     </style>
     <style name="TextAppearance.D.Title">
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">25sp</item>
+        <item name="android:lineHeight">32sp</item>
+        <item name="lineHeight">32sp</item>
+        <item name="android:textFontWeight">800</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+    <style name="TextAppearance.D.Greeting">
+        <item name="android:textSize">23sp</item>
         <item name="android:lineHeight">30sp</item>
         <item name="lineHeight">30sp</item>
         <item name="android:textFontWeight">800</item>
         <item name="android:letterSpacing">-0.02</item>
     </style>
-    <style name="TextAppearance.D.Greeting">
-        <item name="android:textSize">21sp</item>
-        <item name="android:lineHeight">28sp</item>
-        <item name="lineHeight">28sp</item>
-        <item name="android:textFontWeight">800</item>
-        <item name="android:letterSpacing">-0.03</item>
-    </style>
     <style name="TextAppearance.D.Section">
-        <item name="android:textSize">18sp</item>
-        <item name="android:lineHeight">24sp</item>
-        <item name="lineHeight">24sp</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:lineHeight">26sp</item>
+        <item name="lineHeight">26sp</item>
         <item name="android:textFontWeight">700</item>
         <item name="android:letterSpacing">-0.01</item>
     </style>
@@ -95,7 +95,7 @@
         <item name="android:textSize">15sp</item>
         <item name="android:lineHeight">20sp</item>
         <item name="lineHeight">20sp</item>
-        <item name="android:textFontWeight">600</item>
+        <item name="android:textFontWeight">500</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="TextAppearance.D.Nav">
@@ -171,13 +171,19 @@
         <item name="cornerSize">14dp</item>
     </style>
 
+    <!-- NumberPicker reads its text from the theme. -->
+    <style name="ThemeOverlay.D.Wheel" parent="">
+        <item name="android:textColorPrimary">@color/d_text</item>
+        <item name="android:colorControlNormal">@color/d_accent</item>
+    </style>
+
     <!-- "‹ Back" -->
     <style name="D.Back" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:minWidth">84dp</item>
-        <item name="android:gravity">center_vertical</item>
+        <item name="android:gravity">left|center_vertical</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
         <item name="android:background">@drawable/bg_d_row</item>

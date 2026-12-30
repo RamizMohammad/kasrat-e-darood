@@ -143,7 +143,6 @@
         <item quantity="other">दिन लगातार</item>
     </plurals>
     <string name="avs_option_cd">%1$s %2$d</string>
-    <string name="avs_hair_color">बालों का रंग</string>
     <string name="tab_notifications">सूचनाएँ</string>
     <string name="week_label_fmt">हफ़्ता %1$d</string>
     <string name="sending">भेज रहे हैं…</string>
@@ -166,8 +165,6 @@
     <string name="avs_eyes">आँखें</string>
     <string name="avs_beard">दाढ़ी</string>
     <string name="avs_outfit">कपड़े</string>
-    <string name="avs_hair">बाल</string>
-    <string name="avs_hat">टोपी या दुपट्टा</string>
     <string name="avs_skin">रंगत</string>
     <string name="avs_shuffle">कोई भी चुनें</string>
     <string name="about_app">एक ही ऐप में तस्बीह, नमाज़ के वक़्त और क़िबला। रोज़ अपने दरूद गिनें और परिवार के साथ मिलकर पढ़ें।</string>

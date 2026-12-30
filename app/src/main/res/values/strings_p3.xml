@@ -107,7 +107,7 @@
     <string name="about_developer">Developer</string>
     <string name="about_website">Website</string>
     <string name="about_no_app">No app on this phone can open that.</string>
-    <string name="about_privacy">We keep your name, email, picture and the darood you count. We do not sell any of it. In Settings you can hide your name or delete your account.</string>
+    <string name="about_privacy">We keep your name, email, picture, date of birth, gender, your phone number if you wrote it, and the darood you count. We do not sell any of it. In Settings you can hide your name or delete your account.</string>
     <string name="about_credits">Prayer times by AlAdhan. Hijri dates from the Umm al-Qura calendar. Type set in the app\'s bundled fonts.</string>
     <plurals name="me_streak">
         <item quantity="one">%d day streak</item>

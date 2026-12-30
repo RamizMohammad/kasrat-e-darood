@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "About you" after signing up, and "My details" from Settings: ui/entry/DetailsActivity. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/d_ground"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
+        <TextView
+            android:id="@+id/btn_back"
+            style="@style/D.Back" />
+    </FrameLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/details_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="invisible" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/details_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/details_column"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:id="@+id/details_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="8dp"
+                android:text="@string/dt_title"
+                android:textAppearance="@style/TextAppearance.D.Display" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="8dp"
+                android:text="@string/dt_sub"
+                android:textAppearance="@style/TextAppearance.D.Body"
+                android:textColor="@color/d_text2" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="22dp"
+                android:labelFor="@id/details_name"
+                android:text="@string/hint_name"
+                android:textAppearance="@style/TextAppearance.D.Label" />
+            <EditText
+                android:id="@+id/details_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_d_field"
+                android:gravity="left|center_vertical"
+                android:hint="@string/dt_name_hint"
+                android:maxLines="1"
+                android:minHeight="58dp"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="12dp"
+                android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                android:textColorHint="@color/d_text2"
+                android:autofillHints="personName"
+                android:imeOptions="actionDone"
+                android:inputType="textPersonName|textCapWords"
+                android:maxLength="80" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="22dp"
+                android:text="@string/dt_born"
+                android:textAppearance="@style/TextAppearance.D.Label" />
+            <TextView
+                android:id="@+id/details_born"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_d_field"
+                android:clickable="true"
+                android:drawablePadding="12dp"
+                android:focusable="true"
+                android:foreground="@drawable/bg_d_row"
+                android:gravity="left|center_vertical"
+                android:minHeight="58dp"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="12dp"
+                android:text="@string/dt_born_choose"
+                android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                app:drawableStartCompat="@drawable/ic_d_calendar"
+                app:drawableTint="@color/d_accent" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/dt_born_sub"
+                android:textAppearance="@style/TextAppearance.D.Small"
+                android:textColor="@color/d_text2" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="22dp"
+                android:text="@string/dt_gender"
+                android:textAppearance="@style/TextAppearance.D.Label" />
+            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SegmentRow
+                android:id="@+id/details_gender"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="22dp"
+                android:labelFor="@id/details_phone"
+                android:text="@string/dt_phone"
+                android:textAppearance="@style/TextAppearance.D.Label" />
+            <EditText
+                android:id="@+id/details_phone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_d_field"
+                android:gravity="left|center_vertical"
+                android:hint="@string/dt_phone_hint"
+                android:maxLines="1"
+                android:minHeight="58dp"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="12dp"
+                android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                android:textColorHint="@color/d_text2"
+                android:autofillHints="phone"
+                android:imeOptions="actionDone"
+                android:inputType="phone"
+                android:maxLength="24" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/dt_phone_sub"
+                android:textAppearance="@style/TextAppearance.D.Small"
+                android:textColor="@color/d_text2" />
+
+            <LinearLayout
+                android:id="@+id/details_city_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="22dp"
+                    android:text="@string/dt_city"
+                    android:textAppearance="@style/TextAppearance.D.Label" />
+                <TextView
+                    android:id="@+id/details_city"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_d_field"
+                    android:clickable="true"
+                    android:drawablePadding="12dp"
+                    android:focusable="true"
+                    android:foreground="@drawable/bg_d_row"
+                    android:gravity="left|center_vertical"
+                    android:minHeight="58dp"
+                    android:paddingHorizontal="18dp"
+                    android:paddingVertical="12dp"
+                    android:text="@string/dt_city_choose"
+                    android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                    app:drawableStartCompat="@drawable/ic_d_pin"
+                    app:drawableTint="@color/d_accent" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Above the button, so it is seen from anywhere on the page. -->
+    <TextView
+        android:id="@+id/details_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:accessibilityLiveRegion="polite"
+        android:textAppearance="@style/TextAppearance.D.Label"
+        android:textColor="@color/d_error"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/details_save"
+        style="@style/Widget.D.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:text="@string/action_continue" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/details_later"
+        style="@style/Widget.D.Button.Link"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="8dp"
+        android:text="@string/dt_later"
+        android:visibility="gone" />
+</LinearLayout>

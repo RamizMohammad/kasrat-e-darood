@@ -15,6 +15,7 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.notifications.NotificationsActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 
@@ -51,7 +52,8 @@ public class NoorMessagingService extends FirebaseMessagingService {
         try {
             FirebaseMessaging fm = FirebaseMessaging.getInstance();
             fm.unsubscribeFromTopic(OLD_TOPIC);
-            follow(fm, ACTIVITY_TOPIC, prefs.notifyActivity());
+            // What others recite is only for members.
+            follow(fm, ACTIVITY_TOPIC, prefs.notifyActivity() && new TokenStore(ctx).isLoggedIn());
             follow(fm, SYSTEM_TOPIC, prefs.notifySystem());
         } catch (RuntimeException e) {
             android.util.Log.e("NoorMessaging", "topic sync failed", e);

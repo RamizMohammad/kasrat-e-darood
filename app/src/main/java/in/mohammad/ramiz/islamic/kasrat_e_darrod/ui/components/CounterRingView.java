@@ -61,7 +61,7 @@ public class CounterRingView extends View {
         arc.setStrokeCap(Paint.Cap.ROUND);
         honey = ContextCompat.getColor(context, R.color.tertiary_fixed_dim);
         done = ContextCompat.getColor(context, R.color.secondary);
-        dot.setColor(ContextCompat.getColor(context, R.color.amber));
+        dot.setColor(ContextCompat.getColor(context, R.color.d_accent));
         knobEdge.setColor(ContextCompat.getColor(context, R.color.surface_lowest));
         pip.setColor(ContextCompat.getColor(context, R.color.surface_lowest));
         dial.setColor(ContextCompat.getColor(context, R.color.surface_lowest));

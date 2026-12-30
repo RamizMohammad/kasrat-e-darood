@@ -34,21 +34,14 @@
     <string name="d_tap_to_count">गिनने के लिए यहाँ छुएँ</string>
     <string name="d_round_total">दौर %1$s, कुल %2$s</string>
     <string name="d_tasbih_cd">गिनने के लिए छुएँ। %2$s में से %1$s।</string>
-    <string name="d_one_round">एक दौर</string>
-    <string name="d_round_other">और</string>
     <string name="d_undo_one">एक घटाएँ</string>
     <string name="d_start_again">फिर से शुरू</string>
     <string name="d_start_again_title">0 से फिर शुरू करें?</string>
     <string name="d_start_again_body">आपने %1$s गिने हैं और सहेजे नहीं हैं। वे मिट जाएँगे।</string>
-    <string name="d_save_n">मेरे %1$s दुरूद सहेजें</string>
-    <string name="d_save_n_any">मेरी %1$s की गिनती सहेजें</string>
-    <string name="d_save_none">पहले गिनें, फिर सहेजें</string>
     <string name="d_change">बदलें</string>
     <string name="d_choose">चुनें</string>
-    <string name="d_read_full_cd">%1$s। पूरा पढ़ने के लिए छुएँ।</string>
     <string name="d_search">नाम से खोजें</string>
     <string name="d_recent">हाल में पढ़े</string>
-    <string name="d_more">और</string>
     <string name="d_favourites">पसंदीदा</string>
     <string name="d_now_cd">%1$s, अभी चुना हुआ</string>
     <string name="d_nothing">कुछ नहीं मिला</string>
@@ -84,4 +77,16 @@
         <item quantity="one">लगातार %1$s दिन</item>
         <item quantity="other">लगातार %1$s दिन</item>
     </plurals>
+
+    <!-- Tasbih screen -->
+    <string name="t_options">विकल्प</string>
+    <string name="t_reciting">आप पढ़ रहे हैं</string>
+    <string name="t_change_cd">आप %1$s पढ़ रहे हैं। बदलने के लिए छुएँ।</string>
+    <string name="t_of">%1$s में से</string>
+    <string name="t_round">एक दौर में कितने दाने</string>
+    <string name="t_round_now">अभी %1$s</string>
+    <string name="t_read">पूरा पढ़ें</string>
+    <string name="t_read_sub">अरबी और मतलब</string>
+    <string name="t_again_sub">गिनती 0 हो जाएगी</string>
+    <string name="t_other_number">कोई और संख्या</string>
 </resources>

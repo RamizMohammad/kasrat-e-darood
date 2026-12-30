@@ -1,5 +1,6 @@
 <en-US>
 • New, simpler look with bigger words and buttons
+• Use it without signing in
 • Choose larger text in Settings
 • Count without internet; we send it later
 • Every prayer has its own reminder
@@ -11,6 +12,7 @@
 </en-US>
 <hi-IN>
 • नया, आसान रूप, बड़े अक्षर और बड़े बटन
+• बिना साइन इन के इस्तेमाल करें
 • सेटिंग्स में अक्षर और बड़े करें
 • बिना इंटरनेट के गिनें, हम बाद में भेज देंगे
 • हर नमाज़ का अपना रिमाइंडर
@@ -22,6 +24,7 @@
 </hi-IN>
 <ur>
 • نیا، آسان انداز، بڑے الفاظ اور بڑے بٹن
+• بغیر سائن اِن کے استعمال کریں
 • سیٹنگز میں الفاظ اور بڑے کریں
 • بغیر انٹرنیٹ کے گنیں، ہم بعد میں بھیج دیں گے
 • ہر نماز کی اپنی یاد دہانی

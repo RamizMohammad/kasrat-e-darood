@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Avatar studio: big live preview · part chips (Skin, Hair, …) · a grid of choices ·
+  Avatar studio: big live preview · brother or sister · part chips (Cap, Skin, …) · a grid of choices ·
   "Use this avatar". Shuffle in the top bar for a random look.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -59,6 +59,13 @@
             android:layout_height="184dp"
             android:layout_gravity="center" />
     </FrameLayout>
+
+    <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.SegmentRow
+        android:id="@+id/kind"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="10dp" />
 
     <!-- Parts -->
     <HorizontalScrollView

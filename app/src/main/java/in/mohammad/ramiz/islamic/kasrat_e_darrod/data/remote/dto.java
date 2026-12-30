@@ -87,6 +87,14 @@ public final class dto {
         }
     }
 
+    /** PUT /users/me/details */
+    public static class DetailsRequest {
+        @SerializedName("display_name") public String displayName;
+        @SerializedName("birth_date") public String birthDate;
+        public String gender;
+        public String phone;
+    }
+
     public static class DeleteAccountConfirmRequest {
         public String code;
         public DeleteAccountConfirmRequest(String code) { this.code = code; }
@@ -125,6 +133,12 @@ public final class dto {
         @SerializedName("rules_version") public int rulesVersion;
         /** Only on your own profile (GET/PATCH /users/me). */
         public Preferences preferences;
+        /** "About you", also only on your own profile; null until told. */
+        public String phone;
+        @SerializedName("birth_date") public String birthDate;      // 1970-03-05
+        public String gender;                                       // male | female | unsaid
+        /** A new account that hasn't answered "About you" yet. False from servers before that page. */
+        @SerializedName("needs_details") public boolean needsDetails;
     }
 
     /** Your settings as the server stores them (B1). Every field has a default. */
@@ -194,8 +208,12 @@ public final class dto {
         @SerializedName("arabic_name") public String arabicName;
         @SerializedName("english_name") public String englishName;
         @SerializedName("urdu_name") public String urduName;
+        @SerializedName("hindi_name") public String hindiName;
         public String transliteration;
+        /** Its English name: what the filters go by. {@link #categoryHindi}, {@link #categoryUrdu}: to show. */
         public String category;
+        @SerializedName("category_hindi") public String categoryHindi;
+        @SerializedName("category_urdu") public String categoryUrdu;
         public String translation;
         public String reference;
         public String icon;
@@ -220,6 +238,7 @@ public final class dto {
         public String translation;
         @SerializedName("english_name") public String englishName;
         @SerializedName("urdu_name") public String urduName;
+        @SerializedName("hindi_name") public String hindiName;
         @SerializedName("category_id") public String categoryId;
         @SerializedName("default_increment") public int defaultIncrement = 1;
     }
@@ -346,6 +365,7 @@ public final class dto {
         @SerializedName("recitation_id") public String recitationId;
         @SerializedName("recitation_name") public String recitationName;
         @SerializedName("urdu_name") public String urduName;
+        @SerializedName("hindi_name") public String hindiName;
         public int count;
         @SerializedName("created_at") public String createdAt;
     }
@@ -395,6 +415,7 @@ public final class dto {
         @SerializedName("recitation_id") public String recitationId;
         public String name;
         @SerializedName("urdu_name") public String urduName;
+        @SerializedName("hindi_name") public String hindiName;
         public String category;
         public long count;
     }
@@ -564,6 +585,7 @@ public final class dto {
         @SerializedName("recitation_id") public String recitationId;
         @SerializedName("recitation_name") public String recitationName;
         @SerializedName("urdu_name") public String urduName;
+        @SerializedName("hindi_name") public String hindiName;
         public long target;
         public long total;
         @SerializedName("my_total") public long myTotal;

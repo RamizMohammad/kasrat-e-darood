@@ -64,7 +64,7 @@
                     app:autoSizeMaxTextSize="50sp"
                     app:autoSizeMinTextSize="26sp"
                     app:autoSizeTextType="uniform"
-                    android:gravity="center_vertical|start"
+                    android:gravity="center_vertical|left"
                     android:textAppearance="@style/TextAppearance.D.Display"
                     android:textColor="@color/d_on_teal"
                     tools:text="1 h 24 min" />

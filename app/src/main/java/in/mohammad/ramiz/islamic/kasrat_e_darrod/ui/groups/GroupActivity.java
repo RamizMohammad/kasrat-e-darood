@@ -18,6 +18,7 @@ import android.text.Spanned;
 import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 import android.text.style.TypefaceSpan;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -162,7 +163,7 @@ public class GroupActivity extends BaseActivity {
             }
         });
         activityRefresh = findViewById(R.id.group_activity_refresh);
-        activityRefresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.amber));
+        activityRefresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.d_accent));
         activityRefresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(this, R.color.surface_lowest));
         activityRefresh.setOnRefreshListener(() -> loadActivity(true));
         Skeleton.shimmer(findViewById(R.id.group_skeleton));
@@ -462,8 +463,7 @@ public class GroupActivity extends BaseActivity {
                         : i == 0 ? R.drawable.bg_k_row_top
                         : i == n - 1 ? R.drawable.bg_k_row_bottom : R.drawable.bg_k_row_mid);
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) row.getLayoutParams();
-                lp.setMarginStart(0);
-                lp.setMarginEnd(0);
+                lp.leftMargin = lp.rightMargin = 0;
                 col.addView(row);
             }
         }
@@ -472,6 +472,7 @@ public class GroupActivity extends BaseActivity {
     @NonNull
     private TextView eyebrow(@StringRes int label) {
         TextView t = new TextView(this, null, 0, R.style.K_SectionEyebrow);
+        t.setGravity(Gravity.LEFT);
         t.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         if (label != 0) t.setText(label);
@@ -634,8 +635,7 @@ public class GroupActivity extends BaseActivity {
             View v = LayoutInflater.from(parent.getContext()).inflate(layout, parent, false);
             if (type == T_STATE) {
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-                lp.setMarginStart(0);
-                lp.setMarginEnd(0);
+                lp.leftMargin = lp.rightMargin = 0;
             }
             return new RecyclerView.ViewHolder(v) { };
         }

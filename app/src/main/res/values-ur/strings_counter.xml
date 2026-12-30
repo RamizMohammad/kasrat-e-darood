@@ -10,8 +10,4 @@
     <string name="home_counter_add_cd">%1$d شامل کریں</string>
     <string name="home_counter_none">ایک بار Recite کھولیں تاکہ کاؤنٹر جان لے کون سا درود محفوظ کرنا ہے۔</string>
     <string name="home_counter_failed">آپ کی گنتی ابھی محفوظ نہیں ہوئی۔ دوبارہ بھیجی جائے گی۔</string>
-    <string name="dua_mark_recited">پڑھ لی</string>
-    <string name="dua_recited">پڑھی گئی</string>
-    <string name="dua_bookmark_cd">یہ دعا بک مارک کریں</string>
-    <string name="dua_unbookmark_cd">بک مارک ہٹائیں</string>
 </resources>

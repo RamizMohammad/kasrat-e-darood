@@ -15,12 +15,15 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 
 /**
  * A large arrow on a ring of beads. The mark at the top is where the phone points; the arrow
- * points to the Qibla, so the two meet when you face it (the ring then turns gold).
+ * points to the Kaaba on the ring, so the two meet when you face it (the ring then turns gold).
  */
 public final class QiblaArrowView extends View {
     private static final int BEADS = 36;
+    /** Where the Kaaba sits, and the size of its disc, as parts of the radius. */
+    private static final float AT = 0.81f, DISC = 0.18f;
+    private static final int CLOTH_LEFT = 0xFF111111, CLOTH_RIGHT = 0xFF2B2B2B, ROOF = 0xFF4A4A4A;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path arrow = new Path(), mark = new Path();
+    private final Path arrow = new Path(), mark = new Path(), side = new Path();
     private final int panel, bead, white, gold;
     private float angle;
     private boolean facing;
@@ -55,10 +58,10 @@ public final class QiblaArrowView extends View {
     protected void onSizeChanged(int w, int h, int ow, int oh) {
         float r = Math.min(w, h) / 2f, cx = w / 2f, cy = h / 2f;
         arrow.rewind();
-        arrow.moveTo(cx, cy - r * 0.67f);
-        arrow.lineTo(cx + r * 0.25f, cy + r * 0.23f);
-        arrow.lineTo(cx, cy + r * 0.08f);
-        arrow.lineTo(cx - r * 0.25f, cy + r * 0.23f);
+        arrow.moveTo(cx, cy - r * 0.57f);
+        arrow.lineTo(cx + r * 0.23f, cy + r * 0.25f);
+        arrow.lineTo(cx, cy + r * 0.11f);
+        arrow.lineTo(cx - r * 0.23f, cy + r * 0.25f);
         arrow.close();
         mark.rewind();
         mark.moveTo(cx - r * 0.07f, cy - r * 0.99f);
@@ -79,12 +82,50 @@ public final class QiblaArrowView extends View {
             c.drawCircle(cx + (float) Math.sin(a) * r * 0.87f, cy - (float) Math.cos(a) * r * 0.87f,
                     r * (big ? 0.042f : 0.024f), fill);
         }
-        fill.setColor(facing ? gold : white);
-        c.drawPath(mark, fill);
+        if (!facing) {                                          // else the Kaaba stands there
+            fill.setColor(white);
+            c.drawPath(mark, fill);
+        }
         c.save();
         c.rotate(angle, cx, cy);
         fill.setColor(gold);
         c.drawPath(arrow, fill);
         c.restore();
+        double a = Math.toRadians(angle);
+        kaaba(c, cx + (float) Math.sin(a) * r * AT, cy - (float) Math.cos(a) * r * AT, r * DISC);
+    }
+
+    /** On a light disc at (x, y); always upright, wherever it is on the ring. */
+    private void kaaba(@NonNull Canvas c, float x, float y, float disc) {
+        fill.setColor(facing ? gold : white);
+        c.drawCircle(x, y, disc, fill);
+        float w = disc * 0.56f, slope = disc * 0.26f, h = disc * 0.72f, top = y - disc * 0.40f;
+        // The roof, then the two walls; each wall from its top edge down.
+        side.rewind();
+        side.moveTo(x, top - slope);
+        side.lineTo(x + w, top);
+        side.lineTo(x, top + slope);
+        side.lineTo(x - w, top);
+        side.close();
+        fill.setColor(ROOF);
+        c.drawPath(side, fill);
+        wall(c, x, top, -w, slope, 0f, h, CLOTH_LEFT);
+        wall(c, x, top, w, slope, 0f, h, CLOTH_RIGHT);
+        // The gold band around it.
+        int band = facing ? white : gold;
+        wall(c, x, top, -w, slope, h * 0.20f, h * 0.38f, band);
+        wall(c, x, top, w, slope, h * 0.20f, h * 0.38f, band);
+    }
+
+    /** From the middle edge out by {@code w}, between two heights below the roof. */
+    private void wall(@NonNull Canvas c, float x, float top, float w, float slope, float from, float to, int colour) {
+        side.rewind();
+        side.moveTo(x, top + slope + from);
+        side.lineTo(x + w, top + from);
+        side.lineTo(x + w, top + to);
+        side.lineTo(x, top + slope + to);
+        side.close();
+        fill.setColor(colour);
+        c.drawPath(side, fill);
     }
 }

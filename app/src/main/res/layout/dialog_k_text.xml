@@ -18,6 +18,7 @@
             android:id="@+id/text_input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="left|center_vertical"
             android:imeOptions="actionDone"
             android:inputType="textCapSentences"
             android:textDirection="firstStrong" />

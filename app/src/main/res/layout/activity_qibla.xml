@@ -59,6 +59,30 @@
         android:layout_height="0dp"
         android:layout_margin="20dp"
         android:layout_weight="1" />
+
+    <!-- Instead of the arrow while the compass is not sure of itself. -->
+    <LinearLayout
+        android:id="@+id/qibla_calibrate"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.FigureEightView
+            android:id="@+id/qibla_eight"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_margin="20dp"
+            android:layout_weight="1" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/qibla_skip"
+            style="@style/Widget.D.Button.Panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginBottom="12dp"
+            android:text="@string/q_cal_skip" />
+    </LinearLayout>
     <LinearLayout
         android:id="@+id/qibla_tip_box"
         android:layout_width="match_parent"
@@ -66,23 +90,39 @@
         android:layout_marginHorizontal="12dp"
         android:layout_marginBottom="12dp"
         android:background="@drawable/bg_d_panel_20"
+        android:clickable="true"
+        android:focusable="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="18dp">
         <ImageView
+            android:id="@+id/qibla_tip_icon"
             android:layout_width="30dp"
             android:layout_height="30dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_d_phone"
             app:tint="@color/d_gold" />
-        <TextView
-            android:id="@+id/qibla_tip"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
-            android:text="@string/q_hold"
-            android:textAppearance="@style/TextAppearance.D.BodyStrong"
-            android:textColor="@color/d_on_teal" />
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/qibla_tip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/q_hold"
+                android:textAppearance="@style/TextAppearance.D.BodyStrong"
+                android:textColor="@color/d_on_teal" />
+            <TextView
+                android:id="@+id/qibla_fix"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/q_fix"
+                android:textAppearance="@style/TextAppearance.D.Label"
+                android:textColor="@color/d_gold" />
+        </LinearLayout>
     </LinearLayout>
     <com.google.android.material.button.MaterialButton
         android:id="@+id/qibla_city"

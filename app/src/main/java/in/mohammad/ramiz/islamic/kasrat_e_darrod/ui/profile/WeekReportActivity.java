@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.RecitationStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
@@ -279,8 +280,8 @@ public class WeekReportActivity extends BaseActivity {
 
     @NonNull
     private String name(@NonNull dto.MySubmissionDto s) {
-        if ("ur".equals(lang) && !TextUtils.isEmpty(s.urduName)) return s.urduName;
-        return s.recitationName != null ? s.recitationName : getString(R.string.subs_recitation);
+        String name = RecitationStore.inLanguage(lang, s.recitationName, s.hindiName, s.urduName);
+        return name != null ? name : getString(R.string.subs_recitation);
     }
 
     @NonNull
@@ -308,6 +309,7 @@ public class WeekReportActivity extends BaseActivity {
                 r.recitationId = m.recitationId;
                 r.name = m.recitationName != null ? m.recitationName : name(m);
                 r.urduName = m.urduName;
+                r.hindiName = m.hindiName;
                 by.put(key, r);
             }
             r.count += m.count;
@@ -320,7 +322,7 @@ public class WeekReportActivity extends BaseActivity {
         s.byRecitation.sort((a, b) -> Long.compare(b.count, a.count));
         if (!s.byRecitation.isEmpty()) {
             dto.RecitationStat top = s.byRecitation.get(0);
-            s.most = "ur".equals(lang) && !TextUtils.isEmpty(top.urduName) ? top.urduName : top.name;
+            s.most = RecitationStore.inLanguage(lang, top.name, top.hindiName, top.urduName);
         }
         return s;
     }
@@ -502,7 +504,7 @@ public class WeekReportActivity extends BaseActivity {
         TextView rank = row.findViewById(R.id.rc_rank);
         Integer place = b.me != null && b.me.total > 0 ? b.me.rank : null;
         rank.setText(place == null ? "—" : "#" + Numbers.format(place));
-        rank.setTextColor(ContextCompat.getColor(this, place != null && place == 1 ? R.color.amber : R.color.text_primary));
+        rank.setTextColor(ContextCompat.getColor(this, place != null && place == 1 ? R.color.d_accent : R.color.text_primary));
         circleRows.put(g.id, row);
         list.addView(row);
         refreshIfCurrent();

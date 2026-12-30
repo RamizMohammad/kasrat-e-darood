@@ -41,10 +41,14 @@ times and alarms itself (`data/PrefsSync`, `data/PrayerTimes`, `reminders/`).
 
 ## Categories & Recitations
 | GET | `/categories` | — | `[Category]` |
-| GET | `/recitations?group_id=&q=&category=` | — | `[Recitation]` |
+| GET | `/recitations?group_id=&q=&category=` | — (the plain list also without signing in) | `[Recitation]` |
 | GET | `/recitations/{id}` | — | `Recitation` |
 | POST | `/recitations` | admin: full body | `Recitation` |
 | PATCH | `/recitations/{id}` | admin | `Recitation` |
+
+`Recitation` has its name as `english_name`, `hindi_name`, `urdu_name` (the last two can be null: show the English
+one), and in the list its group as `category` (English; what the app filters by), `category_hindi`, `category_urdu`.
+`hindi_name` is also next to every `urdu_name` in khatms, own submissions and statistics.
 
 ## Submissions  (core)
 | POST | `/submissions` | `{ group_id, recitation_id, count, note?, client_uuid }` | `{ submission, totals }` |
@@ -113,6 +117,10 @@ DashboardResponse {
 - `POST /reports` {kind: group|khatm|user, target_id, reason: rude|misleading|spam|other, note?}, also hides it.
   `POST /hides` {kind, target_id}, `GET /hides?kind=user` → {ids}, `DELETE /hides?kind=group`.
   Reports alone never hide a person from others; a super admin decides.
+- `PUT /users/me/details` {display_name, birth_date: YYYY-MM-DD, gender: male|female|unsaid, phone?}: "About you". 422 with code
+  `too_young` (under 13) or `bad_birth_date`. These three are only on your own profile (`/users/me`, `/auth/me`, sign-in), with
+  `needs_details`: true for a new account that has not answered.
+- `POST /users/me/too-young`: under 13 and confirmed; deletes the account at once. Only while `needs_details` is true (else 403).
 - `POST /users/me/rules` {version}: agreed to the rules. `rules_version` on the profile (0 = not yet).
   Raise `Rules.VERSION` in the app when `/rules` changes, and everyone is asked again.
 - Pages outside the API: `/rules`, `/privacy`, `/delete-account` (`?lang=en|hi|ur`; privacy is English only).

@@ -19,6 +19,14 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingBottom="16dp">
+            <include
+                android:id="@+id/me_sign_in"
+                layout="@layout/view_sign_in_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
             <LinearLayout
                 android:id="@+id/me_hero"
                 android:layout_width="match_parent"
@@ -86,7 +94,8 @@
                         android:layout_height="wrap_content"
                         android:fontFeatureSettings="tnum"
                         android:text="–"
-                        android:textAppearance="@style/TextAppearance.D.Count" />
+                        android:textAppearance="@style/TextAppearance.D.Count"
+                        android:textColor="@color/d_streak" />
                     <TextView
                         android:id="@+id/me_streak_label"
                         android:layout_width="0dp"
@@ -158,7 +167,8 @@
                         android:layout_height="wrap_content"
                         android:fontFeatureSettings="tnum"
                         android:text="–"
-                        android:textAppearance="@style/TextAppearance.D.Title" />
+                        android:textAppearance="@style/TextAppearance.D.Title"
+                        android:textColor="@color/d_accent" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -178,7 +188,8 @@
                         android:layout_height="wrap_content"
                         android:fontFeatureSettings="tnum"
                         android:text="–"
-                        android:textAppearance="@style/TextAppearance.D.Title" />
+                        android:textAppearance="@style/TextAppearance.D.Title"
+                        android:textColor="@color/d_accent" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -187,6 +198,7 @@
                         android:textColor="@color/d_text2" />
                 </LinearLayout>
                 <LinearLayout
+                    android:id="@+id/me_circles_box"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="8dp"
@@ -198,7 +210,8 @@
                         android:layout_height="wrap_content"
                         android:fontFeatureSettings="tnum"
                         android:text="–"
-                        android:textAppearance="@style/TextAppearance.D.Title" />
+                        android:textAppearance="@style/TextAppearance.D.Title"
+                        android:textColor="@color/d_accent" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

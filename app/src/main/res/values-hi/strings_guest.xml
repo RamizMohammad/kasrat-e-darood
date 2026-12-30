@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Using the app without signing in, choosing on the Tasbih tab, and the questions before something is lost. -->
+<resources>
+    <string name="si_title">इसके लिए साइन इन करें</string>
+    <string name="si_later">अभी नहीं</string>
+    <string name="si_without">बिना साइन इन के इस्तेमाल करें</string>
+    <string name="si_groups_title">अपने परिवार के साथ पढ़ें</string>
+    <string name="si_groups">अकाउंट से आप ग्रुप बना सकते हैं, कोड से जुड़ सकते हैं और मिलकर ख़त्म पूरा कर सकते हैं।</string>
+    <string name="si_me_title">अपनी गिनती महफ़ूज़ रखें</string>
+    <string name="si_me">अभी ये सिर्फ़ इस फ़ोन में हैं। साइन इन करें, तो नए फ़ोन पर भी आपके पास रहेंगी।</string>
+    <string name="si_news">आपके ग्रुप के संदेश यहाँ आते हैं। इनके लिए अकाउंट चाहिए।</string>
+    <string name="si_invite">किसी ने आपको साथ पढ़ने के लिए बुलाया है। शामिल होने के लिए साइन इन करें।</string>
+    <string name="si_saved_here">यह इस फ़ोन में सहेज लिया गया है।</string>
+    <string name="w_have">मेरा अकाउंट पहले से है</string>
+    <string name="gc_title">पहले की गिनती जोड़ें?</string>
+    <string name="gc_body">साइन इन से पहले इस फ़ोन पर %1$s गिने गए थे। अगर ये आपके हैं, तो हम इन्हें आपके अकाउंट में जोड़ देंगे।</string>
+    <string name="gc_add">हाँ, जोड़ें</string>
+    <string name="gc_leave">नहीं, ये मेरे नहीं हैं</string>
+    <string name="gc_added">%1$s आपके अकाउंट में जुड़ गए</string>
+    <string name="lv_title">बिना सहेजे छोड़ दें?</string>
+    <string name="lv_body">जो आपने यहाँ भरा है वह मिट जाएगा।</string>
+    <string name="lv_stay">यहीं रहें</string>
+    <string name="lv_leave">छोड़ दें</string>
+    <string name="ac_sure">%1$s जोड़ें?</string>
+    <string name="ac_sure_body">यह बहुत ज़्यादा है। एक बार संख्या देख लें।</string>
+    <string name="ac_yes">हाँ, सही है</string>
+    <string name="ac_change">बदलें</string>
+    <string name="so_waiting">%1$s अभी भेजे नहीं गए। ये इस फ़ोन में रहेंगे और फिर साइन इन करने पर आपके अकाउंट में चले जाएँगे।</string>
+    <string name="x_title">ऐप बंद करें?</string>
+    <string name="x_body">आपकी सारी गिनती महफ़ूज़ है।</string>
+    <string name="x_unsaved">आपने %1$s गिने हैं और अभी सहेजे नहीं हैं। वापस आने पर ये यहीं मिलेंगे।</string>
+    <string name="x_stay">रुकें</string>
+    <string name="x_close">बंद करें</string>
+    <string name="na_title">क्या हम याद दिलाएँ?</string>
+    <string name="na_body">सिर्फ़ वही रिमाइंडर जो आप चुनें, जैसे दिन में एक बार या नमाज़ के बाद। आगे Android आपसे पूछेगा।</string>
+    <string name="na_yes">हाँ, याद दिलाएँ</string>
+    <string name="f_darood">दुरूद</string>
+    <string name="f_all_darood">सारे दुरूद</string>
+    <string name="t_pick_title">आप क्या पढ़ेंगे?</string>
+    <string name="t_pick_sub">शुरू करने के लिए किसी एक को छुएँ।</string>
+    <string name="t_remind">आप %1$s पढ़ने जा रहे हैं</string>
+    <string name="t_remind_sub">वही जो पिछली बार पढ़ा था।</string>
+    <string name="t_remind_count">आपने %1$s गिने थे और सहेजे नहीं थे। वे अब भी यहीं हैं।</string>
+    <string name="t_begin">शुरू करें</string>
+    <string name="t_go_on">गिनती जारी रखें</string>
+    <string name="t_choose_other">कोई और चुनें</string>
+    <string name="t_unsaved">आपने %1$s गिने हैं</string>
+    <string name="t_unsaved_change">दूसरा चुनने से पहले इन्हें सहेजें?</string>
+    <string name="t_unsaved_leave">जाने से पहले इन्हें सहेजें?</string>
+    <string name="t_save_first">सहेजें, फिर चुनें</string>
+    <string name="t_save_now">सहेजें</string>
+    <string name="t_keep">अभी नहीं, गिनती रहने दें</string>
+    <string name="t_saved">%1$s सहेजे गए</string>
+    <string name="t_round_done">माशाअल्लाह, एक दौर पूरा हुआ</string>
+</resources>
