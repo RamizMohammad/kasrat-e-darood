@@ -12,8 +12,9 @@ from app.repositories.user_repo import user_repository
 from app.schemas.auth import OkResponse
 from app.schemas.preferences import Preferences
 from app.services.device_service import device_service
+from app.services.user_service import user_service
 from app.schemas.user import (
-    DeviceIn, PublicUserOut, RoleUpdate, RulesAgreed, UserListResponse, UserOut, UserUpdate,
+    DeviceIn, MeOut, MyDetails, PublicUserOut, RoleUpdate, RulesAgreed, UserListResponse, UserOut, UserUpdate,
 )
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -64,15 +65,15 @@ async def set_user_role(
     return UserOut.model_validate(target)
 
 
-@router.get("/me", response_model=UserOut)
-async def get_me(user: User = Depends(get_current_user)) -> UserOut:
-    return UserOut.model_validate(user)
+@router.get("/me", response_model=MeOut)
+async def get_me(user: User = Depends(get_current_user)) -> MeOut:
+    return MeOut.model_validate(user)
 
 
-@router.patch("/me", response_model=UserOut)
+@router.patch("/me", response_model=MeOut)
 async def update_me(
     body: UserUpdate, user: User = Depends(get_current_user)
-) -> UserOut:
+) -> MeOut:
     changes = body.model_dump(exclude_unset=True, exclude={"preferences"})
     groups_before = Preferences.from_stored(user.preferences).notify.groups
     if body.preferences is not None:
@@ -87,7 +88,21 @@ async def update_me(
     if Preferences.from_stored(user.preferences).notify.groups != groups_before:
         # Group pushes are topics: follow or drop every group topic.
         await device_service.sync_user(user)
-    return UserOut.model_validate(user)
+    return MeOut.model_validate(user)
+
+
+@router.put("/me/details", response_model=MeOut)
+async def save_my_details(body: MyDetails, user: User = Depends(get_current_user)) -> MeOut:
+    """"About you": after signing up, and again from Settings to correct it.
+    422 with code too_young (under 13) or bad_birth_date."""
+    return MeOut.model_validate(await user_service.save_details(user, body))
+
+
+@router.post("/me/too-young", response_model=OkResponse)
+async def i_am_too_young(user: User = Depends(get_current_user)) -> OkResponse:
+    """They confirmed being under 13: the new account is deleted at once."""
+    await user_service.too_young(user)
+    return OkResponse()
 
 
 @router.post("/me/rules", response_model=OkResponse)

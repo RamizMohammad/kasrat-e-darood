@@ -1,10 +1,10 @@
 """Users."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from enum import Enum
 
-from sqlalchemy import DateTime, Index, Integer, String, text as sql_text
+from sqlalchemy import Boolean, Date, DateTime, Index, Integer, String, text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import AuditMixin, Base, counter, enum_col, json_dict
@@ -25,6 +25,14 @@ class User(AuditMixin, Base):
     display_name: Mapped[str] = mapped_column(String(120), nullable=False)
     email: Mapped[str | None] = mapped_column(String(254))
     phone: Mapped[str | None] = mapped_column(String(32))
+    # "About you", asked once after signing up. Only the person sees these:
+    # they are in MeOut and nowhere else, not even for a super admin.
+    birth_date: Mapped[date | None] = mapped_column(Date)
+    gender: Mapped[str | None] = mapped_column(String(10))       # male | female | unsaid
+    # True until a new account has answered. Accounts from before migration
+    # 0009 are False: they are not stopped at the door, but can fill it in.
+    needs_details: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default="false", nullable=False)
     photo_url: Mapped[str | None] = mapped_column(String(500))
     # Illustrated avatar from the avatar studio ("av1:k2.h3…") or a preset
     # ("aura_01"…"aura_12"). Replaces photo uploads from v3 on.
