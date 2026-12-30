@@ -135,6 +135,22 @@ class EmailService:
         self._apply_deliverability_headers(msg)
         self._send(msg, to_email)
 
+    def send_ad_notice(self, *, to_email: str, report) -> None:
+        """Tell support that someone didn't want to see an ad."""
+        if not self.enabled:
+            return                                       # the log has it
+        msg = EmailMessage()
+        msg["Subject"] = f"Ad hidden: {(report.advertiser or report.headline or 'unknown')[:80]}"
+        msg["From"] = self._from_header()
+        msg["To"] = to_email
+        msg.set_content(
+            f"Someone hid an ad in Kasrat-e-Darood ({report.place}).\n\nCompany: {report.advertiser or '-'}\n"
+            f"Title: {report.headline or '-'}\nText: {report.body or '-'}\nAdMob response id: {report.ad_id or '-'}\n\n"
+            "If it breaks our rules: AdMob > Blocking controls > Ad review center, find it and block it.\n"
+            "A word that should never appear again: ADS_BLOCKED_WORDS in .env.\n")
+        self._apply_deliverability_headers(msg)
+        self._send(msg, to_email)
+
     def send_account_deletion_otp(
         self, *, to_email: str, code: str, minutes: int, lang: str = "en"
     ) -> None:
