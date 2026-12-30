@@ -6,6 +6,7 @@ validated by Pydantic at startup so the process fails fast on misconfiguration.
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -57,6 +58,11 @@ class Settings(BaseSettings):
     # verification is bypassed in development (a stub identity is used).
     FIREBASE_CREDENTIALS_FILE: str = Field(default="")
     FIREBASE_PROJECT_ID: str = Field(default="")
+
+    # --- Google Play Integrity (app/security/play_integrity.py) ---------------
+    # off | watch (only log) | enforce (refuse sign-ins that aren't from the real app).
+    # Enforce only when nearly everyone has an app version that sends the token.
+    PLAY_INTEGRITY_MODE: Literal["off", "watch", "enforce"] = "watch"
 
     # --- Google Sign-In ------------------------------------------------------
     # The OAuth *web* client ID (audience of the Google ID token the Android
@@ -140,6 +146,15 @@ class Settings(BaseSettings):
     # Counts recited in time still go in this many days after the last day, for
     # phones that had no internet.
     KHATM_LATE_SYNC_DAYS: int = 2
+
+    # --- Ads (app/services/ads_service.py; the app's own rules are in its ads/ folder) ---
+    # The switch for everyone. Phones ask again when the app is opened, at most every 6 hours.
+    ADS_ENABLED: bool = False
+    ADS_PLACES: str = "home,groups,history"
+    ADS_PER_DAY: int = Field(default=8, ge=1, le=50)
+    ADS_WAIT_DAYS: int = Field(default=3, ge=0, le=365)
+    # More words no ad may have, comma-separated: "word" or "beginning*", any language.
+    ADS_BLOCKED_WORDS: str = ""
 
     # --- Reports ---------------------------------------------------------------
     REPORTS_PER_DAY: int = 10

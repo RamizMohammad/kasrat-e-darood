@@ -101,6 +101,10 @@ _PRIVACY = [
                      "What you do in the app: the darood you count and when, your groups, khatms, picture and settings, "
                      "and what you send us in a report.\n"
                      "A code from Google that lets us send notifications to your phone.\n"
+                     "How the app is doing: when it stops working, how fast it is, which pages are opened, that something was done "
+                     "(for example that a count was saved, not which darood or how many), and the kind of phone, its Android version, "
+                     "the language and the country or city Google works out from the internet address. This goes to Google Firebase "
+                     "without your name, your email or your account.\n"
                      "When you use the app, our server notes your internet address and which page was asked for, to keep "
                      "the service safe and find faults."),
     ("Why we ask about you", "Your date of birth: to check that you are 13 or older. Your gender: to start your picture with a cap or a scarf. "
@@ -113,18 +117,29 @@ _PRIVACY = [
                        "everyone's board. To show \"A member\" there instead, turn off \"Show my name to everyone\" in Settings.\n"
                        "Everyone who has the link of a shared khatm can see the names and counts in it, also without the app. "
                        "This is also true for a name you write on a khatm's web page. The person who started the khatm can remove it."),
-    ("Who helps us", "Google: signing in with Google, notifications (Firebase Cloud Messaging) and sending our emails (Gmail). "
-                     "AlAdhan: prayer times. We do not sell your data, there are no adverts, and nobody follows what you do "
-                     "in the app to show you adverts."),
+    ("Who helps us", "Google: signing in with Google, notifications (Firebase Cloud Messaging), sending our emails (Gmail), "
+                     "reports about crashes, use and speed (Firebase Crashlytics, Google Analytics, Firebase Performance), and Google Play, "
+                     "which confirms when you sign in that the app is the real one. "
+                     "AlAdhan: prayer times. We do not sell your data.{adverts}"),
     ("How long", "As long as you have an account. When you delete it, your name and everything that points to you is removed at "
                  "once, and from our backups after 14 days. See /delete-account on this site."),
     ("How it is kept safe", "Everything between the app and our server is encrypted. On your phone, your session is kept in encrypted form."),
     ("Your choices", "In the app you can see your data, change your name, picture and details, stop notifications and delete your account. "
+                     "To stop the reports about crashes, use and speed, turn off \"Help make the app better\" in Settings, More settings. "
                      "To get a copy of your data or correct something else, write to us."),
     ("Children", "The app is not made for children under 13. If the date of birth of a new account shows a younger child, we do not keep that date, "
                  "and the account is deleted at once when they confirm it. If a child gave us data in another way, write to us and we delete it."),
     ("Changes", "When this page changes, the date at the top changes too. We tell you in the app about big changes."),
 ]
+
+
+# On the page only while there are any (ADS_ENABLED).
+_ADVERTS = ("Adverts", "There may be a few adverts from Google AdMob, at the end of some pages. They are not chosen by who you are or what "
+                "you do in this app or in others, and the app does not read your phone's advertising ID. To show one, Google gets your "
+                "internet address, the kind of phone, its language and which adverts were shown or touched. Where the law asks for it, you are asked first.\n"
+                "We do not accept adverts for dating, betting, trading or anything indecent. If you touch \"Don't show this ad\", we get "
+                "the words of that advert. Accounts of people under 18 see none.")
+_NO_ADVERTS = " There are no adverts, and nobody follows what you do in the app to show you adverts elsewhere."
 
 
 def _words(text: str) -> str:
@@ -150,7 +165,15 @@ def delete_page(lang: str) -> str:
     return _shell(lang, "/delete-account", title, name, f'<h1>{title}</h1><div class="dim">{name}</div>', _parts(parts))
 
 
+def _privacy() -> list[tuple[str, str]]:
+    ads = settings.ADS_ENABLED
+    parts = [(h, p.replace("{adverts}", "" if ads else _NO_ADVERTS)) for h, p in _PRIVACY]
+    if ads:
+        parts.insert([h for h, _ in parts].index("Who helps us") + 1, _ADVERTS)
+    return parts
+
+
 def privacy_page() -> str:
     top = f'<h1>Privacy policy</h1><div class="dim">Last changed: {UPDATED["en"]}</div>'
     return _shell("en", "/privacy", "Privacy policy", "What Kasrat-e-Darood keeps about you, and why.", top,
-                  _parts(_PRIVACY), langs=False)
+                  _parts(_privacy()), langs=False)

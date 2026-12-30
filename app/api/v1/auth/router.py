@@ -21,27 +21,30 @@ from app.schemas.auth import (
     TokenPair,
 )
 from app.schemas.user import MeOut
+from app.security.play_integrity import genuine_app
 from app.services.auth_service import auth_service
 from app.services.email_service import email_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+# Everything that starts a session. Refreshing one doesn't need it.
+_FROM_THE_APP = [Depends(genuine_app)]
 
 
 @router.post("/register", response_model=LoginResponse,
-             status_code=status.HTTP_201_CREATED)
+             status_code=status.HTTP_201_CREATED, dependencies=_FROM_THE_APP)
 async def register(body: RegisterRequest) -> LoginResponse:
     """Create an email/password account and return an authenticated session."""
     return await auth_service.register(
         body.email, body.password, body.display_name, body.lang)
 
 
-@router.post("/login", response_model=LoginResponse)
+@router.post("/login", response_model=LoginResponse, dependencies=_FROM_THE_APP)
 async def login(body: EmailLoginRequest) -> LoginResponse:
     """Authenticate with email/password, returning access/refresh tokens."""
     return await auth_service.login_with_password(body.email, body.password)
 
 
-@router.post("/google", response_model=LoginResponse)
+@router.post("/google", response_model=LoginResponse, dependencies=_FROM_THE_APP)
 async def login_with_google(body: GoogleLoginRequest) -> LoginResponse:
     """Exchange a Google ID token for application access/refresh tokens."""
     return await auth_service.login_with_google(body.id_token)
@@ -102,7 +105,7 @@ async def confirm_account_deletion(
     return OkResponse()
 
 
-@router.post("/firebase", response_model=LoginResponse)
+@router.post("/firebase", response_model=LoginResponse, dependencies=_FROM_THE_APP)
 async def login_with_firebase(body: FirebaseLoginRequest) -> LoginResponse:
     """Exchange a Firebase ID token for application access/refresh tokens."""
     return await auth_service.login_with_firebase(body.id_token)

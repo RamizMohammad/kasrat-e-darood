@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
+from app.api.v1.ads.router import router as ads_router
 from app.api.v1.auth.router import router as auth_router
 from app.api.v1.beta.router import router as beta_router
 from app.api.v1.dashboard.router import router as dashboard_router
@@ -36,3 +37,4 @@ api_router.include_router(groups_router)
 api_router.include_router(invites_router)
 api_router.include_router(khatms_router)
 api_router.include_router(reports_router)
+api_router.include_router(ads_router)
