@@ -3,7 +3,9 @@
 <resources>
     <string name="si_title">اس کے لیے سائن اِن کریں</string>
     <string name="si_later">ابھی نہیں</string>
-    <string name="si_without">بغیر سائن اِن کے استعمال کریں</string>
+    <string name="si_without">مہمان کے طور پر جاری رکھیں</string>
+    <string name="li_guest_sub">آپ کی گنتی اسی فون میں رہے گی۔ بعد میں سائن اِن کر سکتے ہیں۔</string>
+    <string name="li_why">سائن اِن کریں، تاکہ گنتی محفوظ رہے اور آپ خاندان کے ساتھ پڑھ سکیں۔</string>
     <string name="si_groups_title">اپنے خاندان کے ساتھ پڑھیں</string>
     <string name="si_groups">اکاؤنٹ سے آپ گروپ بنا سکتے ہیں، کوڈ سے شامل ہو سکتے ہیں اور مل کر ختم پورا کر سکتے ہیں۔</string>
     <string name="si_me_title">اپنی گنتی محفوظ رکھیں</string>
@@ -11,7 +13,6 @@
     <string name="si_news">آپ کے گروپ کے پیغام یہاں آتے ہیں۔ ان کے لیے اکاؤنٹ چاہیے۔</string>
     <string name="si_invite">کسی نے آپ کو ساتھ پڑھنے کی دعوت دی ہے۔ شامل ہونے کے لیے سائن اِن کریں۔</string>
     <string name="si_saved_here">یہ اس فون میں محفوظ ہے۔</string>
-    <string name="w_have">میرا اکاؤنٹ پہلے سے ہے</string>
     <string name="gc_title">پہلے کی گنتی شامل کریں؟</string>
     <string name="gc_body">سائن اِن سے پہلے اس فون پر %1$s گنے گئے تھے۔ اگر یہ آپ کے ہیں، تو ہم انہیں آپ کے اکاؤنٹ میں شامل کر دیں گے۔</string>
     <string name="gc_add">ہاں، شامل کریں</string>

@@ -14,6 +14,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiErrors;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.databinding.ActivityRegisterBinding;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.security.PlayIntegrity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.LeaveGuard;
@@ -47,6 +48,7 @@ public class RegisterActivity extends BaseActivity {
         in.mohammad.ramiz.islamic.kasrat_e_darrod.security.ScreenGuard.protect(this);
         b = ActivityRegisterBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        PlayIntegrity.warm(this);
         EdgeInsets.padSystemBars(b.column, true);
         EdgeInsets.padTop(b.progress);
         if (savedInstanceState == null) Motion.enterStack(b.column);
@@ -98,7 +100,7 @@ public class RegisterActivity extends BaseActivity {
                         setBusy(false);
                         if (response.isSuccessful() && response.body() != null) {
                             Haptics.click(RegisterActivity.this);
-                            AuthSession.complete(RegisterActivity.this, response.body());
+                            AuthSession.complete(RegisterActivity.this, response.body(), "password");
                             return;
                         }
                         Haptics.reject(RegisterActivity.this);

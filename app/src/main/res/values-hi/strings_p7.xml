@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crash and usage reports (mo_), a new version (up_), Play Integrity. -->
+<resources>
+    <string name="mo_share">ऐप को बेहतर बनाने में मदद करें</string>
+    <string name="mo_share_sub">हमें बताता है कि ऐप कब रुका, कितना तेज़ है और कौन से पेज खुलते हैं। आपका नाम, आपकी गिनती या आपकी दुआएँ कभी नहीं।</string>
+    <string name="up_title">नया वर्शन तैयार है</string>
+    <string name="up_body">ऐप एक पल के लिए बंद होकर फिर खुलेगा। आपकी गिनती सुरक्षित है।</string>
+    <string name="up_now">नया वर्शन खोलें</string>
+    <string name="err_not_from_play">Google Play इस ऐप की पुष्टि नहीं कर सका। इसे Google Play से इंस्टॉल करके फिर कोशिश करें।</string>
+</resources>

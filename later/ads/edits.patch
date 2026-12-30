@@ -1,0 +1,297 @@
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -27,6 +27,13 @@
+ /** A base URL as a Java string literal, always ending in "/" (Retrofit needs it). */
+ fun urlField(name: String): String = "\"" + requireSecret(name).trimEnd('/') + "/\""
+ 
++/** The AdMob app and ad unit of a build type; the manifest needs the app's too (consent form). */
++fun com.android.build.api.dsl.ApplicationBuildType.adIds(app: String, native: String) {
++    buildConfigField("String", "ADMOB_APP_ID", "\"" + app + "\"")
++    buildConfigField("String", "ADMOB_NATIVE_ID", "\"" + native + "\"")
++    manifestPlaceholders["admobAppId"] = app.ifEmpty { "ca-app-pub-3940256099942544~3347511713" }
++}
++
+ android {
+     namespace = "in.mohammad.ramiz.islamic.kasrat_e_darrod"
+     compileSdk {
+@@ -84,9 +91,15 @@
+             // Debug builds report nothing, so the numbers are only about real use.
+             // MONITOR_DEBUG=true in secrets.properties turns it on, to see it working.
+             buildConfigField("boolean", "MONITOR", (secret("MONITOR_DEBUG") == "true").toString())
++            // Always Google's sample ads: tapping real ones while testing gets an AdMob account closed.
++            adIds("ca-app-pub-3940256099942544~3347511713", "ca-app-pub-3940256099942544/2247696110")
++            buildConfigField("boolean", "ADS_TEST", "true")
+         }
+         release {
+             buildConfigField("boolean", "MONITOR", "true")
++            // Without both ids in secrets.properties a release simply has no ads.
++            adIds(secret("ADMOB_APP_ID") ?: "", secret("ADMOB_NATIVE_ID") ?: "")
++            buildConfigField("boolean", "ADS_TEST", "false")
+             if (releaseStore != null) signingConfig = signingConfigs.getByName("release")
+             // R8: shrink + obfuscate release builds. Keep rules for the
+             // Gson DTOs live in src/main/keepRules/rules.keep.
+@@ -154,9 +167,19 @@
+     implementation(libs.play.integrity)
+     implementation(libs.play.app.update)
+ 
++    // Ads by the rules in ads/Ads, and Google's consent form for the countries that need one
++    implementation(libs.ads.mobile.sdk)
++    implementation(libs.user.messaging.platform)
++
+     // Image cropping (profile photo)
+ 
+     testImplementation(libs.junit)
+     androidTestImplementation(libs.espresso.core)
+     androidTestImplementation(libs.ext.junit)
+-}
+\ No newline at end of file
++}
++
++// The older ads library has the same classes; Google asks for it to be kept out.
++configurations.configureEach {
++    exclude(group = "com.google.android.gms", module = "play-services-ads")
++    exclude(group = "com.google.android.gms", module = "play-services-ads-lite")
++}
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -19,10 +19,12 @@
+          which crashed Login for everyone signed out. A normal permission, granted at install. -->
+     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+ 
+-    <!-- Analytics brings these along. There are no adverts here, so the phone's advertising ID is never read. -->
++    <!-- Analytics and AdMob bring these along. Ads here are the same for everyone (ads/Ads): the phone's
++         advertising ID and the interests Android guesses from other apps are never read. -->
+     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
+     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
++    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" tools:node="remove" />
+ 
+     <!-- security/Integrity: the root-manager and hooking apps it looks for
+          (Android 11+ hides other apps unless they're declared here). -->
+@@ -70,12 +72,20 @@
+         <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+         <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />
+         <meta-data android:name="firebase_performance_collection_enabled" android:value="false" />
+-        <!-- Never for adverts. -->
++        <!-- What people do in the app is never used for adverts. -->
+         <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+         <meta-data android:name="google_analytics_default_allow_ad_storage" android:value="false" />
+         <meta-data android:name="google_analytics_default_allow_ad_user_data" android:value="false" />
+         <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
+ 
++        <!-- AdMob: which app this is (the consent form reads it here). -->
++        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobAppId}" />
++        <!-- Analytics and AdMob each want their own file here; ours says no to both. -->
++        <property
++            android:name="android.adservices.AD_SERVICES_CONFIG"
++            android:resource="@xml/ad_services_config"
++            tools:replace="android:resource" />
++
+         <!-- AppCompat stores & restores the per-app locale across restarts. -->
+         <service
+             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+--- a/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/MainActivity.java
++++ b/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/MainActivity.java
+@@ -26,6 +26,7 @@
+ import androidx.viewpager2.adapter.FragmentStateAdapter;
+ import androidx.viewpager2.widget.ViewPager2;
+ 
++import in.mohammad.ramiz.islamic.kasrat_e_darrod.ads.Ads;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Chosen;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
+@@ -170,6 +171,7 @@
+             // One question at a time: about a new version from the second start on.
+             if (!askAboutNotifications()) updates.offer();
+         }
++        Ads.start(this);
+     }
+ 
+     @Override
+--- a/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/data/remote/ApiService.java
++++ b/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/data/remote/ApiService.java
+@@ -310,4 +310,13 @@
+ 
+     @POST("api/v1/notifications/inbox/read")
+     Call<dto.OkResponse> inboxRead();
++
++    // --- Ads (ads/Ads) ---
++
++    /** On or off, how many, where, blocked words. Also works signed out. */
++    @GET("api/v1/ads/policy")
++    Call<dto.AdPolicy> adPolicy();
++
++    @POST("api/v1/ads/reports")
++    Call<dto.OkResponse> reportAd(@Body dto.AdReport body);
+ }
+--- a/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/data/remote/dto.java
++++ b/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/data/remote/dto.java
+@@ -700,4 +700,19 @@
+         public String status;                     // active | pending
+         @SerializedName("joined_at") public String joinedAt;
+     }
++
++    /** What the server says about ads (GET /ads/policy). */
++    public static class AdPolicy {
++        public boolean on;
++        @SerializedName("per_day") public int perDay;
++        @SerializedName("wait_days") public int waitDays;
++        public List<String> places;
++        public List<String> words;                // blocked, besides the app's own list
++    }
++
++    /** "Don't show this ad" (POST /ads/reports). */
++    public static class AdReport {
++        public String place, headline, body, advertiser;
++        @SerializedName("ad_id") public String adId;
++    }
+ }
+--- a/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/ui/groups/GroupsFragment.java
++++ b/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/ui/groups/GroupsFragment.java
+@@ -23,6 +23,8 @@
+ 
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
++import in.mohammad.ramiz.islamic.kasrat_e_darrod.ads.AdSlot;
++import in.mohammad.ramiz.islamic.kasrat_e_darrod.ads.Ads;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Cached;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.Prefetch;
+@@ -81,6 +83,7 @@
+         super.onResume();
+         if (guest()) return;
+         load(false);
++        if (scroll != null) ((AdSlot) scroll.findViewById(R.id.groups_ad)).wake(Ads.GROUPS, getViewLifecycleOwner());
+     }
+ 
+     /** Without an account there is only the title and why to sign in. */
+--- a/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/ui/home/HomeFragment.java
++++ b/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/ui/home/HomeFragment.java
+@@ -25,6 +25,8 @@
+ 
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.MainActivity;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
++import in.mohammad.ramiz.islamic.kasrat_e_darrod.ads.AdSlot;
++import in.mohammad.ramiz.islamic.kasrat_e_darrod.ads.Ads;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Cart;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.DuaNow;
+@@ -199,6 +201,7 @@
+         loadPrayer();
+         loadBell();
+         askAboutBasket();
++        if (root != null) ((AdSlot) root.findViewById(R.id.today_ad)).wake(Ads.HOME, getViewLifecycleOwner());
+     }
+ 
+     @Override
+--- a/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/ui/profile/HistoryActivity.java
++++ b/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/ui/profile/HistoryActivity.java
+@@ -18,6 +18,8 @@
+ import java.util.Map;
+ 
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
++import in.mohammad.ramiz.islamic.kasrat_e_darrod.ads.AdSlot;
++import in.mohammad.ramiz.islamic.kasrat_e_darrod.ads.Ads;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.LocalStats;
+@@ -74,6 +76,7 @@
+         super.onResume();
+         OfflineStore.get(this).addListener(this);
+         load(false);                                                // something may have been taken back
++        ((AdSlot) findViewById(R.id.hist_ad)).wake(Ads.HISTORY, this);
+     }
+ 
+     @Override
+--- a/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/ui/settings/SettingsActivity.java
++++ b/app/src/main/java/in/mohammad/ramiz/islamic/kasrat_e_darrod/ui/settings/SettingsActivity.java
+@@ -35,6 +35,7 @@
+ 
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.BuildConfig;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
++import in.mohammad.ramiz.islamic.kasrat_e_darrod.ads.Ads;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
+ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.HiddenPeople;
+@@ -316,6 +317,11 @@
+         line(g, R.string.st_privacy, null, v -> Links.page(this, "privacy"));
+         SettingRows.toggle(g, getString(R.string.mo_share), getString(R.string.mo_share_sub), app.shareUsage(),
+                 on -> Monitor.share(this, on));
++        if (Ads.on(this)) {
++            line(g, R.string.ads_about, null, v -> KasratDialog.with(this).title(R.string.ads_about).body(R.string.ads_about_body)
++                    .primary(R.string.ok_got_it, KasratDialog::dismiss).secondary(R.string.st_privacy, () -> Links.page(this, "privacy")).show());
++            if (Ads.hasChoices(this)) line(g, R.string.ads_choices, null, v -> Ads.choices(this));
++        }
+         line(g, R.string.st_about_app, BuildConfig.VERSION_NAME,
+                 v -> startActivity(new Intent(this, DeveloperInfoActivity.class)));
+         line(g, R.string.set_k_rate, null, v -> rate());
+--- a/app/src/main/res/layout/activity_history.xml
++++ b/app/src/main/res/layout/activity_history.xml
+@@ -147,6 +147,10 @@
+                         android:visibility="gone"
+                         android:textAppearance="@style/TextAppearance.D.Label" />
+                 </LinearLayout>
++                <in.mohammad.ramiz.islamic.kasrat_e_darrod.ads.AdSlot
++                    android:id="@+id/hist_ad"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content" />
+             </LinearLayout>
+         </androidx.core.widget.NestedScrollView>
+     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+--- a/app/src/main/res/layout/fragment_groups.xml
++++ b/app/src/main/res/layout/fragment_groups.xml
+@@ -228,6 +228,10 @@
+                     android:src="@drawable/ic_d_next"
+                     app:tint="@color/d_text" />
+             </LinearLayout>
++            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ads.AdSlot
++                android:id="@+id/groups_ad"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content" />
+         </LinearLayout>
+     </androidx.core.widget.NestedScrollView>
+ </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+--- a/app/src/main/res/layout/fragment_today.xml
++++ b/app/src/main/res/layout/fragment_today.xml
+@@ -655,6 +655,10 @@
+                         android:textAppearance="@style/TextAppearance.D.Label" />
+                 </LinearLayout>
+             </LinearLayout>
++            <in.mohammad.ramiz.islamic.kasrat_e_darrod.ads.AdSlot
++                android:id="@+id/today_ad"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content" />
+         </LinearLayout>
+     </androidx.core.widget.NestedScrollView>
+ </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+--- a/gradle/libs.versions.toml
++++ b/gradle/libs.versions.toml
+@@ -21,6 +21,8 @@
+ firebaseCrashlyticsPlugin = "3.0.8"
+ playIntegrity = "1.7.0"
+ playAppUpdate = "2.1.0"
++adsMobileSdk = "1.7.0"
++userMessaging = "4.0.0"
+ room = "2.8.5"
+ work = "2.11.2"
+ 
+@@ -53,6 +55,8 @@
+ firebase-perf = { group = "com.google.firebase", name = "firebase-perf" }
+ play-integrity = { group = "com.google.android.play", name = "integrity", version.ref = "playIntegrity" }
+ play-app-update = { group = "com.google.android.play", name = "app-update", version.ref = "playAppUpdate" }
++ads-mobile-sdk = { group = "com.google.android.libraries.ads.mobile.sdk", name = "ads-mobile-sdk", version.ref = "adsMobileSdk" }
++user-messaging-platform = { group = "com.google.android.ump", name = "user-messaging-platform", version.ref = "userMessaging" }
+ 
+ [plugins]
+ android-application = { id = "com.android.application", version.ref = "agp" }
+--- a/secrets.properties.example
++++ b/secrets.properties.example
+@@ -24,3 +24,8 @@
+ 
+ # "true": debug builds also send crashes, usage and speed to Firebase (optional, normally off).
+ #MONITOR_DEBUG=true
++
++# AdMob, for release builds (debug builds always show Google's sample ads). From AdMob → Apps:
++# the app's id has a "~" in it, the native ad unit's a "/". Leave out: a release without ads.
++#ADMOB_APP_ID=ca-app-pub-0000000000000000~0000000000
++#ADMOB_NATIVE_ID=ca-app-pub-0000000000000000/0000000000

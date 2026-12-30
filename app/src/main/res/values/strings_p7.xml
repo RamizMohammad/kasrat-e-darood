@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crash and usage reports (mo_), a new version (up_), Play Integrity. -->
+<resources>
+    <string name="mo_share">Help make the app better</string>
+    <string name="mo_share_sub">Sends us when the app stops working, how fast it is and which pages are used. Never your name, your counts or your duas.</string>
+    <string name="up_title">The new version is ready</string>
+    <string name="up_body">The app closes for a moment and opens again. Your counts are safe.</string>
+    <string name="up_now">Open the new version</string>
+    <string name="err_not_from_play">Google Play could not confirm this app. Please install it from Google Play and try again.</string>
+</resources>

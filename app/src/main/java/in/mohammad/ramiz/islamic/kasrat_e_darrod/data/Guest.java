@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.offline.OfflineStore;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.widget.TodayWidget;
 
@@ -44,6 +45,8 @@ public final class Guest {
         OfflineStore.get(app).attach();
         Reminders.sync(app);
         TodayWidget.refresh(app);
+        Monitor.event(Monitor.GUEST);
+        Monitor.describe();
     }
 
     /** Someone signed in: signing out later leads to the sign-in page, not back here. */

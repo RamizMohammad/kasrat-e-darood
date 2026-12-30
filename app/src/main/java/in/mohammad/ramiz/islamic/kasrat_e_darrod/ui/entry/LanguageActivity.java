@@ -1,11 +1,14 @@
 package in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry;
 
+import android.content.Context;
 import android.os.Bundle;
+import android.transition.ChangeBounds;
+import android.transition.TransitionManager;
 import android.view.View;
 
 import androidx.annotation.Nullable;
 
-import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.Restart;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.ReminderReceiver;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
@@ -17,7 +20,10 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 
 /**
  * First run only: pick English, Hindi or Urdu. The choice is applied straight
- * away (the screen redraws in that language) and Continue moves on to sign-in.
+ * away and Continue moves on to the welcome pages.
+ *
+ * Only three texts here depend on the language, so they fade over where they are: no screen is
+ * opened or drawn again.
  */
 public class LanguageActivity extends BaseActivity {
 
@@ -25,6 +31,9 @@ public class LanguageActivity extends BaseActivity {
 
     private ActivityLanguageBinding b;
     @Nullable private String picked;
+    /** The language of the words on the page now. */
+    private String shown;
+    private boolean dark;
 
     @Override
     protected boolean requiresSession() {
@@ -39,8 +48,9 @@ public class LanguageActivity extends BaseActivity {
         EdgeInsets.padSystemBars(b.root, false);
 
         AppPrefs prefs = new AppPrefs(this);
-        // The screen that comes back in the new language still has the pick (Restart takes the intent along).
-        picked = savedInstanceState != null ? savedInstanceState.getString(STATE_PICK) : getIntent().getStringExtra(STATE_PICK);
+        picked = savedInstanceState != null ? savedInstanceState.getString(STATE_PICK) : null;
+        shown = getResources().getConfiguration().getLocales().get(0).getLanguage();
+        dark = AppPrefs.isDark(this);
 
         b.langEn.setOnClickListener(v -> pick("en"));
         b.langHi.setOnClickListener(v -> pick("hi"));
@@ -60,14 +70,43 @@ public class LanguageActivity extends BaseActivity {
         Haptics.tick(this);
         picked = tag;
         render();
-        AppPrefs prefs = new AppPrefs(this);
-        String shown = getResources().getConfiguration().getLocales().get(0).getLanguage();
-        if (tag.equals(shown)) {
-            prefs.setLang(tag);                                     // already in it, maybe only because the phone is
+        new AppPrefs(this).setLang(tag);
+        words();
+    }
+
+    /** The page's words in the picked language. Quick taps: the last one wins. */
+    private void words() {
+        if (picked == null || picked.equals(shown)) return;
+        if (!Motion.enabled()) {
+            write();
             return;
         }
-        getIntent().putExtra(STATE_PICK, tag);
-        Restart.after(this, () -> prefs.setLang(tag));
+        View[] texts = {b.title, b.titleAll};
+        for (View v : texts) v.animate().cancel();
+        // Also right after opening, while Motion.enterStack still moves them: no delay, and to their place.
+        b.titleAll.animate().alpha(0f).translationY(0f).setStartDelay(0).setDuration(120).withEndAction(null).start();
+        b.title.animate().alpha(0f).translationY(0f).setStartDelay(0).setDuration(120).withEndAction(() -> {
+            // A title of one line instead of two: the cards glide to their new place.
+            TransitionManager.beginDelayedTransition(b.root, new ChangeBounds().setDuration(260));
+            write();
+            for (View v : texts) v.animate().alpha(1f).setDuration(260).withEndAction(null).start();
+        }).start();
+    }
+
+    /** From a context of its own: this page's resources may get the new language a moment later. */
+    private void write() {
+        if (picked == null) return;
+        shown = picked;
+        Context words = ReminderReceiver.localized(this, picked);
+        b.title.setText(words.getString(R.string.lang_title));
+        b.titleAll.setText(words.getString(R.string.lang_sub));
+        b.btnContinue.setText(words.getString(R.string.action_continue));
+    }
+
+    /** The language is already on the page; only a new dark or light needs it drawn again. */
+    @Override
+    protected void onLook() {
+        if (dark != AppPrefs.isDark(this)) super.onLook();
     }
 
     private void render() {

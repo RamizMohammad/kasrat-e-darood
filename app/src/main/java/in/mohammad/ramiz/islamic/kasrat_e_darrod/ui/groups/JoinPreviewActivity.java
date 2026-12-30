@@ -17,6 +17,7 @@ import com.google.gson.Gson;
 
 import java.util.List;
 
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.BeadRowView;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupLook;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
@@ -187,6 +188,7 @@ public class JoinPreviewActivity extends BaseActivity {
                 busy = false;
                 if (r.isSuccessful() && r.body() != null) {
                     Haptics.click(JoinPreviewActivity.this);
+                    Monitor.event(Monitor.JOIN_GROUP, "result", "requested".equals(r.body().status) ? "requested" : "joined");
                     if ("requested".equals(r.body().status)) requested();
                     else openCircle();
                 } else {

@@ -57,6 +57,9 @@
 -keep class * extends androidx.work.InputMerger { <init>(); }
 -keep class * implements androidx.startup.Initializer { <init>(); }
 
+# Crash reports: line numbers, which Crashlytics turns back into ours with the mapping file.
+-keepattributes SourceFile, LineNumberTable
+
 # --- Release hardening -----------------------------------------------------
 # Strip debug/info/verbose/warn logging from release builds (nothing about the
 # user or the network ends up in logcat). Log.e stays for crash reports.

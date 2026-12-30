@@ -7,9 +7,14 @@ import androidx.annotation.NonNull;
 
 import java.util.concurrent.TimeUnit;
 
+import javax.net.ssl.SSLHandshakeException;
+import javax.net.ssl.SSLPeerUnverifiedException;
+
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.BuildConfig;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.security.PlayIntegrity;
 import okhttp3.CertificatePinner;
 import okhttp3.ConnectionPool;
 import okhttp3.HttpUrl;
@@ -73,6 +78,8 @@ public final class ApiClient {
                 http = b
                         .addInterceptor(new AuthInterceptor(new TokenStore(app)))
                         .addInterceptor(ApiClient::markWrites)
+                        .addInterceptor(chain -> PlayIntegrity.attach(app, chain))
+                        .addInterceptor(Monitor::time)
                         .authenticator(new TokenAuthenticator(app, BASE_URL))
                         .addInterceptor(logging)
                         .build();
@@ -140,6 +147,8 @@ public final class ApiClient {
             if (!chain.call().isCanceled()) {
                 android.util.Log.e("KasratNet", chain.request().url().host() + ": "
                         + e.getClass().getName() + ": " + e.getMessage());
+                // Wrong certificate or pins: that stops the app for everyone, so it is reported.
+                if (e instanceof SSLHandshakeException || e instanceof SSLPeerUnverifiedException) Monitor.problem(e);
             }
             throw e;
         }

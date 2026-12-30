@@ -18,8 +18,8 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.WelcomeActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 
 /**
- * Where the app opens. The first time: Language, Welcome, a daily target, Home, all without
- * signing in (data/Guest). After signing in: the rules, once per account, and for a new account
+ * Where the app opens. The first time: Language, Welcome, then signing in or going on as a guest
+ * (data/Guest), a daily target, Home. After signing in: the rules, once per account, and for a new account
  * "About you". Who is already signed in after an update is only asked about the rules, once.
  */
 public final class Router {

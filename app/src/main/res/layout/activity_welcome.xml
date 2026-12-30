@@ -37,6 +37,7 @@
                     android:textAppearance="@style/TextAppearance.D.Arabic"
                     android:textColor="@color/d_on_teal"
                     android:textDirection="rtl"
+                    android:lineHeight="66dp"
                     android:textSize="34dp"
                     tools:ignore="SpUsage" />
                 <TextView
@@ -251,12 +252,4 @@
             android:layout_weight="1"
             android:text="@string/action_continue" />
     </LinearLayout>
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_have"
-        style="@style/Widget.D.Button.Link"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="8dp"
-        android:text="@string/w_have" />
 </LinearLayout>

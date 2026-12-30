@@ -3,6 +3,8 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.services)
+    // Sends R8's mapping file with every release build, so crash reports show real names.
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 // ── Secrets ────────────────────────────────────────────────────────────────
@@ -78,7 +80,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Debug builds report nothing, so the numbers are only about real use.
+            // MONITOR_DEBUG=true in secrets.properties turns it on, to see it working.
+            buildConfigField("boolean", "MONITOR", (secret("MONITOR_DEBUG") == "true").toString())
+        }
         release {
+            buildConfigField("boolean", "MONITOR", "true")
             if (releaseStore != null) signingConfig = signingConfigs.getByName("release")
             // R8: shrink + obfuscate release builds. Keep rules for the
             // Gson DTOs live in src/main/keepRules/rules.keep.
@@ -135,6 +143,16 @@ dependencies {
     // Firebase Cloud Messaging (push notifications)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+
+    // How the app is doing (monitor/Monitor). Firebase's Release Monitoring page needs these and no
+    // SDK of its own. No Performance Gradle plugin: it would send addresses with invite codes in them.
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.perf)
+
+    // Google Play: is this the real app (security/PlayIntegrity), and updates without leaving it (update/AppUpdates)
+    implementation(libs.play.integrity)
+    implementation(libs.play.app.update)
 
     // Image cropping (profile photo)
 

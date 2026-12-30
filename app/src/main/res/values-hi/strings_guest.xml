@@ -3,7 +3,9 @@
 <resources>
     <string name="si_title">इसके लिए साइन इन करें</string>
     <string name="si_later">अभी नहीं</string>
-    <string name="si_without">बिना साइन इन के इस्तेमाल करें</string>
+    <string name="si_without">मेहमान बनकर जारी रखें</string>
+    <string name="li_guest_sub">आपकी गिनती इसी फ़ोन में रहेगी। बाद में साइन इन कर सकते हैं।</string>
+    <string name="li_why">साइन इन करें, ताकि गिनती महफ़ूज़ रहे और आप परिवार के साथ पढ़ सकें।</string>
     <string name="si_groups_title">अपने परिवार के साथ पढ़ें</string>
     <string name="si_groups">अकाउंट से आप ग्रुप बना सकते हैं, कोड से जुड़ सकते हैं और मिलकर ख़त्म पूरा कर सकते हैं।</string>
     <string name="si_me_title">अपनी गिनती महफ़ूज़ रखें</string>
@@ -11,7 +13,6 @@
     <string name="si_news">आपके ग्रुप के संदेश यहाँ आते हैं। इनके लिए अकाउंट चाहिए।</string>
     <string name="si_invite">किसी ने आपको साथ पढ़ने के लिए बुलाया है। शामिल होने के लिए साइन इन करें।</string>
     <string name="si_saved_here">यह इस फ़ोन में सहेज लिया गया है।</string>
-    <string name="w_have">मेरा अकाउंट पहले से है</string>
     <string name="gc_title">पहले की गिनती जोड़ें?</string>
     <string name="gc_body">साइन इन से पहले इस फ़ोन पर %1$s गिने गए थे। अगर ये आपके हैं, तो हम इन्हें आपके अकाउंट में जोड़ देंगे।</string>
     <string name="gc_add">हाँ, जोड़ें</string>

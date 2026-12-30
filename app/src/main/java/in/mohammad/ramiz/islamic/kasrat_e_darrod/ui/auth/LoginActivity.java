@@ -28,6 +28,8 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiErrors;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.databinding.ActivityLoginBinding;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.security.PlayIntegrity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.Nav;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
@@ -77,6 +79,7 @@ public class LoginActivity extends BaseActivity {
         b.loginBeads.setCount(20, 33, false);
         if (savedInstanceState == null) Motion.enterStack(b.column);
 
+        PlayIntegrity.warm(this);
         googleClient = GoogleSignIn.getClient(this, new GoogleSignInOptions.Builder(
                 GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestIdToken(getString(R.string.default_web_client_id))
@@ -96,6 +99,10 @@ public class LoginActivity extends BaseActivity {
                     t -> googleLauncher.launch(googleClient.getSignInIntent()));
         });
         b.linkRegister.setOnClickListener(v -> Nav.register(this, text(b.inputEmail)));
+        if (getIntent().getBooleanExtra(FROM_GUEST, false)) {        // a guest already: this goes back
+            b.btnLater.setText(R.string.si_later);
+            b.laterSub.setVisibility(View.GONE);
+        }
         b.btnLater.setOnClickListener(v -> {
             if (busy) return;
             Haptics.tick(this);
@@ -128,7 +135,7 @@ public class LoginActivity extends BaseActivity {
             return;
         }
         setBusy(true);
-        ApiClient.get(this).login(new dto.EmailLoginRequest(email, password)).enqueue(callback());
+        ApiClient.get(this).login(new dto.EmailLoginRequest(email, password)).enqueue(callback("password"));
     }
 
     private void onGoogleResult(Task<GoogleSignInAccount> task) {
@@ -140,17 +147,18 @@ public class LoginActivity extends BaseActivity {
             }
             clearErrors();
             setBusy(true);
-            ApiClient.get(this).loginWithGoogle(new dto.GoogleLoginRequest(idToken)).enqueue(callback());
+            ApiClient.get(this).loginWithGoogle(new dto.GoogleLoginRequest(idToken)).enqueue(callback("google"));
         } catch (ApiException e) {
             // Log.e: release builds strip the quieter levels (rules.keep).
             Log.e("GoogleSignIn", "statusCode=" + e.getStatusCode()
                     + " (10=this build's SHA-1 isn't registered in Firebase, 7=network, 12501=cancelled)");
             if (e.getStatusCode() == CommonStatusCodes.CANCELED || e.getStatusCode() == 12501) return;
+            Monitor.event(Monitor.SIGN_IN_FAILED, "reason", "google_" + e.getStatusCode());
             AuthSession.showError(b.error, getString(R.string.err_google));
         }
     }
 
-    private Callback<dto.LoginResponse> callback() {
+    private Callback<dto.LoginResponse> callback(@NonNull String how) {
         return new Callback<dto.LoginResponse>() {
             @Override
             public void onResponse(@NonNull Call<dto.LoginResponse> call,
@@ -158,10 +166,11 @@ public class LoginActivity extends BaseActivity {
                 setBusy(false);
                 if (response.isSuccessful() && response.body() != null) {
                     Haptics.click(LoginActivity.this);
-                    AuthSession.complete(LoginActivity.this, response.body());
+                    AuthSession.complete(LoginActivity.this, response.body(), how);
                 } else {
                     Haptics.reject(LoginActivity.this);
                     ApiErrors.Failure f = ApiErrors.of(response);
+                    Monitor.event(Monitor.SIGN_IN_FAILED, "reason", how + "_" + f.status);
                     AuthSession.showError(b.error, getString(AuthSession.messageFor(f, R.string.err_generic)));
                 }
             }

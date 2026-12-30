@@ -1,0 +1,70 @@
+// An ad with any of these words is never shown (ads/AdRules). One per line or separated by commas.
+// "word" is that whole word, "word*" also longer ones that begin with it. Capitals don't matter.
+// More can be added on the server without an app update: ADS_BLOCKED_WORDS.
+
+# betting
+bet, bets, betting, bettor*, casino*, gambl*, jackpot*, lottery, lotteries, lotto*, matka, satta*, rummy*, poker*
+teen patti, teenpatti*, andar bahar, roulette, blackjack, baccarat, slots, slot machine*, wager*, sportsbook*, bookmaker*
+bookie*, odds, stake, aviator, 1xbet*, 1win*, betway*, bet365*, parimatch*, melbet*, dafabet*, 4rabet*, 10cric*, 22bet*
+fantasy cricket, fantasy team, fantasy league, fantasy sports, fantasy app, dream11*, my11circle*, mpl, winzo*, a23, junglee*, adda52*
+color prediction, colour prediction, color trading, colour trading, spin and win, spin to win, spin win, free spins
+win cash, win real cash, win money, win real money, real cash, real money, cash prize*, cash game*, ludo cash
+jua, juaa, jeeto, paisa jeeto, paise jeeto, paise jeete, paise jeeten
+सट्टा*, सट्टे*, जुआ*, जुए, कैसीनो*, कसीनो*, लॉटरी, लाटरी, मटका, रमी, पोकर, तीन पत्ती, अंदर बाहर, जैकपॉट, बेटिंग, बेट, दांव
+पैसे जीत*, पैसा जीत*, नकद जीत*, कैश जीत*, रियल कैश, फैंटेसी*, ड्रीम11*
+جوا, جوئے, سٹہ, سٹے, کیسینو*, لاٹری, پوکر, تین پتی, جیک پاٹ, بیٹنگ, پیسے جیت*, نقد جیت*, کیش جیت*
+كازينو*, قمار*, القمار, مراهنات*, المراهنات, رهان*, يانصيب
+
+# trading
+trading, trade, trades, trader*, forex*, crypto*, bitcoin*, btc, ethereum, usdt, dogecoin, nft, nfts, web3
+stock market, stock tips, stock trading, stock broker*, share market, share bazar, share bazaar, stocks, intraday, futures, nifty, sensex, demat*
+broker, brokers, brokerage*, invest, invests, investing, investor*, investment*
+binance*, coindcx*, coinswitch*, wazirx*, bybit*, okx*, exness*, olymp trade*, olymptrade*, quotex*, iq option*, binomo*, pocket option*
+zerodha*, groww*, upstox*, angel one, angelone*, 5paisa*, delta exchange, octafx*, xm
+ट्रेडिंग, ट्रेड, ट्रेडर*, फॉरेक्स*, क्रिप्टो*, बिटकॉइन*, शेयर बाजार, शेयर मार्केट, स्टॉक मार्केट, स्टॉक*, निवेश*, इन्वेस्ट*, डीमैट*
+ٹریڈنگ, ٹریڈ, ٹریڈر*, فاریکس*, کرپٹو*, بٹ کوائن*, شیئر مارکیٹ, اسٹاک مارکیٹ, سرمایہ کاری
+تداول*, التداول, فوركس*, عملات رقمية
+
+# dating
+dating, tinder*, bumble, badoo*, tantan*, azar, omegle*, happn*, okcupid*, aisle, quackquack*, tagged, singles, hookup*, hook up, flirt*
+girlfriend*, boyfriend*, girl friend, boy friend, sugar daddy, sugar baby, soulmate*, lonely, love chat, random chat, chat with girls, chat with women
+video chat, live video call*, live chat with, talk to girls, talk to strangers, meet girls, meet women, meet singles, meet strangers, stranger, strangers
+hot girls, call girl*, escort*, live streamer*, ladkiyon, ladkiyo, ladkiyan, ladki se
+डेटिंग, गर्लफ्रेंड*, बॉयफ्रेंड*, लड़कियों, लड़कियां, लड़की से, वीडियो चैट, सिंगल्स, अजनबी*, अकेलापन, फ्लर्ट*
+ڈیٹنگ, گرل فرینڈ*, بوائے فرینڈ*, لڑکیوں, لڑکیاں, لڑکی سے, ویڈیو چیٹ, اجنبی*
+مواعدة*, تعارف
+
+# vulgar
+sex*, porn*, xxx*, nude*, nudity, naked, erotic*, adult, adults, 18 plus, onlyfans*, stripchat*, stripper*, bikini*, lingerie*, bra, bras, panties
+condom*, viagra*, cialis*, kamasutra*, kiss, kissing, romance*, romantic*, seduc*, intimate, intimacy, libido*, stamina, erect*, penis*, breast*, boob*, boobs
+hot video*, hot web series, hot aunty, web series 18, desi bhabhi, bhabhi*, aunty, mms, ullu*, altbalaji*, kooku*, mardana, mardaana
+सेक्स*, सेक्सी, पोर्न*, अश्लील*, नंगी, नंगा, नग्न*, कामुक*, यौन*, भाभी*, कंडोम*, बिकिनी*, हॉट, मर्दाना*, रोमांस*, रोमांटिक*, वयस्क*, चुंबन*
+سیکس*, جنسی*, فحش*, ننگی, ننگا, برہنہ*, بھابھی*, کنڈوم*, پورن*, رومانس*, رومانوی, مردانہ
+جنس, جنسية, اباحي*, مثير*
+
+# easy_money
+earn money, earn cash, earn daily, earn online, earn from home, earn up to, make money, get rich, easy money, quick money, fast cash, double your money
+daily income, passive income, extra income, work from home, part time job, part time work, mlm, network marketing, refer and earn, refer earn
+paise kamao, paisa kamao, paise kamaye, paise kamaen, ghar baithe kama*, kamai
+पैसे कमा*, पैसा कमा*, घर बैठे कमा*, कमाई*, कमाएं, कमाओ, वर्क फ्रॉम होम
+پیسے کما*, پیسہ کما*, گھر بیٹھے کما*, کمائی*
+اربح*, ربح المال
+
+# loans
+loan*, emi, credit card*, creditcard*, instant cash, cash advance, payday, borrow*, lend, lending, lender*, mortgage*, overdraft, karz, karza, udhaar
+लोन*, ऋण*, कर्ज*, कर्जा*, क्रेडिट कार्ड*, उधार*, ईएमआई
+قرض*, لون, قرضہ*, کریڈٹ کارڈ*, ادھار*
+قروض*
+
+# drink_and_drugs
+alcohol*, beer*, wine*, whisky, whiskey, vodka, rum, gin, liquor*, brandy, champagne, brewery*, cocktail*, pub, nightclub*, night club
+tobacco*, cigar*, vape*, vaping, hookah*, gutkha*, pan masala, cannabis*, cbd, weed, bhang, pork, bacon
+शराब*, बीयर*, वाइन*, व्हिस्की*, वोदका*, सिगरेट*, तंबाकू*, गुटखा*, पान मसाला, हुक्का*
+شراب*, بیئر*, وائن*, وہسکی*, سگریٹ*, تمباکو*, گٹکا*, حقہ
+خمر*, نبيذ*, تبغ*
+
+# astrology
+astrolog*, astro, horoscope*, zodiac*, tarot*, kundli*, kundali*, numerolog*, jyotish*, psychic*, palmist*, black magic, kala jadu, vashikaran*, love spell*
+ज्योतिष*, राशिफल*, राशि, कुंडली*, टैरो*, वशीकरण*, काला जादू, तांत्रिक*, अंक ज्योतिष
+نجومی*, زائچہ*, کالا جادو, وشی کرن, عامل, علم نجوم
+ابراج, الابراج, تنجيم, سحر

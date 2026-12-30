@@ -1,7 +1,9 @@
 # Kasrat-e-Darood · Play Store assets
 
-Exported from the design canvas "Kasrat-e-Darood — Logo & Play Store graphics".
-Brand green #006C49 · gold #FFC727 · fonts: Playfair Display, Plus Jakarta Sans, Amiri.
+Icon and logo: exported from the design canvas "Kasrat-e-Darood — Logo & Play Store graphics".
+Feature graphic and screenshots: made for 3.2, editable on the canvas "Kasrat-e-Darood Play Store graphics":
+https://claude.ai/artifact/Q67CxiaNmpCNNB5DFS6yyW
+Green #007A5A · gold #FFC933 · fonts: Poppins, Amiri (as in the app).
 
 ## Upload to Play Console
 
@@ -14,6 +16,9 @@ Brand green #006C49 · gold #FFC727 · fonts: Playfair Display, Plus Jakarta San
 `feature-graphic@2x.png` and `screenshots@2x/` are the same artwork at double size
 (2048 × 1000, 2160 × 3840) for the website, social posts or a future re-upload.
 
+The screenshots are one long picture cut in eight: phones run from 2 into 3, 5 into 6 and 7 into 8.
+Upload them in number order, and all eight together.
+
 ## Brand
 
 - `brand/logo-mark.svg` — the logo (tasbih + mosque tile), scalable
@@ -22,10 +27,9 @@ Brand green #006C49 · gold #FFC727 · fonts: Playfair Display, Plus Jakarta San
 
 ## Source
 
-- `source/app-screens/` — the app screenshots placed in the phones (status bar cropped).
-  They are 562 px wide; retake at full resolution for sharper store images.
+- `source/feature-graphic.html` — the feature graphic (open it in Chrome at 1024 × 500)
+- `source/3.2-straight/` — the first 3.2 screenshots: straight phones, a different colour behind each
+- `source/before-3.2/` — the graphics of the older versions
 
-Before publishing: screens 1, 2, 5, 6 and 8 show the account name and avatar.
-
-**3.2.0 has a new look: all eight screenshots and the feature graphic show the old app.** Take new
-ones (Home, Tasbih, Prayer, Qibla, a group, a shared khatm, Ramadan, My history) with a test account.
+The phone screens are drawn from the app's own layout files of 3.2 (sizes, colours, icons, words) with made-up
+names and numbers. When a screen changes in the app, its picture here has to change too.

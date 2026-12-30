@@ -13,6 +13,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.PrefsSync;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiErrors;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.entry.DetailsActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.nav.Nav;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.IsoTime;
@@ -26,8 +27,8 @@ final class AuthSession {
 
     private AuthSession() { }
 
-    /** Save the tokens + profile, then continue to wherever this account should be now (ui/base/Router). */
-    static void complete(@NonNull Activity activity, @NonNull dto.LoginResponse body) {
+    /** {@code how}: "password" or "google". Save the tokens + profile, then continue to wherever this account should be now (ui/base/Router). */
+    static void complete(@NonNull Activity activity, @NonNull dto.LoginResponse body, @NonNull String how) {
         TokenStore store = new TokenStore(activity);
         dto.UserDto u = body.user;
         boolean before = Guest.on(activity), fresh = u != null && u.rulesVersion <= 0
@@ -35,6 +36,8 @@ final class AuthSession {
         store.saveSession(body.accessToken, body.refreshToken,
                 u != null ? u.id : null, u != null ? u.displayName : null, u != null ? u.email : null);
         Guest.stop(activity);
+        Monitor.event(fresh ? Monitor.SIGN_UP : Monitor.LOGIN, Monitor.METHOD, how);
+        Monitor.describe();
         store.setPhotoUrl(u != null ? u.photoUrl : null);
         store.setAvatar(u != null ? u.avatar : null);
         DetailsActivity.askAgain();
@@ -68,6 +71,7 @@ final class AuthSession {
                 case "invalid_code": return R.string.err_code_expired;
                 case "incorrect_code": return R.string.err_code_wrong;
                 case "too_many_attempts": return R.string.err_code_too_many;
+                case "app_not_verified": return R.string.err_not_from_play;
                 default: break;
             }
         }

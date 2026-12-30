@@ -20,6 +20,7 @@ import java.util.concurrent.Executors;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Guest;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Totals;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 
 /**
  * Everything counted on this phone, kept in the Room database (OfflineDb).
@@ -210,6 +211,7 @@ public final class OfflineStore {
             Waiting w = read(userId);
             main.post(() -> {
                 set(userId, w);
+                Monitor.event(Monitor.COUNT_SAVED, "from", khatm != null ? "khatm" : target > 0 ? "tasbih" : "by_hand");
                 cb.got(log.uuid);
             });
             SyncWorker.enqueue(app);                 // sends it even if the app is closed now

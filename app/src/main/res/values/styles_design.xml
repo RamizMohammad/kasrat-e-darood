@@ -109,6 +109,9 @@
         <item name="android:fontFamily">@font/amiri</item>
         <item name="fontFamily">@font/amiri</item>
         <item name="android:textSize">20sp</item>
+        <!-- Marks above and below the letters: the 24sp of plain text puts two lines into each other. -->
+        <item name="android:lineHeight">40sp</item>
+        <item name="lineHeight">40sp</item>
         <item name="android:textFontWeight">400</item>
     </style>
 

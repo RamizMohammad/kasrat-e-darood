@@ -16,6 +16,7 @@ import com.google.firebase.messaging.RemoteMessage;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.notifications.NotificationsActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 
@@ -57,6 +58,7 @@ public class NoorMessagingService extends FirebaseMessagingService {
             follow(fm, SYSTEM_TOPIC, prefs.notifySystem());
         } catch (RuntimeException e) {
             android.util.Log.e("NoorMessaging", "topic sync failed", e);
+            Monitor.problem(e);
         }
     }
 

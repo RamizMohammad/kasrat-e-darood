@@ -17,6 +17,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.DuaNow;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.TimeDuas;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.EdgeInsets;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
@@ -88,7 +89,10 @@ public final class DuaActivity extends BaseActivity {
         Haptics.click(this);
         now.recite(now.duas.get(at));
         at = reread ? (at + 1 < now.duas.size() ? at + 1 : -1) : now.next(at);
-        if (at < 0) reread = false;
+        if (at < 0) {
+            reread = false;
+            Monitor.event(Monitor.DUAS_DONE);
+        }
         show(1);
     }
 

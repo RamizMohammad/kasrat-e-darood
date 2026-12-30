@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ads (ads/Ads). -->
+<resources>
+    <string name="ads_badge">Ad</string>
+    <string name="ads_hide">Don\'t show this ad</string>
+    <string name="ads_hide_title">Hide this ad?</string>
+    <string name="ads_hide_body">It will not come back on this phone, and we are told which one it was, so we can block bad ones for everyone.</string>
+    <string name="ads_hide_yes">Hide it</string>
+    <string name="ads_hide_no">Keep it</string>
+    <string name="ads_about">About the ads</string>
+    <string name="ads_about_body">Ads pay for keeping this app free. They are only at the end of a few pages, never where you recite or pray.\n\nWe do not want ads for dating, betting, trading or anything indecent. If one gets through, touch \"Don\'t show this ad\" below it.\n\nThe ads are not chosen by what you do here.</string>
+    <string name="ads_choices">Ad privacy choices</string>
+</resources>

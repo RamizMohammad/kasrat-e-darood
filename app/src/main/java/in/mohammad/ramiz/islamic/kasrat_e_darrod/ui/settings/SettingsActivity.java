@@ -44,6 +44,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.NoorMessagingService;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.LoginActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
@@ -313,6 +314,8 @@ public class SettingsActivity extends BaseActivity {
         if (admin) line(g, R.string.ad_title, null, v -> startActivity(new Intent(this, ReportsActivity.class)));
         line(g, R.string.ru_title, null, v -> startActivity(RulesActivity.read(this)));
         line(g, R.string.st_privacy, null, v -> Links.page(this, "privacy"));
+        SettingRows.toggle(g, getString(R.string.mo_share), getString(R.string.mo_share_sub), app.shareUsage(),
+                on -> Monitor.share(this, on));
         line(g, R.string.st_about_app, BuildConfig.VERSION_NAME,
                 v -> startActivity(new Intent(this, DeveloperInfoActivity.class)));
         line(g, R.string.set_k_rate, null, v -> rate());

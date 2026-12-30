@@ -11,6 +11,7 @@ import com.google.firebase.messaging.FirebaseMessaging;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.local.TokenStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -34,6 +35,7 @@ public final class PushToken {
             FirebaseMessaging.getInstance().getToken().addOnSuccessListener(t -> send(app, t));
         } catch (RuntimeException e) {
             android.util.Log.e("PushToken", "no FCM token", e);
+            Monitor.problem(e);
         }
     }
 

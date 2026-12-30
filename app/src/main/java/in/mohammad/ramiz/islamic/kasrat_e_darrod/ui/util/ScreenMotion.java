@@ -68,6 +68,7 @@ public final class ScreenMotion implements Application.ActivityLifecycleCallback
 
     @Override
     public void onActivityCreated(@NonNull Activity a, @Nullable Bundle saved) {
+        Restart.created(a);
         boolean restart = Restart.now();                   // the same screen on purpose: not a double tap
         if (saved == null && !restart && !(a instanceof SplashActivity)) {
             String sig = signature(a);
@@ -101,9 +102,9 @@ public final class ScreenMotion implements Application.ActivityLifecycleCallback
     }
 
     @Override public void onActivityStarted(@NonNull Activity a) { }
-    @Override public void onActivityResumed(@NonNull Activity a) { }
+    @Override public void onActivityResumed(@NonNull Activity a) { Restart.resumed(a); }
     @Override public void onActivityPaused(@NonNull Activity a) { }
     @Override public void onActivityStopped(@NonNull Activity a) { }
     @Override public void onActivitySaveInstanceState(@NonNull Activity a, @NonNull Bundle out) { }
-    @Override public void onActivityDestroyed(@NonNull Activity a) { }
+    @Override public void onActivityDestroyed(@NonNull Activity a) { Restart.destroyed(a); }
 }

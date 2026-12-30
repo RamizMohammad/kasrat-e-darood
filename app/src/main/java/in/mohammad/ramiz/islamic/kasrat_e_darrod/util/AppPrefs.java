@@ -52,6 +52,11 @@ public final class AppPrefs {
     public boolean notificationsAsked() { return prefs.getBoolean(KEY_NOTIF_ASKED, false); }
     public void markNotificationsAsked() { prefs.edit().putBoolean(KEY_NOTIF_ASKED, true).apply(); }
 
+    // --- Crashes, use and speed sent to Firebase (monitor/Monitor) ---
+    private static final String KEY_SHARE = "share_usage";
+    public boolean shareUsage() { return prefs.getBoolean(KEY_SHARE, true); }
+    public void setShareUsage(boolean on) { prefs.edit().putBoolean(KEY_SHARE, on).apply(); }
+
     // --- Text size (util/TextSize): 0 normal, 1 large, 2 largest ---
     public int textSize() { return prefs.getInt(KEY_TEXT, 0); }
     public void setTextSize(int size) { prefs.edit().putInt(KEY_TEXT, size).apply(); }

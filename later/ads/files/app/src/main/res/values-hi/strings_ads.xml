@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ads (ads/Ads). -->
+<resources>
+    <string name="ads_badge">विज्ञापन</string>
+    <string name="ads_hide">यह विज्ञापन न दिखाएँ</string>
+    <string name="ads_hide_title">यह विज्ञापन हटाएँ?</string>
+    <string name="ads_hide_body">यह इस फ़ोन पर फिर नहीं आएगा। हमें पता चल जाता है कि कौन सा था, ताकि हम बुरे विज्ञापन सबके लिए रोक सकें।</string>
+    <string name="ads_hide_yes">हटाएँ</string>
+    <string name="ads_hide_no">रहने दें</string>
+    <string name="ads_about">विज्ञापनों के बारे में</string>
+    <string name="ads_about_body">विज्ञापनों की वजह से यह ऐप मुफ़्त है। वे सिर्फ़ कुछ पेजों के आख़िर में होते हैं, वहाँ कभी नहीं जहाँ आप पढ़ते हैं या नमाज़ देखते हैं।\n\nहम डेटिंग, सट्टे, ट्रेडिंग या किसी भी बेहूदा चीज़ के विज्ञापन नहीं चाहते। अगर कोई आ जाए, तो उसके नीचे \"यह विज्ञापन न दिखाएँ\" दबाएँ।\n\nविज्ञापन इस बात से नहीं चुने जाते कि आप यहाँ क्या करते हैं।</string>
+    <string name="ads_choices">विज्ञापन की प्राइवेसी</string>
+</resources>

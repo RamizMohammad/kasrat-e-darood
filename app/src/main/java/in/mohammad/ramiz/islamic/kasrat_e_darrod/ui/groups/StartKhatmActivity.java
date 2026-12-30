@@ -31,6 +31,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.Chosen;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.RecitationStore;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.cache.ApiCache;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.LeaveGuard;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
@@ -245,7 +246,10 @@ public final class StartKhatmActivity extends BaseActivity {
                 if (r.isSuccessful() && k != null) {
                     Haptics.click(StartKhatmActivity.this);
                     ApiCache.put(StartKhatmActivity.this, Khatms.key(k.code), k);
-                    if (edit == null) startActivity(KhatmActivity.intent(StartKhatmActivity.this, k.code));
+                    if (edit == null) {
+                        Monitor.event(Monitor.KHATM_STARTED);
+                        startActivity(KhatmActivity.intent(StartKhatmActivity.this, k.code));
+                    }
                     finish();
                 } else {
                     setBusy(false);

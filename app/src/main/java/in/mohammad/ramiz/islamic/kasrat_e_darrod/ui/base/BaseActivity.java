@@ -56,10 +56,13 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     public void onConfigurationChanged(@NonNull Configuration c) {
         super.onConfigurationChanged(c);
-        if (look == null || Restart.now() || isFinishing() || look.equals(look())) return;
+        if (look == null || Restart.now() || Restart.leaving(this) || isFinishing() || look.equals(look())) return;
         look = look();
-        recreate();
+        onLook();
     }
+
+    /** The phone's language or dark mode is different now. */
+    protected void onLook() { recreate(); }
 
     @Override
     protected void onResume() {

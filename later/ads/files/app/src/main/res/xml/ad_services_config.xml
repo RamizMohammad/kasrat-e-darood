@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own advertising services: nobody in this app may use them. -->
+<ad-services-config>
+    <attribution allowAllToAccess="false" />
+    <custom-audiences allowAllToAccess="false" />
+    <topics allowAllToAccess="false" />
+</ad-services-config>

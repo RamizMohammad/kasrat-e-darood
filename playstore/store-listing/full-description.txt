@@ -11,6 +11,7 @@ Kasrat-e-Darood is a tasbih, prayer times and the Qibla in one simple app. Big w
 📖 DAROOD AND DUAS
 • A library with the Arabic text
 • Keep your favourites on top
+• The duas for this time of day, one after another
 
 👥 GROUPS
 • Make a group for your family or masjid and recite together

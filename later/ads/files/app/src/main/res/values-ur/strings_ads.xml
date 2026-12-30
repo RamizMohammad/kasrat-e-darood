@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ads (ads/Ads). -->
+<resources>
+    <string name="ads_badge">اشتہار</string>
+    <string name="ads_hide">یہ اشتہار نہ دکھائیں</string>
+    <string name="ads_hide_title">یہ اشتہار ہٹائیں؟</string>
+    <string name="ads_hide_body">یہ اس فون پر دوبارہ نہیں آئے گا۔ ہمیں پتہ چل جاتا ہے کہ کون سا تھا، تاکہ ہم برے اشتہار سب کے لیے روک سکیں۔</string>
+    <string name="ads_hide_yes">ہٹائیں</string>
+    <string name="ads_hide_no">رہنے دیں</string>
+    <string name="ads_about">اشتہارات کے بارے میں</string>
+    <string name="ads_about_body">اشتہارات کی وجہ سے یہ ایپ مفت ہے۔ وہ صرف چند صفحوں کے آخر میں ہوتے ہیں، وہاں کبھی نہیں جہاں آپ پڑھتے ہیں یا نماز دیکھتے ہیں۔\n\nہم ڈیٹنگ، سٹے، ٹریڈنگ یا کسی بھی بے ہودہ چیز کے اشتہار نہیں چاہتے۔ اگر کوئی آ جائے تو اس کے نیچے \"یہ اشتہار نہ دکھائیں\" دبائیں۔\n\nاشتہار اس بات سے نہیں چنے جاتے کہ آپ یہاں کیا کرتے ہیں۔</string>
+    <string name="ads_choices">اشتہار کی پرائیویسی</string>
+</resources>

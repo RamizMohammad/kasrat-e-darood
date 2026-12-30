@@ -5,12 +5,15 @@ import android.app.Application;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.NoorMessagingService;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 
 /** Applies persisted UI settings and sets up push notifications at process start. */
 public class NoorApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // Crashes, use and speed, from the first moment (switch: Settings → About).
+        Monitor.start(this);
         // Slide / fade transitions between every screen (ui/util/ScreenMotion).
         in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.ScreenMotion.install(this);
         // Hijri dates follow the user's moon-sighting adjustment (Islamic calendar screen).

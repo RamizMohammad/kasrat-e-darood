@@ -17,6 +17,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.R;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.core.Haptics;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.ApiClient;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.AskNumber;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.components.GroupColourPicker;
@@ -148,6 +149,7 @@ public final class CreateGroupActivity extends BaseActivity {
                 dto.GroupDetail g = r.body();
                 if (r.isSuccessful() && g != null) {
                     Haptics.click(CreateGroupActivity.this);
+                    Monitor.event(Monitor.GROUP_CREATED);
                     startActivities(new Intent[]{GroupActivity.intent(CreateGroupActivity.this, g.id),
                             InviteActivity.intent(CreateGroupActivity.this, g, true)});
                     finish();

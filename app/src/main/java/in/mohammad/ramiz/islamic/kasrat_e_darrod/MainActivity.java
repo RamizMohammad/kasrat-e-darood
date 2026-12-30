@@ -38,6 +38,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.data.remote.dto;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.databinding.ActivityMainBinding;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.NoorMessagingService;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.fcm.PushToken;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.monitor.Monitor;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.reminders.Reminders;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.auth.GuestCounts;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.base.BaseActivity;
@@ -54,6 +55,7 @@ import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.profile.MeFragment;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Fx;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Motion;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.ui.util.Numbers;
+import in.mohammad.ramiz.islamic.kasrat_e_darrod.update.AppUpdates;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.AppPrefs;
 import in.mohammad.ramiz.islamic.kasrat_e_darrod.util.TextSize;
 import retrofit2.Call;
@@ -102,6 +104,11 @@ public class MainActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> notifPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
+
+    /** Tab names for Analytics, in the order of the tabs. */
+    private static final String[] NAMES = {"home", "tasbih", "prayer", "groups", "me"};
+
+    private final AppUpdates updates = new AppUpdates(this, this::counting);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -160,16 +167,29 @@ public class MainActivity extends BaseActivity {
         if (savedInstanceState == null && !Restart.now()) {
             PendingOpen.open(this);
             GuestCounts.offer(this);
-            askAboutNotifications();
+            // One question at a time: about a new version from the second start on.
+            if (!askAboutNotifications()) updates.offer();
         }
     }
 
-    /** Says what for, once, before Android asks. */
-    private void askAboutNotifications() {
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (pager != null) updates.check();
+    }
+
+    @Override
+    protected void onDestroy() {
+        updates.stop();
+        super.onDestroy();
+    }
+
+    /** Says what for, once, before Android asks. True when it asked. */
+    private boolean askAboutNotifications() {
         AppPrefs prefs = new AppPrefs(this);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || prefs.notificationsAsked()
                 || ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
-                == PackageManager.PERMISSION_GRANTED) return;
+                == PackageManager.PERMISSION_GRANTED) return false;
         prefs.markNotificationsAsked();
         KasratDialog.with(this).icon(R.drawable.ic_d_bell).title(R.string.na_title).body(R.string.na_body)
                 .primary(R.string.na_yes, d -> {
@@ -177,6 +197,7 @@ public class MainActivity extends BaseActivity {
                     notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS);
                 })
                 .secondary(R.string.si_later, null).show();
+        return true;
     }
 
     /** Signed in before 3.0.5: the reminder and push switches are only on the server. Read them once. */
@@ -212,6 +233,7 @@ public class MainActivity extends BaseActivity {
     /** Paints the bar for the tab on screen (the pager has already moved). */
     private void select(int index) {
         boolean moved = current >= 0 && index != current;
+        if (index != current) Monitor.tab(NAMES[index]);
         current = lastTab = index;
         applyNavPadding();
         int on = ContextCompat.getColor(this, R.color.d_accent), off = ContextCompat.getColor(this, R.color.d_text2);
@@ -237,10 +259,15 @@ public class MainActivity extends BaseActivity {
 
     /** While counting, the Tasbih tab is green up to the top of the screen: light clock and battery there. */
     public void paintBars() {
-        Fragment f = current == TAB_TASBIH ? shown(TAB_TASBIH) : null;
-        boolean green = f instanceof TasbihFragment && ((TasbihFragment) f).counting();
+        boolean green = counting();
         WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         bars.setAppearanceLightStatusBars(!green && !AppPrefs.isDark(this));
+    }
+
+    /** In the middle of a tasbih: nothing may cover the page. */
+    private boolean counting() {
+        Fragment f = current == TAB_TASBIH ? shown(TAB_TASBIH) : null;
+        return f instanceof TasbihFragment && ((TasbihFragment) f).counting();
     }
 
     // ── Back ────────────────────────────────────────────────────────────────

@@ -3,7 +3,9 @@
 <resources>
     <string name="si_title">Sign in for this</string>
     <string name="si_later">Not now</string>
-    <string name="si_without">Use without signing in</string>
+    <string name="si_without">Continue as guest</string>
+    <string name="li_guest_sub">Your counts stay on this phone. You can sign in later.</string>
+    <string name="li_why">Sign in to keep your counts safe and recite with your family.</string>
     <string name="si_groups_title">Recite with your family</string>
     <string name="si_groups">With an account you can make a group, join one with a code, and finish a khatm together.</string>
     <string name="si_me_title">Keep your counts safe</string>
@@ -11,7 +13,6 @@
     <string name="si_news">Messages from your groups come here. They need an account.</string>
     <string name="si_invite">Someone invited you to recite together. Sign in to join them.</string>
     <string name="si_saved_here">It is saved on this phone.</string>
-    <string name="w_have">I already have an account</string>
     <string name="gc_title">Add your earlier counts?</string>
     <string name="gc_body">Before you signed in, %1$s were counted on this phone. If they are yours, we add them to your account.</string>
     <string name="gc_add">Yes, add them</string>

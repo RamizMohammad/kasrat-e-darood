@@ -4,6 +4,7 @@
 • Choose larger text in Settings
 • Count without internet; we send it later
 • Every prayer has its own reminder
+• Duas for each time of day
 • Ramadan: sehri and iftar reminders
 • Shared khatm: fill one target together, even with people who don't have the app
 • Find groups to join
@@ -16,6 +17,7 @@
 • सेटिंग्स में अक्षर और बड़े करें
 • बिना इंटरनेट के गिनें, हम बाद में भेज देंगे
 • हर नमाज़ का अपना रिमाइंडर
+• दिन के हर वक़्त की दुआएँ
 • रमज़ान: सहरी और इफ़्तार के रिमाइंडर
 • साझा ख़त्म: एक लक्ष्य मिलकर पूरा करें, उनके साथ भी जिनके पास ऐप नहीं
 • जुड़ने के लिए ग्रुप ढूँढें
@@ -28,6 +30,7 @@
 • سیٹنگز میں الفاظ اور بڑے کریں
 • بغیر انٹرنیٹ کے گنیں، ہم بعد میں بھیج دیں گے
 • ہر نماز کی اپنی یاد دہانی
+• دن کے ہر وقت کی دعائیں
 • رمضان: سحری اور افطار کی یاد دہانیاں
 • مشترکہ ختم: ایک ہدف مل کر پورا کریں، ان کے ساتھ بھی جن کے پاس ایپ نہیں
 • شامل ہونے کے لیے گروپ تلاش کریں
